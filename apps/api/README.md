@@ -99,7 +99,7 @@ A blank submission scores 0 at once and never reaches the model.
 
 If the model cannot grade a submission, the submission becomes `failed`. The student is told that the teacher will grade it, and the teacher can score it by hand or send it to be graded again.
 
-If a worker stops while it holds a submission, another worker puts the submission back in line after 60 seconds. A submission goes back in line once. The second time, it becomes `failed`.
+A worker that is told to stop, as in a deploy, takes no more work and has 20 seconds to finish what it holds. If a worker dies while it holds a submission, another worker puts the submission back in line after 60 seconds. A submission goes back in line once. The second time, it becomes `failed`.
 
 ## Load tests
 
