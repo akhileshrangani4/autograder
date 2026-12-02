@@ -1239,3 +1239,121 @@ select:focus-visible {
   border-color: var(--ink);
   transform: translateY(-2px);
 }
+
+/* The teacher's report */
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pill:not(.draft, .live) {
+  border: 2px solid var(--line);
+  padding: calc(0.25rem - 2px) 0.85rem;
+}
+
+.page.wide {
+  max-width: 72rem;
+}
+
+.grid-scroll {
+  overflow-x: auto;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: white;
+}
+
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid th,
+.grid td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.grid thead th {
+  background: var(--paper-deep);
+  font-family: var(--display);
+  font-weight: 600;
+}
+
+.grid .grid-name {
+  position: sticky;
+  left: 0;
+  min-width: 11rem;
+  background: white;
+  text-align: left;
+  font-weight: 600;
+}
+
+.grid thead .grid-name {
+  background: var(--paper-deep);
+}
+
+.grid-points {
+  display: block;
+  font-family: var(--body);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.grid tbody tr:last-child th,
+.grid tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.grid tr.listed .grid-name {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.cell {
+  min-width: 5.5rem;
+  font-weight: 600;
+  transition: background-color calc(var(--speed) * 3) var(--ease);
+}
+
+.cell.full {
+  background: var(--green-wash);
+  color: var(--green-deep);
+}
+
+.cell.part {
+  background: oklch(95% 0.06 85);
+}
+
+.cell.zero,
+.cell.failed {
+  background: var(--coral-wash);
+  color: var(--coral);
+}
+
+.cell.grading {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.cell.failed {
+  font-size: 0.875rem;
+}
+
+.cell.total-cell {
+  font-family: var(--display);
+}
+
+.review {
+  margin-left: 0.4rem;
+  border-radius: 999px;
+  background: var(--marigold);
+  color: var(--ink);
+  padding: 0.05rem 0.45rem;
+  font-size: 0.75rem;
+}
