@@ -61,7 +61,7 @@ bun run check   # lint, type check, tests, and the web build
 bun run format  # fix formatting and import order
 ```
 
-CI runs the same check on every pull request. The tests need the local Postgres. They never need the OpenRouter key, because a fake stands in for each model.
+CI runs the lint, the type check, and the tests on every pull request. The tests need the local Postgres. They never need the OpenRouter key, because a fake stands in for each model.
 
 ## Rules the code keeps
 
