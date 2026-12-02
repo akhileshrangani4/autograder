@@ -269,14 +269,22 @@ export const StudentHandlers = HttpApiBuilder.group(
           .from(assignments)
           .where(eq(assignments.id, student.assignmentId))
           .pipe(Effect.orDie);
-        // Only the id and prompt are selected. The answer and rubric never leave the database here.
+        // The answer is never selected, and of the rubric only its total leaves this function.
         const rows = yield* db
-          .select({ id: problems.id, prompt: problems.prompt })
+          .select({ id: problems.id, prompt: problems.prompt, rubric: problems.rubric })
           .from(problems)
           .where(eq(problems.assignmentId, student.assignmentId))
           .orderBy(asc(problems.position))
           .pipe(Effect.orDie);
-        return { title: owned[0]?.title ?? "", studentName: student.name, problems: rows };
+        return {
+          title: owned[0]?.title ?? "",
+          studentName: student.name,
+          problems: rows.map((row) => ({
+            id: row.id,
+            prompt: row.prompt,
+            points: row.rubric.reduce((sum, criterion) => sum + criterion.points, 0),
+          })),
+        };
       }),
     });
   }),
