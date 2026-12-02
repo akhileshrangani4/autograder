@@ -1,5 +1,6 @@
-import { formatJoinCode, type JoinInfo, parseJoinCode } from "@autograder/shared";
+import { formatJoinCode, type JoinInfo, nameKey, parseJoinCode } from "@autograder/shared";
 import { type FormEvent, useEffect, useState } from "react";
+import { Alert } from "../Alert.tsx";
 import { call } from "../api.ts";
 import { joinPath, workPath } from "../router.ts";
 
@@ -37,7 +38,7 @@ function EnterCode({ problem }: { readonly problem: string | undefined }) {
   return (
     <Frame>
       <h1>Type the code on the board</h1>
-      <Problem message={problem} />
+      <Alert message={problem} />
       <form className="join-form" onSubmit={go}>
         <input
           // biome-ignore lint/a11y/noAutofocus: the code is the only thing to do on this screen.
@@ -56,7 +57,7 @@ function EnterCode({ problem }: { readonly problem: string | undefined }) {
           Next
         </button>
       </form>
-      <Problem message={codeProblem(notACode)} />
+      <Alert message={codeProblem(notACode)} />
     </Frame>
   );
 }
@@ -141,7 +142,7 @@ function JoinClass({ code }: { readonly code: string }) {
   const added =
     typeof info !== "string" &&
     waitingFor !== undefined &&
-    info.names.some((row) => row.name.toLowerCase() === waitingFor.toLowerCase());
+    info.names.some((row) => nameKey(row.name) === nameKey(waitingFor));
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the name appears.
   useEffect(() => {
     if (added && waitingFor !== undefined) enter(waitingFor, false);
@@ -171,7 +172,7 @@ function JoinClass({ code }: { readonly code: string }) {
           setStep(next);
         }}
       />
-      <Problem message={problem} />
+      <Alert message={problem} />
     </Frame>
   );
 }
@@ -318,14 +319,5 @@ function NameForm(props: {
         {props.action}
       </button>
     </form>
-  );
-}
-
-function Problem({ message }: { message: string | undefined }) {
-  if (message === undefined) return null;
-  return (
-    <p className="note bad" role="alert">
-      {message}
-    </p>
   );
 }

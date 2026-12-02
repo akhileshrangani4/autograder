@@ -1,31 +1,31 @@
 import type { Mark, StudentAssignment, StudentScore } from "@autograder/shared";
-import { useEffect, useRef, useState } from "react";
-import { call, follow } from "../api.ts";
-import { encouragement, nextOpen, type Scores, total } from "./progress.ts";
+import { useEffect, useState } from "react";
+import { Alert } from "../Alert.tsx";
+import { call } from "../api.ts";
+import { Finished } from "./Finished.tsx";
+import { encouragement, nextOpen, type Scores } from "./progress.ts";
+import { useBoards } from "./useBoards.ts";
+import { type Arrival, useScores } from "./useScores.ts";
 import { Whiteboard } from "./Whiteboard.tsx";
 import { isBlank, toPng } from "./whiteboard.ts";
 
 type Problem = StudentAssignment["problems"][number];
-const SAVE_AFTER_MS = 600;
-
-type Arrival = { readonly number: number; readonly score: number; readonly points: number };
 
 /** A student working through an assignment: one problem and one whiteboard at a time. */
 export function Work({ studentId }: { readonly studentId: string }) {
   const [assignment, setAssignment] = useState<StudentAssignment | "loading" | "refused">(
     "loading",
   );
-  const [scores, setScores] = useState<Scores>(new Map());
+  const { boards, setBoards, draw } = useBoards(studentId);
+  let problems: readonly Problem[] = [];
+  if (typeof assignment !== "string") problems = assignment.problems;
+  const { scores, arrival, handedInNow } = useScores(studentId, problems);
   // The problem the student chose. Until they choose, they are on their first open one,
   // so a reload part way through lands where they left off.
   const [chosen, setChosen] = useState<number>();
-  const [boards, setBoards] = useState<ReadonlyMap<string, readonly Mark[]>>(new Map());
   const [askBlank, setAskBlank] = useState(false);
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<string>();
-  const [arrival, setArrival] = useState<Arrival>();
-  // Problems handed in on this visit. Only their scores are announced when they arrive.
-  const handedIn = useRef(new Set<string>());
 
   useEffect(() => {
     let current = true;
@@ -46,74 +46,7 @@ export function Work({ studentId }: { readonly studentId: string }) {
     return () => {
       current = false;
     };
-  }, [studentId]);
-
-  // The whiteboard is saved a moment after each change, and at once when the page is hidden
-  // or closed, so the work is still there after a reload, or on another device.
-  const unsaved = useRef(new Map<string, readonly Mark[]>());
-  const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const save = useRef((leaving: boolean) => {
-    for (const [problemId, marks] of unsaved.current) {
-      call(
-        studentId,
-        (client) => client.student.saveDraft({ params: { problemId }, payload: { marks } }),
-        leaving,
-      );
-    }
-    unsaved.current.clear();
-  });
-  function draw(problemId: string, marks: readonly Mark[]) {
-    setBoards((before) => new Map(before).set(problemId, marks));
-    unsaved.current.set(problemId, marks);
-    clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => save.current(false), SAVE_AFTER_MS);
-  }
-  useEffect(() => {
-    const saveNow = save.current;
-    const onLeave = () => saveNow(true);
-    const onHide = () => {
-      if (document.visibilityState === "hidden") saveNow(true);
-    };
-    window.addEventListener("pagehide", onLeave);
-    document.addEventListener("visibilitychange", onHide);
-    return () => {
-      window.removeEventListener("pagehide", onLeave);
-      document.removeEventListener("visibilitychange", onHide);
-      saveNow(true);
-    };
-  }, []);
-
-  const problems = useRef<readonly Problem[]>([]);
-  if (typeof assignment !== "string") problems.current = assignment.problems;
-
-  useEffect(() => {
-    function onScore(score: StudentScore) {
-      if (score.state === "reset") {
-        // The teacher cleared this attempt. The whiteboard opens again with the saved work.
-        setScores((before) => {
-          const next = new Map(before);
-          next.delete(score.problemId);
-          return next;
-        });
-        setArrival(undefined);
-        return;
-      }
-      setScores((before) => new Map(before).set(score.problemId, score));
-      if (score.state !== "graded" || score.score === null) return;
-      if (!handedIn.current.delete(score.problemId)) return;
-      const index = problems.current.findIndex((problem) => problem.id === score.problemId);
-      const problem = problems.current[index];
-      if (problem === undefined) return;
-      setArrival({ number: index + 1, score: score.score, points: problem.points });
-    }
-    return follow(studentId, (client) => client.student.scores(), onScore);
-  }, [studentId]);
-
-  useEffect(() => {
-    if (arrival === undefined) return;
-    const timer = setTimeout(() => setArrival(undefined), 5000);
-    return () => clearTimeout(timer);
-  }, [arrival]);
+  }, [studentId, setBoards]);
 
   if (assignment === "loading") return <p className="page-note">Opening your work…</p>;
   if (assignment === "refused") {
@@ -166,17 +99,12 @@ export function Work({ studentId }: { readonly studentId: string }) {
       setFailure("That didn't send. Check your connection and press Submit again.");
       return;
     }
-    handedIn.current.add(current.id);
     const receipt: StudentScore = {
       problemId: current.id,
       state: sent.success.state,
       score: null,
     };
-    // The live connection may already have brought the score. Never overwrite it with less.
-    setScores((before) => {
-      if (before.has(current.id)) return before;
-      return new Map(before).set(current.id, receipt);
-    });
+    handedInNow(receipt);
     const open = nextOpen(ids, new Map(scores).set(current.id, receipt), at);
     if (open !== undefined) go(open);
   }
@@ -209,7 +137,7 @@ export function Work({ studentId }: { readonly studentId: string }) {
         onMarks={(next) => draw(problem.id, next)}
       />
       <footer className="work-foot">
-        <Failure message={failure} />
+        <Alert message={failure} />
         <SubmitArea
           handedIn={mine !== undefined}
           askBlank={askBlank}
@@ -333,62 +261,5 @@ function ScoreSheet({ arrival }: { arrival: Arrival | undefined }) {
         Problem {arrival.number}. {encouragement(arrival.score, arrival.points)}
       </span>
     </output>
-  );
-}
-
-function Finished(props: { readonly assignment: StudentAssignment; readonly scores: Scores }) {
-  const { assignment, scores } = props;
-  const sum = total(assignment.problems, scores);
-  return (
-    <main className="finished">
-      <p className="work-who">
-        {assignment.studentName} · {assignment.title}
-      </p>
-      <h1>All handed in. Nice work.</h1>
-      <Total earned={sum.earned} outOf={sum.outOf} pending={sum.pending} />
-      <ol className="results">
-        {assignment.problems.map((problem, index) => (
-          <li key={problem.id}>
-            <span className="results-number">{index + 1}</span>
-            <Result score={scores.get(problem.id)} points={problem.points} />
-          </li>
-        ))}
-      </ol>
-    </main>
-  );
-}
-
-function Total(props: {
-  readonly earned: number;
-  readonly outOf: number;
-  readonly pending: number;
-}) {
-  if (props.pending > 0)
-    return <p className="total waiting-score">Your scores are on their way.</p>;
-  return (
-    <p className="total">
-      <strong>{props.earned}</strong> / {props.outOf}
-    </p>
-  );
-}
-
-function Result({ score, points }: { score: StudentScore | undefined; points: number }) {
-  if (score?.state === "failed") return <span>Your teacher will grade this one.</span>;
-  if (score?.state !== "graded" || score.score === null) {
-    return <span className="waiting-score">On its way</span>;
-  }
-  return (
-    <span className="results-score">
-      {score.score} / {points}
-    </span>
-  );
-}
-
-function Failure({ message }: { message: string | undefined }) {
-  if (message === undefined) return null;
-  return (
-    <p className="note bad" role="alert">
-      {message}
-    </p>
   );
 }

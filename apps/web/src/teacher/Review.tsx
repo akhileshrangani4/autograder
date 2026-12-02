@@ -1,6 +1,13 @@
-import type { AssignmentId, GradeUpdate, Problem, SubmissionDetail } from "@autograder/shared";
+import {
+  type AssignmentId,
+  type GradeUpdate,
+  type Problem,
+  pointsOf,
+  type SubmissionDetail,
+} from "@autograder/shared";
 import type { Effect } from "effect";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { Alert } from "../Alert.tsx";
 import { type Client, call } from "../api.ts";
 
 /** One student's work on one problem, where the teacher can look and put a grade right. */
@@ -19,7 +26,7 @@ export function Review(props: {
   const [busy, setBusy] = useState(false);
   const [problemText, setProblemText] = useState<string>();
   const [confirmReset, setConfirmReset] = useState(false);
-  const worth = problem.rubric.reduce((sum, criterion) => sum + criterion.points, 0);
+  const worth = pointsOf(problem.rubric);
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -108,7 +115,7 @@ export function Review(props: {
               )
             }
           />
-          <Failure message={problemText} />
+          <Alert message={problemText} />
           <div className="review-actions">
             <button
               type="button"
@@ -270,14 +277,5 @@ function ResetButton(props: {
         Keep it
       </button>
     </span>
-  );
-}
-
-function Failure({ message }: { message: string | undefined }) {
-  if (message === undefined) return null;
-  return (
-    <p className="note bad" role="alert">
-      {message}
-    </p>
   );
 }
