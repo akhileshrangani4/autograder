@@ -22,6 +22,8 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
+      # The same Postgres the tests use locally, on the same port.
+      - run: bun run db:up
       - run: bun run lint
       - run: bun run typecheck
       - run: bun run test

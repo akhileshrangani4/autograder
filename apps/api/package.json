@@ -1,0 +1,11 @@
+{
+  "name": "@autograder/api",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@autograder/shared": "workspace:*",
+    "@effect/platform-bun": "~4.1.7",
+    "@effect/sql-pg": "~4.1.7",
+    "effect": "~4.1.7"
+  }
+}
