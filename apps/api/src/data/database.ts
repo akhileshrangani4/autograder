@@ -12,12 +12,21 @@ export const ClientLayer = PgClient.layerConfig({
   url: Config.Redacted("DATABASE_URL").pipe(Config.withDefault(Redacted.make(LOCAL_URL))),
 }).pipe(Layer.provide(BunServices.layer));
 
-/** The database, queried through Drizzle. Every migration has run before anything can use it. */
+/** The database, queried through Drizzle. */
 export class Db extends Context.Service<
   Db,
   Effect.Success<ReturnType<typeof PgDrizzle.makeWithDefaults>>
 >()("autograder/Db") {
-  static readonly layer = Layer.effect(
+  /** Expects the tables to be there already. */
+  static readonly layer = Layer.effect(Db, PgDrizzle.makeWithDefaults()).pipe(
+    Layer.provide(ClientLayer),
+  );
+
+  /**
+   * Runs every migration before anything can use the database. Only the HTTP server uses this.
+   * Two programs that migrate at the same moment both try to make the same change, and one fails.
+   */
+  static readonly layerMigrated = Layer.effect(
     Db,
     Effect.gen(function* () {
       const db = yield* PgDrizzle.makeWithDefaults();

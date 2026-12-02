@@ -18,7 +18,7 @@ bun run dev:worker   # the grading worker, which needs OPENROUTER_API_KEY
 bun test apps/api    # the tests, which need the local Postgres
 ```
 
-The server runs every migration when it starts, so a new database needs no setup.
+The server runs every migration when it starts, so a new database needs no setup. The worker never runs migrations. On a new database, start the server first. A worker that starts early logs a warning and tries again until the tables are there.
 
 ## Settings
 
@@ -79,7 +79,7 @@ A teacher sends their link token as a bearer token. The database stores only a h
 | File | What |
 | --- | --- |
 | `schema.ts` | Every table, defined with Drizzle |
-| `database.ts` | The database connection. It runs the migrations before anything can query |
+| `database.ts` | The database connection. The server's copy runs the migrations before anything can query |
 | `image-store.ts` | Where the whiteboard images are kept |
 | `changes.ts` | Sends each submission change between processes with Postgres `NOTIFY` |
 | `live.ts` | Turns those changes into the streams that the report and the student's page hold open |
