@@ -1,0 +1,345 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "eb1b4570-79cb-4512-9e31-161778f13d9c",
+  "prevIds": [
+    "407cf77b-83f1-40a7-9eb3-9044e6d0e5dd"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "students"
+      ],
+      "writes": [
+        "s|tbl|public.students",
+        "n|tbl|public.students",
+        "e|tbl|public.students",
+        "n|rel|public.students",
+        "n|type|public.students",
+        "n|rel|public.students_pkey",
+        "n|rel|public.students_assignment_id_name_key_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "assignments",
+        "join_code"
+      ],
+      "writes": [
+        "s|col|public.assignments.join_code",
+        "n|col|public.assignments.join_code",
+        "e|col|public.assignments.join_code"
+      ],
+      "reads": [
+        "n|tbl|public.assignments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "assignments",
+        "join_mode"
+      ],
+      "writes": [
+        "s|col|public.assignments.join_mode",
+        "n|col|public.assignments.join_mode",
+        "e|col|public.assignments.join_mode"
+      ],
+      "reads": [
+        "n|tbl|public.assignments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "assignments",
+        "published_at"
+      ],
+      "writes": [
+        "s|col|public.assignments.published_at",
+        "n|col|public.assignments.published_at",
+        "e|col|public.assignments.published_at"
+      ],
+      "reads": [
+        "n|tbl|public.assignments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "assignments"
+      ],
+      "writes": [
+        "s|uq|public.assignments.assignments_join_code_key",
+        "n|uq|public.assignments.assignments_join_code_key",
+        "e|uq|public.assignments.assignments_join_code_key",
+        "n|con|public.assignments.assignments_join_code_key",
+        "n|rel|public.assignments_join_code_key"
+      ],
+      "reads": [
+        "n|tbl|public.assignments",
+        "n|sch|public",
+        "n|col|public.assignments.join_code"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "students"
+      ],
+      "writes": [
+        "s|fk|public.students.students_assignment_id_assignments_id_fkey",
+        "n|fk|public.students.students_assignment_id_assignments_id_fkey",
+        "e|fk|public.students.students_assignment_id_assignments_id_fkey",
+        "n|con|public.students.students_assignment_id_assignments_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.students",
+        "n|sch|public",
+        "n|tbl|public.assignments",
+        "n|sch|public",
+        "n|col|public.students.assignment_id",
+        "n|col|public.assignments.id",
+        "e|uniqueness|public.assignments.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "students",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assignments",
+        "name": "join_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assignments",
+        "name": "join_mode",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assignments",
+        "name": "published_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "students",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "students",
+        "name": "assignment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "students",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "students",
+        "name": "name_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "students",
+        "name": "joined_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "students",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "students",
+        "name": "students_assignment_id_assignments_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "assignment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "assignments",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "students",
+        "name": "students_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "students",
+        "name": "students_assignment_id_name_key_unique",
+        "nameExplicit": false,
+        "columns": [
+          "assignment_id",
+          "name_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assignments",
+        "name": "assignments_join_code_key",
+        "nameExplicit": false,
+        "columns": [
+          "join_code"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

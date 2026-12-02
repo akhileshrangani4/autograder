@@ -1,7 +1,9 @@
 export {
+  AlreadyPublished,
   Api,
   AssignmentNotFound,
   AssignmentsApi,
+  ClassListNotFound,
   ClassListsApi,
   CurrentTeacher,
   DatabaseUnavailable,
@@ -17,10 +19,12 @@ export {
   AssignmentDraft,
   AssignmentId,
   AssignmentSummary,
+  JoinMode,
   MAX_CRITERIA,
   MAX_POINTS,
   MAX_PROBLEMS,
   Problem,
+  PublishRequest,
   RubricCriterion,
 } from "./assignment.ts";
 export { ClassList, ClassListDraft, ClassListId, MAX_STUDENTS } from "./class-list.ts";

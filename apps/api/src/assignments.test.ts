@@ -75,7 +75,9 @@ test("the teacher's list shows their assignments and nobody else's", async () =>
   await create(theirs);
 
   const list = await call(mine, "GET", "/assignments");
-  expect(await list.json()).toEqual([{ id: created.id, title: created.title, problemCount: 2 }]);
+  expect(await list.json()).toEqual([
+    { id: created.id, title: created.title, problemCount: 2, joinCode: null },
+  ]);
 });
 
 test("replacing an assignment changes its title and problems", async () => {
@@ -120,4 +122,66 @@ test("an assignment with no problems, or a problem with no rubric, is refused", 
 test("assignments need a teacher token", async () => {
   const response = await handler(new Request("http://localhost/assignments"));
   expect(response.status).toBe(401);
+});
+
+async function saveClassList(token: string, names: readonly string[]): Promise<string> {
+  const response = await call(token, "POST", "/class-lists", { name: "Period 3", names });
+  const body = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }))(
+    await response.json(),
+  );
+  return body.id;
+}
+
+async function publish(token: string, id: string, body: unknown): Promise<Response> {
+  return call(token, "POST", `/assignments/${id}/publish`, body);
+}
+
+test("a new assignment has no join code until it is published", async () => {
+  const token = await newTeacher();
+  const created = await create(token);
+  expect(created.joinCode).toBeNull();
+
+  const response = await publish(token, created.id, { joinMode: "open" });
+  const published = Schema.decodeUnknownSync(Assignment)(await response.json());
+  expect(published.joinCode).toMatch(/^\d{6}$/);
+  expect(published.joinMode).toBe("open");
+
+  const read = await call(token, "GET", `/assignments/${created.id}`);
+  expect(await read.json()).toEqual(published);
+});
+
+test("publishing with a class list keeps the join code and the list mode", async () => {
+  const token = await newTeacher();
+  const created = await create(token);
+  const classListId = await saveClassList(token, ["Maya", "Leo"]);
+
+  const response = await publish(token, created.id, { joinMode: "list", classListId });
+  const published = Schema.decodeUnknownSync(Assignment)(await response.json());
+  expect(published.joinMode).toBe("list");
+  expect(published.joinCode).toMatch(/^\d{6}$/);
+});
+
+test("an assignment can only be published once", async () => {
+  const token = await newTeacher();
+  const created = await create(token);
+  expect((await publish(token, created.id, { joinMode: "open" })).status).toBe(200);
+  expect((await publish(token, created.id, { joinMode: "open" })).status).toBe(409);
+});
+
+test("publishing with someone else's class list, or someone else's assignment, is refused", async () => {
+  const [owner, other] = [await newTeacher(), await newTeacher()];
+  const created = await create(owner);
+  const othersList = await saveClassList(other, ["Sam"]);
+
+  const withTheirList = await publish(owner, created.id, {
+    joinMode: "list",
+    classListId: othersList,
+  });
+  expect(withTheirList.status).toBe(404);
+  expect((await publish(other, created.id, { joinMode: "open" })).status).toBe(404);
+
+  const read = Schema.decodeUnknownSync(Assignment)(
+    await (await call(owner, "GET", `/assignments/${created.id}`)).json(),
+  );
+  expect(read.joinCode).toBeNull();
 });
