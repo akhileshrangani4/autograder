@@ -81,6 +81,7 @@ export {
 export {
   countPoints,
   Draft,
+  DraftReceipt,
   DraftRequest,
   MAX_BOARD_POINTS,
   Mark,

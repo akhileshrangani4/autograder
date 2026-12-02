@@ -37,8 +37,19 @@ const smallEnough = Schema.makeFilter<readonly Mark[]>(
 
 export const Marks = Schema.Array(Mark).check(Schema.isMaxLength(1000), smallEnough);
 
-/** A whiteboard a student has not handed in yet. */
-export const Draft = Schema.Struct({ problemId: Schema.String, marks: Marks });
+/**
+ * A whiteboard a student has not handed in yet. `savedAt` is the server's time of the save, in
+ * milliseconds. A browser keeps it to tell whether the server's copy has changed since.
+ */
+export const Draft = Schema.Struct({
+  problemId: Schema.String,
+  marks: Marks,
+  savedAt: Schema.Number,
+});
 export type Draft = typeof Draft.Type;
+
+/** What the server answers to a save. */
+export const DraftReceipt = Schema.Struct({ savedAt: Schema.Number });
+export type DraftReceipt = typeof DraftReceipt.Type;
 
 export const DraftRequest = Schema.Struct({ marks: Marks });

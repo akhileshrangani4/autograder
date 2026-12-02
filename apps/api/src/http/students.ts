@@ -111,11 +111,12 @@ export const StudentHandlers = HttpApiBuilder.group(
     return handlers.handleAll({
       drafts: Effect.fn(function* () {
         const student = yield* CurrentStudent;
-        return yield* db
-          .select({ problemId: drafts.problemId, marks: drafts.marks })
+        const rows = yield* db
+          .select({ problemId: drafts.problemId, marks: drafts.marks, at: drafts.updatedAt })
           .from(drafts)
           .where(eq(drafts.studentId, student.id))
           .pipe(Effect.orDie);
+        return rows.map(({ at, ...draft }) => ({ ...draft, savedAt: at.getTime() }));
       }),
 
       saveDraft: Effect.fn(function* ({ params, payload }) {
@@ -127,17 +128,21 @@ export const StudentHandlers = HttpApiBuilder.group(
           .onConflictDoUpdate({
             target: [drafts.studentId, drafts.problemId],
             set: { marks: payload.marks, updatedAt: new Date() },
-          });
-        yield* write.pipe(
+          })
+          .returning({ at: drafts.updatedAt });
+        const saved = yield* write.pipe(
           // The write fails when the problem is gone. Ask the database, and answer as it says.
           Effect.catch(() =>
             Effect.gen(function* () {
               yield* Cache.invalidate(owned, `${student.assignmentId}/${params.problemId}`);
               yield* requireProblem(student.assignmentId, params.problemId);
-              yield* write.pipe(Effect.orDie);
+              return yield* write.pipe(Effect.orDie);
             }),
           ),
         );
+        const row = saved[0];
+        if (row === undefined) return yield* Effect.die("Draft missing after save");
+        return { savedAt: row.at.getTime() };
       }),
 
       submit: Effect.fn(function* ({ params, payload }) {

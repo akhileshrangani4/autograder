@@ -76,7 +76,9 @@ A teacher has no account. The token in the address is the key to their assignmen
 | `Finished.tsx` | Every score and the total, after the last problem is handed in |
 | `Whiteboard.tsx` | The drawing tools: pen, eraser, text, undo, and clear |
 | `whiteboard.ts` | Draws the marks on a canvas and makes the PNG that is submitted |
-| `useBoards.ts` | Holds each problem's whiteboard and saves it as a draft |
+| `useBoards.ts` | Holds each problem's whiteboard, keeps it in the browser, and saves it as a draft |
+| `kept-boards.ts` | Chooses between the browser's copy of a whiteboard and the API's. Pure |
+| `browser-store.ts` | Reads and writes the browser's copies |
 | `useScores.ts` | Holds the student's scores and updates them from the live connection |
 | `progress.ts` | Which problem is next, and the total. Pure |
 
@@ -87,7 +89,7 @@ The API is defined once, in [`packages/shared/src/api.ts`](../../packages/shared
 - `call(key, use)` makes one request and returns the outcome as a value, either `Success` or `Failure`. It never throws. `key` is the teacher's token or the student's id.
 - `follow(key, open, onEvent)` holds a connection open and passes each event to `onEvent`. If the connection drops, `follow` opens it again. The server starts every connection with the current state, so no event is lost.
 
-A student's whiteboard is saved to the API as a draft 600 ms after each change, and at once when the page is hidden or closed. A reload, or the same student on another device, gets the saved whiteboard back.
+A student's whiteboard is kept in the browser 300 ms after each change, so a reload loses nothing. It is saved to the API at most every ten seconds, one save at a time, and at once when the page is hidden or closed, so the same student on another device gets it back. When the page opens, the browser's copy is used only if the API's copy has not changed since the browser last saw it.
 
 ## Code rules that shape the screens
 
