@@ -1,20 +1,15 @@
-import { afterAll, expect, test } from "bun:test";
-import { Effect, Layer } from "effect";
-import { HttpRouter, HttpServer } from "effect/http";
+import { expect, test } from "bun:test";
+import { Effect } from "effect";
 import { Db } from "../data/database.ts";
 import { teachers } from "../data/schema.ts";
-import { AppLayer, Routes } from "../routes.ts";
+import { startApi } from "../testing.ts";
 
 // These tests need the local Postgres: `bun run db:up`.
 
-const { handler, dispose } = HttpRouter.toWebHandler(
-  Routes.pipe(Layer.provide(AppLayer), Layer.provide(HttpServer.layerServices)),
-);
-
-afterAll(dispose);
+const api = startApi();
 
 test("the health check answers ok when the database is reachable", async () => {
-  const response = await handler(new Request("http://localhost/health"));
+  const response = await api.call("GET", "/health");
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ status: "ok" });
 });

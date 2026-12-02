@@ -1,16 +1,11 @@
-import { afterAll, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 import { Assignment, type AssignmentDraft } from "@autograder/shared";
-import { Layer, Schema } from "effect";
-import { HttpRouter, HttpServer } from "effect/http";
-import { AppLayer, Routes } from "../routes.ts";
+import { Schema } from "effect";
+import { newTeacher, startApi } from "../testing.ts";
 
 // These tests need the local Postgres: `bun run db:up`.
 
-const { handler, dispose } = HttpRouter.toWebHandler(
-  Routes.pipe(Layer.provide(AppLayer), Layer.provide(HttpServer.layerServices)),
-);
-
-afterAll(dispose);
+const api = startApi();
 
 const draft: AssignmentDraft = {
   title: "Linear equations",
@@ -31,33 +26,14 @@ const draft: AssignmentDraft = {
   ],
 };
 
-async function newTeacher(): Promise<string> {
-  const response = await handler(new Request("http://localhost/teachers", { method: "POST" }));
-  const body = Schema.decodeUnknownSync(Schema.Struct({ token: Schema.String }))(
-    await response.json(),
-  );
-  return body.token;
-}
-
-function call(token: string, method: string, path: string, body?: unknown): Promise<Response> {
-  const init: RequestInit = {
-    method,
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-  };
-  if (body !== undefined) init.body = JSON.stringify(body);
-  return handler(new Request(`http://localhost${path}`, init));
-}
-
 async function create(token: string, body: unknown = draft): Promise<Assignment> {
-  const response = await call(token, "POST", "/assignments", body);
-  expect(response.status).toBe(200);
-  return Schema.decodeUnknownSync(Assignment)(await response.json());
+  return Schema.decodeUnknownSync(Assignment)(await api.json("POST", "/assignments", token, body));
 }
 
 test("a saved assignment reads back with its problems and rubrics in order", async () => {
-  const token = await newTeacher();
+  const token = await newTeacher(api);
   const created = await create(token);
-  const read = await call(token, "GET", `/assignments/${created.id}`);
+  const read = await api.call("GET", `/assignments/${created.id}`, token);
 
   expect(await read.json()).toEqual(created);
   expect(created.title).toBe("Linear equations");
@@ -69,48 +45,51 @@ test("a saved assignment reads back with its problems and rubrics in order", asy
 });
 
 test("the teacher's list shows their assignments and nobody else's", async () => {
-  const [mine, theirs] = [await newTeacher(), await newTeacher()];
+  const [mine, theirs] = [await newTeacher(api), await newTeacher(api)];
   const created = await create(mine);
   await create(theirs);
 
-  const list = await call(mine, "GET", "/assignments");
+  const list = await api.call("GET", "/assignments", mine);
   expect(await list.json()).toEqual([
     { id: created.id, title: created.title, problemCount: 2, joinCode: null },
   ]);
 });
 
 test("replacing an assignment changes its title and problems", async () => {
-  const token = await newTeacher();
+  const token = await newTeacher(api);
   const created = await create(token);
   const firstProblem = draft.problems.slice(0, 1);
 
-  const replaced = await call(token, "PUT", `/assignments/${created.id}`, {
+  const replaced = await api.call("PUT", `/assignments/${created.id}`, token, {
     title: "Just one",
     problems: firstProblem,
   });
   expect(replaced.status).toBe(200);
 
   const read = Schema.decodeUnknownSync(Assignment)(
-    await (await call(token, "GET", `/assignments/${created.id}`)).json(),
+    await (await api.call("GET", `/assignments/${created.id}`, token)).json(),
   );
   expect(read.title).toBe("Just one");
   expect(read.problems).toHaveLength(1);
 });
 
 test("another teacher cannot read or change an assignment", async () => {
-  const [owner, other] = [await newTeacher(), await newTeacher()];
+  const [owner, other] = [await newTeacher(api), await newTeacher(api)];
   const created = await create(owner);
 
-  expect((await call(other, "GET", `/assignments/${created.id}`)).status).toBe(404);
-  expect((await call(other, "PUT", `/assignments/${created.id}`, draft)).status).toBe(404);
-  const stillThere = await call(owner, "GET", `/assignments/${created.id}`);
+  expect((await api.call("GET", `/assignments/${created.id}`, other)).status).toBe(404);
+  expect((await api.call("PUT", `/assignments/${created.id}`, other, draft)).status).toBe(404);
+  const stillThere = await api.call("GET", `/assignments/${created.id}`, owner);
   expect(await stillThere.json()).toEqual(created);
 });
 
 test("an assignment with no problems, or a problem with no rubric, is refused", async () => {
-  const token = await newTeacher();
-  const noProblems = await call(token, "POST", "/assignments", { title: "Empty", problems: [] });
-  const noRubric = await call(token, "POST", "/assignments", {
+  const token = await newTeacher(api);
+  const noProblems = await api.call("POST", "/assignments", token, {
+    title: "Empty",
+    problems: [],
+  });
+  const noRubric = await api.call("POST", "/assignments", token, {
     title: "No rubric",
     problems: [{ prompt: "1 + 1", answer: "2", rubric: [] }],
   });
@@ -119,12 +98,12 @@ test("an assignment with no problems, or a problem with no rubric, is refused", 
 });
 
 test("assignments need a teacher token", async () => {
-  const response = await handler(new Request("http://localhost/assignments"));
+  const response = await api.call("GET", "/assignments");
   expect(response.status).toBe(401);
 });
 
 async function saveClassList(token: string, names: readonly string[]): Promise<string> {
-  const response = await call(token, "POST", "/class-lists", { name: "Period 3", names });
+  const response = await api.call("POST", "/class-lists", token, { name: "Period 3", names });
   const body = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }))(
     await response.json(),
   );
@@ -132,11 +111,11 @@ async function saveClassList(token: string, names: readonly string[]): Promise<s
 }
 
 async function publish(token: string, id: string, body: unknown): Promise<Response> {
-  return call(token, "POST", `/assignments/${id}/publish`, body);
+  return api.call("POST", `/assignments/${id}/publish`, token, body);
 }
 
 test("a new assignment has no join code until it is published", async () => {
-  const token = await newTeacher();
+  const token = await newTeacher(api);
   const created = await create(token);
   expect(created.joinCode).toBeNull();
 
@@ -145,12 +124,12 @@ test("a new assignment has no join code until it is published", async () => {
   expect(published.joinCode).toMatch(/^\d{6}$/);
   expect(published.joinMode).toBe("open");
 
-  const read = await call(token, "GET", `/assignments/${created.id}`);
+  const read = await api.call("GET", `/assignments/${created.id}`, token);
   expect(await read.json()).toEqual(published);
 });
 
 test("publishing with a class list keeps the join code and the list mode", async () => {
-  const token = await newTeacher();
+  const token = await newTeacher(api);
   const created = await create(token);
   const classListId = await saveClassList(token, ["Maya", "Leo"]);
 
@@ -161,14 +140,14 @@ test("publishing with a class list keeps the join code and the list mode", async
 });
 
 test("an assignment can only be published once", async () => {
-  const token = await newTeacher();
+  const token = await newTeacher(api);
   const created = await create(token);
   expect((await publish(token, created.id, { joinMode: "open" })).status).toBe(200);
   expect((await publish(token, created.id, { joinMode: "open" })).status).toBe(409);
 });
 
 test("publishing with someone else's class list, or someone else's assignment, is refused", async () => {
-  const [owner, other] = [await newTeacher(), await newTeacher()];
+  const [owner, other] = [await newTeacher(api), await newTeacher(api)];
   const created = await create(owner);
   const othersList = await saveClassList(other, ["Sam"]);
 
@@ -180,7 +159,7 @@ test("publishing with someone else's class list, or someone else's assignment, i
   expect((await publish(other, created.id, { joinMode: "open" })).status).toBe(404);
 
   const read = Schema.decodeUnknownSync(Assignment)(
-    await (await call(owner, "GET", `/assignments/${created.id}`)).json(),
+    await (await api.call("GET", `/assignments/${created.id}`, owner)).json(),
   );
   expect(read.joinCode).toBeNull();
 });
