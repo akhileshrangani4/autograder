@@ -49,3 +49,42 @@ export function rowsOf(roster: Roster, grades: Grades): Roster {
   const notYet = roster.filter((student) => student.status === "listed" && !graded.has(student.id));
   return [...here.map((student) => ({ ...student, status: "joined" as const })), ...notYet];
 }
+
+/** The class's mean score on one problem, over the work graded so far. */
+export function averageOf(problemId: string, grades: Grades): number | undefined {
+  const scores: number[] = [];
+  for (const grade of grades.values()) {
+    if (grade.problemId === problemId && grade.state === "graded" && grade.score !== null) {
+      scores.push(grade.score);
+    }
+  }
+  if (scores.length === 0) return undefined;
+  return scores.reduce((sum, score) => sum + score, 0) / scores.length;
+}
+
+const ATTENTION_LIMIT = 5;
+
+/**
+ * Students who have earned less than half of the points graded so far, lowest first. A short
+ * list for the teacher to walk over to, not a ranking of the class.
+ */
+export function needAttention(
+  rows: Roster,
+  problems: readonly { readonly id: string; readonly points: number }[],
+  grades: Grades,
+): readonly {
+  readonly id: string;
+  readonly name: string;
+  readonly earned: number;
+  readonly outOf: number;
+}[] {
+  const behind = [];
+  for (const student of rows) {
+    const total = studentTotal(student.id, problems, grades);
+    if (total.outOf > 0 && total.earned * 2 < total.outOf) {
+      behind.push({ id: student.id, name: student.name, ...total });
+    }
+  }
+  behind.sort((a, b) => a.earned / a.outOf - b.earned / b.outOf);
+  return behind.slice(0, ATTENTION_LIMIT);
+}

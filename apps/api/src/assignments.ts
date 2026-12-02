@@ -7,6 +7,7 @@ import {
   AssignmentNotFound,
   ClassListNotFound,
   CurrentTeacher,
+  mostMissed,
   type RosterStatus,
   StudentId,
   StudentNotFound,
@@ -255,6 +256,25 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
             needsReview: change.needsReview,
           })),
         );
+      }),
+
+      insights: Effect.fn(function* ({ params }) {
+        const teacher = yield* CurrentTeacher;
+        const assignment = yield* load(teacher.id, params.id);
+        // A score the teacher set by hand no longer matches what the model saw, so it is left out.
+        const work = yield* db
+          .select({ problemId: submissions.problemId, criteria: submissions.criteria })
+          .from(submissions)
+          .innerJoin(problems, eq(problems.id, submissions.problemId))
+          .where(
+            and(
+              eq(problems.assignmentId, params.id),
+              eq(submissions.state, "graded"),
+              eq(submissions.overridden, false),
+            ),
+          )
+          .pipe(Effect.orDie);
+        return mostMissed(assignment.problems, work);
       }),
 
       roster: Effect.fn(function* ({ params }) {

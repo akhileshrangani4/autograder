@@ -1,12 +1,28 @@
-import { type Assignment, AssignmentId, type GradeUpdate, type Roster } from "@autograder/shared";
+import {
+  type Assignment,
+  AssignmentId,
+  type GradeUpdate,
+  type Insights,
+  type Roster,
+} from "@autograder/shared";
 import { useEffect, useState } from "react";
 import { call, follow } from "./api.ts";
+import { Footer, GOBLINS_URL } from "./Footer.tsx";
 import { Review } from "./Review.tsx";
-import { cellKey, type Grades, rowsOf, studentTotal, toneOf } from "./report.ts";
+import {
+  averageOf,
+  cellKey,
+  type Grades,
+  needAttention,
+  rowsOf,
+  studentTotal,
+  toneOf,
+} from "./report.ts";
 import { editPath, sharePath } from "./router.ts";
 import { TopBar } from "./TopBar.tsx";
 
 const LOOK_EVERY_MS = 3000;
+const INSIGHTS_AFTER_MS = 1000;
 
 type Column = { readonly id: string; readonly prompt: string; readonly points: number };
 
@@ -64,6 +80,22 @@ export function Report(props: { readonly token: string; readonly id: string }) {
     return follow(token, (client) => client.assignments.grades({ params: { id } }), onGrade);
   }, [token, id]);
 
+  // Where the class got stuck is worked out on the server. It is read again a moment after
+  // the grades stop changing, not once for every grade.
+  const [insights, setInsights] = useState<Insights>([]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a change in the grades is the signal.
+  useEffect(() => {
+    let current = true;
+    const timer = setTimeout(async () => {
+      const found = await call(token, (client) => client.assignments.insights({ params: { id } }));
+      if (current && found._tag === "Success") setInsights(found.success);
+    }, INSIGHTS_AFTER_MS);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [token, id, grades]);
+
   if (assignment === "loading") return <p className="page-note">Opening the report…</p>;
   if (assignment === "gone") {
     return (
@@ -99,6 +131,9 @@ export function Report(props: { readonly token: string; readonly id: string }) {
         grades={grades}
         onOpen={setOpened}
       />
+      <Stuck problems={assignment.problems} insights={insights} />
+      <Attention students={needAttention(rows, columns, grades)} />
+      <Footer />
       <Opened
         token={token}
         id={id}
@@ -188,8 +223,87 @@ function Grid(props: {
             </tr>
           ))}
         </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" className="grid-name">
+              Class average
+            </th>
+            {columns.map((column) => (
+              <Average key={column.id} average={averageOf(column.id, grades)} />
+            ))}
+            <td />
+          </tr>
+        </tfoot>
       </table>
     </div>
+  );
+}
+
+function Average({ average }: { average: number | undefined }) {
+  if (average === undefined) return <td />;
+  return <td className="cell">{average.toFixed(1)}</td>;
+}
+
+/** The step most of the class missed on each problem, and where to send them for help. */
+function Stuck(props: { readonly problems: Assignment["problems"]; readonly insights: Insights }) {
+  if (props.insights.length === 0) return null;
+  return (
+    <section className="report-section">
+      <h2>Where the class got stuck</h2>
+      <ul className="stuck">
+        {props.insights.map((insight) => (
+          <StuckOn key={insight.problemId} problems={props.problems} insight={insight} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function StuckOn(props: {
+  readonly problems: Assignment["problems"];
+  readonly insight: Insights[number];
+}) {
+  const { insight } = props;
+  const index = props.problems.findIndex((problem) => problem.id === insight.problemId);
+  const step = props.problems[index]?.rubric.find((item) => item.id === insight.criterionId);
+  if (step === undefined) return null;
+  return (
+    <li>
+      <span className="stuck-number">{index + 1}</span>
+      <p>
+        <strong>{step.description}</strong>
+        <span className="stuck-count">
+          {insight.missed} of {students(insight.graded)} missed this step.{" "}
+          <a href={GOBLINS_URL} target="_blank" rel="noreferrer">
+            Goblins can tutor them on it.
+          </a>
+        </span>
+      </p>
+    </li>
+  );
+}
+
+function students(count: number): string {
+  if (count === 1) return "1 student";
+  return `${count} students`;
+}
+
+function Attention(props: { readonly students: ReturnType<typeof needAttention> }) {
+  if (props.students.length === 0) return null;
+  return (
+    <section className="report-section">
+      <h2>Students to check in with</h2>
+      <ul className="attention">
+        {props.students.map((student) => (
+          <li key={student.id}>
+            {student.name}
+            <span>
+              {student.earned} / {student.outOf}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -85,7 +85,7 @@ async function handedIn(work: unknown = { blank: false, png: PNG }) {
     );
   const { submissionId } = await submit();
   const path = `/assignments/${id}/submissions/${submissionId}`;
-  return { token, studentId: maya.studentId, problemId, submissionId, path, submit };
+  return { token, id, studentId: maya.studentId, problemId, submissionId, path, submit };
 }
 
 /** The first thing a held-open connection sends: how things stand now. */
@@ -183,6 +183,18 @@ test("when the note cannot be written the teacher is told, and asking again trie
 test("a blank submission has nothing to write a note about", async () => {
   const { token, path } = await handedIn({ blank: true });
   expect((await call("POST", `${path}/note`, token)).status).toBe(409);
+});
+
+test("the report names the step the class missed, leaving out scores set by hand", async () => {
+  const { token, id, problemId, path } = await handedIn({ blank: true });
+  expect(await json("GET", `/assignments/${id}/insights`, token)).toMatchObject([
+    { problemId, missed: 1, graded: 1 },
+  ]);
+
+  await json("POST", `${path}/score`, token, { score: 2 });
+  expect(await json("GET", `/assignments/${id}/insights`, token)).toEqual([]);
+  const other = await handedIn();
+  expect((await call("GET", `/assignments/${id}/insights`, other.token)).status).toBe(404);
 });
 
 test("a teacher cannot open, score, regrade or reset another teacher's submission", async () => {
