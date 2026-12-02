@@ -209,6 +209,19 @@ test("a worker that is told to stop first finishes the work it holds", async () 
   expect(await read(ids[0] ?? "")).toMatchObject({ state: "graded", score: 3 });
 });
 
+test("a worker stopped while it is taking work leaves none of it held", async () => {
+  const names = Array.from({ length: 30 }, (_, index) => `Student ${index}`);
+  const { ids } = await submitted(names);
+  const ask: Ask = (request) => allMet(request).pipe(Effect.delay("2 millis"));
+
+  const worker = startWorker(ask, { inFlight: 1 });
+  await settled(ids[0] ?? "");
+  await stop(worker);
+
+  const rows = await Promise.all(ids.map(read));
+  expect(rows.filter((row) => row?.state === "grading")).toEqual([]);
+});
+
 test("work held by a worker that died is graded by another worker", async () => {
   const { prompt, ids } = await submitted();
   const id = ids[0] ?? "";
