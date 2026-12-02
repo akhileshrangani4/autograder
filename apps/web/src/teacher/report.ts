@@ -40,8 +40,8 @@ export function studentTotal(
 
 /**
  * The rows of the grid: students who are here, then those on the class list who have not
- * started. A student still waiting to be added is not in the class yet. Grades arrive at once
- * and the roster a little later, so a student with a grade counts as here either way.
+ * started. A student still waiting to be added is not in the class yet. Grades and the
+ * roster arrive on separate connections, so a student with a grade counts as here either way.
  */
 export function rowsOf(roster: Roster, grades: Grades): Roster {
   const graded = new Set([...grades.values()].map((grade) => String(grade.studentId)));

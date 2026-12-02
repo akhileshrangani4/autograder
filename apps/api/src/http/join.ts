@@ -11,6 +11,7 @@ import {
 import { and, asc, count, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
+import { Changes } from "../data/changes.ts";
 import { Db } from "../data/database.ts";
 import { assignments, students } from "../data/schema.ts";
 
@@ -19,6 +20,7 @@ export const JoinHandlers = HttpApiBuilder.group(
   "join",
   Effect.fn(function* (handlers) {
     const db = yield* Db;
+    const changes = yield* Changes;
 
     const findByCode = Effect.fn(function* (code: string) {
       const rows = yield* db
@@ -71,6 +73,8 @@ export const JoinHandlers = HttpApiBuilder.group(
           })
           .onConflictDoNothing()
           .pipe(Effect.orDie);
+        // The teacher's list shows the request at once.
+        yield* changes.announceRoster(assignment.id);
       }),
 
       info: Effect.fn(function* ({ params }) {
@@ -111,6 +115,7 @@ export const JoinHandlers = HttpApiBuilder.group(
             .pipe(Effect.orDie);
           existing = (yield* findByName(assignment.id, payload.name))[0];
           if (existing === undefined) return yield* Effect.die("Student row missing after insert");
+          yield* changes.announceRoster(assignment.id);
           return { studentId: StudentId.make(existing.id), name: existing.name };
         }
 
@@ -122,6 +127,7 @@ export const JoinHandlers = HttpApiBuilder.group(
             .set({ joinedAt: new Date() })
             .where(eq(students.id, existing.id))
             .pipe(Effect.orDie);
+          yield* changes.announceRoster(assignment.id);
         }
         return { studentId: StudentId.make(existing.id), name: existing.name };
       }),

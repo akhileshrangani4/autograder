@@ -13,6 +13,11 @@ export class LiveUpdates extends Context.Service<
   {
     readonly forStudent: (studentId: string) => Stream.Stream<SubmissionChange>;
     readonly forAssignment: (assignmentId: string) => Stream.Stream<SubmissionChange>;
+    /**
+     * Fires once at the start, and again when who is in the assignment's class changes. A class
+     * that joins all at once fires a few times, not once for each student.
+     */
+    readonly rosterChanges: (assignmentId: string) => Stream.Stream<void>;
   }
 >()("autograder/LiveUpdates") {
   static readonly layer = Layer.effect(
@@ -23,6 +28,8 @@ export class LiveUpdates extends Context.Service<
       // A browser that reads too slowly loses its oldest changes instead of holding memory.
       const hub = yield* PubSub.sliding<SubmissionChange>(4096);
       yield* changes.follow((change) => PubSub.publish(hub, change)).pipe(Effect.forkScoped);
+      const rosters = yield* PubSub.sliding<string>(4096);
+      yield* changes.followRoster((id) => PubSub.publish(rosters, id)).pipe(Effect.forkScoped);
 
       const current = (where: SQL) =>
         db
@@ -59,6 +66,19 @@ export class LiveUpdates extends Context.Service<
           since(
             eq(problems.assignmentId, assignmentId),
             (change) => change.assignmentId === assignmentId,
+          ),
+        // Listening starts before the first reading, so no change falls between the two.
+        rosterChanges: (assignmentId) =>
+          Stream.unwrap(
+            Effect.gen(function* () {
+              const heard = yield* PubSub.subscribe(rosters);
+              const later = Stream.fromSubscription(heard).pipe(
+                Stream.filter((id) => id === assignmentId),
+                Stream.debounce("150 millis"),
+                Stream.map(() => undefined),
+              );
+              return Stream.concat(Stream.make(undefined), later);
+            }),
           ),
       });
     }),

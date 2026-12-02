@@ -7,7 +7,7 @@ import {
   SubmissionReceipt,
 } from "@autograder/shared";
 import { Schema } from "effect";
-import { newStudent, newTeacher, PNG, startApi } from "../testing.ts";
+import { listen, newStudent, newTeacher, PNG, startApi } from "../testing.ts";
 
 // These tests need the local Postgres: `bun run db:up`.
 
@@ -303,6 +303,31 @@ test("a student whose name is missing asks to be added, and joins once the teach
     ["Maya", "listed"],
   ]);
   await joined(await join(code, "Leo"));
+});
+
+test("the teacher's held-open roster shows a request to be added, and a join, as each happens", async () => {
+  const { code, token, id } = await published(["Maya"]);
+  const live = await listen(api, `/assignments/${id}/students/live`, token);
+  const next = async () =>
+    Schema.decodeUnknownSync(Roster)(await live.next()).map((row) => [row.name, row.status]);
+  expect(await next()).toEqual([["Maya", "listed"]]);
+
+  await api.call("POST", `/join/${code}/add-me`, undefined, { name: "Leo" });
+  expect(await next()).toEqual([
+    ["Leo", "waiting"],
+    ["Maya", "listed"],
+  ]);
+
+  await joined(await join(code, "Maya"));
+  expect(await next()).toEqual([
+    ["Leo", "waiting"],
+    ["Maya", "joined"],
+  ]);
+  await live.close();
+
+  const other = await newTeacher(api);
+  const denied = await api.call("GET", `/assignments/${id}/students/live`, other);
+  expect(denied.status).toBe(404);
 });
 
 test("asking twice, or asking for a name already on the list, adds nobody", async () => {
