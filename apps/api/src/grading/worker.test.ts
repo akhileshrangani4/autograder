@@ -188,9 +188,26 @@ function hanging(prompt: string) {
   return { ask, untilCalled };
 }
 
-// A worker that will die keeps the long default, so it never takes its own work back.
-const DOOMED = { callTimeLimit: "1 minute" } as const;
-const RESCUER = { callTimeLimit: "1 minute", staleAfterMs: 100 } as const;
+// A worker that will die keeps the long default, so it never takes its own work back. It is
+// stopped without time to finish, as a process that is killed is.
+const DOOMED = { callTimeLimit: "1 minute", stopWaitMs: 0 } as const;
+const RESCUER = { ...DOOMED, staleAfterMs: 100 } as const;
+
+test("a worker that is told to stop first finishes the work it holds", async () => {
+  const { prompt, ids } = await submitted();
+  let asked = false;
+  const ask: Ask = (request) => {
+    if (request.prompt !== prompt) return allMet(request);
+    asked = true;
+    return allMet(request).pipe(Effect.delay("300 millis"));
+  };
+
+  const worker = startWorker(ask);
+  while (!asked) await Bun.sleep(10);
+  await stop(worker);
+
+  expect(await read(ids[0] ?? "")).toMatchObject({ state: "graded", score: 3 });
+});
 
 test("work held by a worker that died is graded by another worker", async () => {
   const { prompt, ids } = await submitted();

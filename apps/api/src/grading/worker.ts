@@ -1,6 +1,6 @@
 import type { RubricCriterion } from "@autograder/shared";
 import { and, asc, eq, inArray, lt } from "drizzle-orm";
-import { Cause, type Duration, Effect, Queue, Schedule } from "effect";
+import { Cause, type Duration, Effect, Fiber, Queue, Schedule } from "effect";
 import { Changes } from "../data/changes.ts";
 import { Db } from "../data/database.ts";
 import { ImageStore } from "../data/image-store.ts";
@@ -20,6 +20,11 @@ export type WorkerSettings = {
   readonly lookEvery: Duration.Input;
   /** A submission held this long belongs to a worker that died. It must outlast every retry. */
   readonly staleAfterMs: number;
+  /**
+   * How long a worker that is told to stop lets the work it holds finish. It must outlast every
+   * retry of one submission, and end before the host kills the process (Render allows 30 s).
+   */
+  readonly stopWaitMs: number;
 };
 
 export const defaultSettings: WorkerSettings = {
@@ -29,6 +34,7 @@ export const defaultSettings: WorkerSettings = {
   retryWait: "200 millis",
   lookEvery: "5 seconds",
   staleAfterMs: 60_000,
+  stopWaitMs: 20_000,
 };
 
 type Job = {
@@ -157,8 +163,9 @@ const work = Effect.fn(function* (overrides: Partial<WorkerSettings>) {
       );
       return gradeFrom(job.rubric, answers);
     }).pipe(
-      // Any failure ends as `failed`, so the student is told and the teacher can step in. A
-      // worker that is shutting down saves nothing: the claim goes stale and is taken back.
+      // Any failure ends as `failed`, so the student is told and the teacher can step in. Work
+      // that is cut off when the worker stops saves nothing: the claim goes stale and is taken
+      // back.
       Effect.catchCauseIf(
         (cause) => !Cause.hasInterruptsOnly(cause),
         (cause) => Effect.logWarning(`Could not grade submission ${job.id}`, cause),
@@ -199,6 +206,18 @@ const work = Effect.fn(function* (overrides: Partial<WorkerSettings>) {
   );
 
   let running = 0;
+  const held = new Set<Fiber.Fiber<void>>();
+
+  // A worker that is told to stop takes no more work, and gives what it holds time to finish.
+  // Without this, a deploy in the middle of a class leaves that work waiting to go stale.
+  yield* Effect.addFinalizer(() =>
+    Effect.gen(function* () {
+      const deadline = Date.now() + settings.stopWaitMs;
+      while (running > 0 && Date.now() < deadline) yield* Effect.sleep("25 millis");
+      yield* Fiber.interruptAll(held);
+    }),
+  );
+
   while (true) {
     const free = settings.inFlight - running;
     let jobs: readonly Job[] = [];
@@ -210,11 +229,14 @@ const work = Effect.fn(function* (overrides: Partial<WorkerSettings>) {
     }
     for (const job of jobs) {
       running++;
-      yield* grade(job).pipe(
+      // Detached, so that stopping the worker does not cut the grading off at once.
+      const fiber = yield* grade(job).pipe(
         Effect.ignore,
         Effect.ensuring(Effect.sync(() => running--).pipe(Effect.andThen(nudge))),
-        Effect.forkChild,
+        Effect.forkDetach,
       );
+      held.add(fiber);
+      fiber.addObserver(() => held.delete(fiber));
     }
     // A full claim means more may be waiting, so look again at once.
     if (jobs.length === 0 || jobs.length < free) yield* Queue.take(nudges);
@@ -222,7 +244,7 @@ const work = Effect.fn(function* (overrides: Partial<WorkerSettings>) {
 });
 
 /**
- * Grades queued submissions until interrupted. Several workers can run at once: each submission
+ * Grades queued submissions until interrupted, then finishes the ones it holds. Several workers can run at once: each submission
  * is claimed by one of them, and a grade is only saved by the worker that still holds the claim.
  */
 export const runWorker = (overrides: Partial<WorkerSettings> = {}) =>
