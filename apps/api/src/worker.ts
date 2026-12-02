@@ -1,0 +1,201 @@
+import type { RubricCriterion } from "@autograder/shared";
+import { and, asc, eq, inArray, lt } from "drizzle-orm";
+import { Cause, type Duration, Effect, Queue, Schedule } from "effect";
+import { Db, Wake } from "./database.ts";
+import { Grader, GraderError } from "./grader.ts";
+import { ImageStore } from "./image-store.ts";
+import { problems, submissions } from "./schema.ts";
+import { type Grade, gradeFrom } from "./scoring.ts";
+
+export type WorkerSettings = {
+  /** Model calls running at once. */
+  readonly inFlight: number;
+  /** How long one model call may take. */
+  readonly callTimeLimit: Duration.Input;
+  /** Extra tries after a failure that could pass, with a short random wait before each. */
+  readonly retries: number;
+  readonly retryWait: Duration.Input;
+  /** How often the worker looks for work without being woken. */
+  readonly lookEvery: Duration.Input;
+  /** A submission held this long belongs to a worker that died. It must outlast every retry. */
+  readonly staleAfterMs: number;
+};
+
+export const defaultSettings: WorkerSettings = {
+  inFlight: 100,
+  callTimeLimit: "4 seconds",
+  retries: 2,
+  retryWait: "200 millis",
+  lookEvery: "5 seconds",
+  staleAfterMs: 60_000,
+};
+
+type Job = {
+  readonly id: string;
+  readonly claimedAt: Date;
+  readonly imageKey: string | null;
+  readonly prompt: string;
+  readonly answer: string;
+  readonly rubric: readonly RubricCriterion[];
+};
+
+/**
+ * Grades queued submissions until interrupted. Several workers can run at once: each submission
+ * is claimed by one of them, and a grade is only saved by the worker that still holds the claim.
+ */
+export const runWorker = Effect.fn(function* (overrides: Partial<WorkerSettings> = {}) {
+  const settings = { ...defaultSettings, ...overrides };
+  const db = yield* Db;
+  const wake = yield* Wake;
+  const images = yield* ImageStore;
+  const grader = yield* Grader;
+
+  // Takes up to `limit` waiting submissions. Rows another worker is taking are skipped, not
+  // waited on. The transaction ends before any model call, so it never holds a connection.
+  const claim = Effect.fn(function* (limit: number) {
+    const claimedAt = new Date();
+    const ids = yield* db.transaction((tx) =>
+      Effect.gen(function* () {
+        const waiting = yield* tx
+          .select({ id: submissions.id })
+          .from(submissions)
+          .where(eq(submissions.state, "queued"))
+          .orderBy(asc(submissions.createdAt))
+          .limit(limit)
+          .for("update", { skipLocked: true });
+        const ids = waiting.map((row) => row.id);
+        if (ids.length === 0) return ids;
+        yield* tx
+          .update(submissions)
+          .set({ state: "grading", claimedAt })
+          .where(inArray(submissions.id, ids));
+        return ids;
+      }),
+    );
+    if (ids.length === 0) return [];
+    const rows = yield* db
+      .select({
+        id: submissions.id,
+        imageKey: submissions.imageKey,
+        prompt: problems.prompt,
+        answer: problems.answer,
+        rubric: problems.rubric,
+      })
+      .from(submissions)
+      .innerJoin(problems, eq(problems.id, submissions.problemId))
+      .where(inArray(submissions.id, ids));
+    return rows.map((row): Job => ({ ...row, claimedAt }));
+  });
+
+  // Saves the outcome only if this worker still holds the claim. If the submission was taken
+  // back and given to another worker, this write changes nothing.
+  const finish = (job: Job, grade: Grade | undefined) => {
+    let outcome: Partial<typeof submissions.$inferInsert> = { state: "failed" };
+    if (grade !== undefined) {
+      outcome = {
+        state: "graded",
+        score: grade.score,
+        criteria: grade.criteria,
+        needsReview: grade.needsReview,
+      };
+    }
+    return db
+      .update(submissions)
+      .set(outcome)
+      .where(
+        and(
+          eq(submissions.id, job.id),
+          eq(submissions.state, "grading"),
+          eq(submissions.claimedAt, job.claimedAt),
+        ),
+      );
+  };
+
+  const timedOut = () => Effect.fail(new GraderError({ reason: "timed out", retryable: true }));
+
+  const grade = (job: Job) =>
+    Effect.gen(function* () {
+      if (job.imageKey === null) return yield* Effect.die("A queued submission has no image");
+      const png = yield* images.get(job.imageKey);
+      // Suspended, so that each retry asks the model again.
+      const answers = yield* Effect.suspend(() =>
+        grader.ask({ prompt: job.prompt, answer: job.answer, rubric: job.rubric, png }),
+      ).pipe(
+        Effect.timeoutOrElse({ duration: settings.callTimeLimit, orElse: timedOut }),
+        Effect.retry(($) =>
+          $(Schedule.spaced(settings.retryWait)).pipe(
+            Schedule.jittered,
+            Schedule.upTo({ times: settings.retries }),
+            Schedule.while(({ input }) => input.retryable),
+          ),
+        ),
+      );
+      return gradeFrom(job.rubric, answers);
+    }).pipe(
+      // Any failure ends as `failed`, so the student is told and the teacher can step in. A
+      // worker that is shutting down saves nothing: the claim goes stale and is taken back.
+      Effect.catchCauseIf(
+        (cause) => !Cause.hasInterruptsOnly(cause),
+        (cause) => Effect.logWarning(`Could not grade submission ${job.id}`, cause),
+      ),
+      // If this save fails, the claim goes stale and the submission is graded again later.
+      Effect.flatMap((result) => finish(job, result ?? undefined)),
+    );
+
+  // Submissions held by a worker that died go back in line once. The second time they fail,
+  // so one submission cannot take workers down forever.
+  const takeBackStale = Effect.gen(function* () {
+    const cutoff = new Date(Date.now() - settings.staleAfterMs);
+    const stale = and(eq(submissions.state, "grading"), lt(submissions.claimedAt, cutoff));
+    yield* db
+      .update(submissions)
+      .set({ state: "failed" })
+      .where(and(stale, eq(submissions.requeued, true)));
+    yield* db
+      .update(submissions)
+      .set({ state: "queued", requeued: true })
+      .where(and(stale, eq(submissions.requeued, false)));
+  });
+
+  // One nudge is enough to make the worker look again, so extra nudges are dropped.
+  const nudges = yield* Queue.sliding<void>(1);
+  const nudge = Queue.offer(nudges, undefined);
+
+  // Postgres wakes the worker when a submission is saved. If the connection drops, listen again.
+  yield* Effect.scoped(
+    Effect.gen(function* () {
+      const wakes = yield* wake.listen;
+      yield* Queue.take(wakes).pipe(Effect.andThen(nudge), Effect.forever);
+    }),
+  ).pipe(Effect.ignore, Effect.repeat(Schedule.spaced(settings.lookEvery)), Effect.forkChild);
+
+  // Waking can be missed, so the worker also looks on a timer, and takes back stale work then.
+  yield* takeBackStale.pipe(
+    Effect.ignore,
+    Effect.andThen(nudge),
+    Effect.repeat(Schedule.spaced(settings.lookEvery)),
+    Effect.forkChild,
+  );
+
+  let running = 0;
+  while (true) {
+    const free = settings.inFlight - running;
+    let jobs: readonly Job[] = [];
+    if (free > 0) {
+      jobs = yield* claim(free).pipe(
+        Effect.tapError((error) => Effect.logWarning("Could not claim submissions", error)),
+        Effect.orElseSucceed(() => []),
+      );
+    }
+    for (const job of jobs) {
+      running++;
+      yield* grade(job).pipe(
+        Effect.ignore,
+        Effect.ensuring(Effect.sync(() => running--).pipe(Effect.andThen(nudge))),
+        Effect.forkChild,
+      );
+    }
+    // A full claim means more may be waiting, so look again at once.
+    if (jobs.length === 0 || jobs.length < free) yield* Queue.take(nudges);
+  }
+});

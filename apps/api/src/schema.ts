@@ -103,6 +103,14 @@ export const submissions = pgTable(
     state: text().$type<SubmissionState>().notNull(),
     // Null until graded.
     score: integer(),
+    // Which rubric criteria the model said were met. Null until graded. Never sent to students.
+    criteria: jsonb().$type<readonly { readonly id: string; readonly met: boolean }[]>(),
+    // True when an answer was too close to call and the teacher should look.
+    needsReview: boolean("needs_review").notNull().default(false),
+    // When a worker took this submission. A worker that dies leaves it set and the state `grading`.
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    // True once the submission has been put back in line after a worker died holding it.
+    requeued: boolean().notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   // One attempt per student per problem. This is what makes a repeated submit do nothing.

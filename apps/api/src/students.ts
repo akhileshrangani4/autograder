@@ -15,7 +15,7 @@ import {
 import { and, asc, count, eq } from "drizzle-orm";
 import { Effect, Layer, Redacted, Schema } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { Db } from "./database.ts";
+import { Db, Wake } from "./database.ts";
 import { ImageStore } from "./image-store.ts";
 import { assignments, problems, students, submissions } from "./schema.ts";
 
@@ -171,6 +171,7 @@ export const StudentHandlers = HttpApiBuilder.group(
   Effect.fn(function* (handlers) {
     const db = yield* Db;
     const images = yield* ImageStore;
+    const wake = yield* Wake;
 
     const findSubmission = (studentId: string, problemId: string) =>
       db
@@ -225,7 +226,10 @@ export const StudentHandlers = HttpApiBuilder.group(
           .returning({ submissionId: submissions.id, state: submissions.state })
           .pipe(Effect.orDie);
         const saved = inserted[0];
-        if (saved !== undefined) return saved;
+        if (saved !== undefined) {
+          if (saved.state === "queued") yield* wake.notify;
+          return saved;
+        }
 
         // Another request for the same problem won the race. Keep theirs and drop this image.
         if (imageKey !== null) yield* images.remove(imageKey);

@@ -16,6 +16,8 @@ bun run check   # lint, typecheck, test
 
 `bun run dev:api` starts the API on port 3000 and restarts it when a file changes. It reads `DATABASE_URL` and `PORT`, and falls back to the local Postgres and 3000. Whiteboard images go in the folder named by `IMAGE_DIR`, which falls back to `.data/images` (ignored by git). `bun run db:down` stops the local Postgres.
 
+`bun run dev:worker` starts the grading worker. It calls the real model, so it needs `OPENROUTER_API_KEY` and will not start without it. Tests never need the key: they run the worker with a fake grader.
+
 `bun run db:generate` writes a new migration into `apps/api/migrations/` after you change `apps/api/src/schema.ts`. Commit the generated files and never edit them.
 
 ## Where things are
@@ -23,7 +25,7 @@ bun run check   # lint, typecheck, test
 | Path | What |
 | --- | --- |
 | `packages/shared/` | Pure helpers, and `api.ts`: the definition of every endpoint, shared by the server, the web app and the load test |
-| `apps/api/` | The Effect HTTP server. `src/schema.ts` defines every table with Drizzle. `migrations/` is generated from it and runs when the server starts. The grading worker arrives in a later PR |
+| `apps/api/` | The Effect HTTP server. `src/schema.ts` defines every table with Drizzle. `migrations/` is generated from it and runs when the server starts. `src/worker.ts` is the grading worker, started on its own by `src/worker-main.ts` |
 | `apps/web/` | The Vite and React web app (arrives in a later PR) |
 | `loadtest/` | The load test script and its results (arrives in a later PR) |
 
