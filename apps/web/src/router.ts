@@ -10,6 +10,7 @@ export type Route =
   | { readonly page: "new"; readonly token: string }
   | { readonly page: "edit"; readonly token: string; readonly id: string }
   | { readonly page: "share"; readonly token: string; readonly id: string }
+  | { readonly page: "report"; readonly token: string; readonly id: string }
   | { readonly page: "work"; readonly studentId: string }
   // `code` is undefined until the student has typed a whole join code.
   | { readonly page: "join"; readonly code: string | undefined };
@@ -24,6 +25,7 @@ export function parseRoute(hash: string): Route {
   if (section === "new") return { page: "new", token };
   if (section === "a" && id !== undefined && id !== "") {
     if (part === "share") return { page: "share", token, id };
+    if (part === "report") return { page: "report", token, id };
     return { page: "edit", token, id };
   }
   return { page: "home", token };
@@ -43,6 +45,10 @@ export function editPath(token: string, id: string): string {
 
 export function sharePath(token: string, id: string): string {
   return `#/t/${token}/a/${id}/share`;
+}
+
+export function reportPath(token: string, id: string): string {
+  return `#/t/${token}/a/${id}/report`;
 }
 
 export function workPath(studentId: string): string {

@@ -1,7 +1,7 @@
 import { type AssignmentSummary, formatJoinCode } from "@autograder/shared";
 import { useEffect, useState } from "react";
 import { call } from "./api.ts";
-import { editPath, newPath, sharePath } from "./router.ts";
+import { editPath, newPath, reportPath, sharePath } from "./router.ts";
 import { TopBar } from "./TopBar.tsx";
 
 type Loaded = readonly AssignmentSummary[] | "loading" | "refused";
@@ -89,8 +89,13 @@ function Sharing(props: { readonly token: string; readonly assignment: Assignmen
     );
   }
   return (
-    <a className="pill live" href={sharePath(props.token, id)}>
-      Code {formatJoinCode(joinCode)}
-    </a>
+    <span className="pills">
+      <a className="pill live" href={sharePath(props.token, id)}>
+        Code {formatJoinCode(joinCode)}
+      </a>
+      <a className="pill" href={reportPath(props.token, id)}>
+        Report
+      </a>
+    </span>
   );
 }

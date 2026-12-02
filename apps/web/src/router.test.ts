@@ -5,6 +5,7 @@ import {
   joinPath,
   newPath,
   parseRoute,
+  reportPath,
   sharePath,
   workPath,
 } from "./router.ts";
@@ -14,6 +15,7 @@ test("every teacher page's address leads back to that page", () => {
   expect(parseRoute(newPath("tok"))).toEqual({ page: "new", token: "tok" });
   expect(parseRoute(editPath("tok", "a1"))).toEqual({ page: "edit", token: "tok", id: "a1" });
   expect(parseRoute(sharePath("tok", "a1"))).toEqual({ page: "share", token: "tok", id: "a1" });
+  expect(parseRoute(reportPath("tok", "a1"))).toEqual({ page: "report", token: "tok", id: "a1" });
 });
 
 test("a student's address leads to their work", () => {
