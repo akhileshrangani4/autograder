@@ -82,10 +82,17 @@ export type SubmissionRequest = typeof SubmissionRequest.Type;
 export const SubmissionState = Schema.Literals(["queued", "grading", "graded", "failed"]);
 export type SubmissionState = typeof SubmissionState.Type;
 
+/**
+ * What a held-open connection can report about a submission: its state, or `reset` when the
+ * teacher has cleared the attempt so the student may try again.
+ */
+export const LiveState = Schema.Literals(["queued", "grading", "graded", "failed", "reset"]);
+export type LiveState = typeof LiveState.Type;
+
 /** One problem's progress, as pushed to the student: the state and the score, nothing more. */
 export const StudentScore = Schema.Struct({
   problemId: Schema.String,
-  state: SubmissionState,
+  state: LiveState,
   /** Null until graded. */
   score: Schema.NullOr(Schema.Number),
 });
@@ -96,7 +103,7 @@ export const GradeUpdate = Schema.Struct({
   submissionId: Schema.String,
   studentId: StudentId,
   problemId: Schema.String,
-  state: SubmissionState,
+  state: LiveState,
   score: Schema.NullOr(Schema.Number),
   /** True when the model was unsure and the teacher should look. */
   needsReview: Schema.Boolean,
@@ -109,3 +116,26 @@ export const SubmissionReceipt = Schema.Struct({
   state: SubmissionState,
 });
 export type SubmissionReceipt = typeof SubmissionReceipt.Type;
+
+/** One submission as the teacher sees it when they open a cell of the report. */
+export const SubmissionDetail = Schema.Struct({
+  submissionId: Schema.String,
+  studentName: Schema.String,
+  problemId: Schema.String,
+  state: SubmissionState,
+  score: Schema.NullOr(Schema.Number),
+  needsReview: Schema.Boolean,
+  /** True once the teacher has set the score by hand. */
+  overridden: Schema.Boolean,
+  /** Which rubric criteria the model said were met. Null until graded. */
+  criteria: Schema.NullOr(Schema.Array(Schema.Struct({ id: Schema.String, met: Schema.Boolean }))),
+  /** The whiteboard as a base64 PNG. Null for a blank submission. */
+  png: Schema.NullOr(Schema.String),
+});
+export type SubmissionDetail = typeof SubmissionDetail.Type;
+
+/** The score a teacher gives by hand. It replaces the model's. */
+export const ScoreOverride = Schema.Struct({
+  score: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+});
+export type ScoreOverride = typeof ScoreOverride.Type;

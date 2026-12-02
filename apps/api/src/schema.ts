@@ -108,6 +108,8 @@ export const submissions = pgTable(
     criteria: jsonb().$type<readonly { readonly id: string; readonly met: boolean }[]>(),
     // True when an answer was too close to call and the teacher should look.
     needsReview: boolean("needs_review").notNull().default(false),
+    // True once the teacher has set the score by hand.
+    overridden: boolean().notNull().default(false),
     // When a worker took this submission. A worker that dies leaves it set and the state `grading`.
     claimedAt: timestamp("claimed_at", { withTimezone: true }),
     // True once the submission has been put back in line after a worker died holding it.

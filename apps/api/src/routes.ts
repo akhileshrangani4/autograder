@@ -8,6 +8,7 @@ import { ClassListsHandlers } from "./class-lists.ts";
 import { Db } from "./database.ts";
 import { ImageStore } from "./image-store.ts";
 import { LiveUpdates } from "./live.ts";
+import { ReviewHandlers } from "./review.ts";
 import { JoinHandlers, StudentHandlers } from "./students.ts";
 import { SystemHandlers } from "./system.ts";
 import { TeachersHandlers } from "./teachers.ts";
@@ -19,6 +20,7 @@ export const Routes = HttpApiBuilder.layer(Api).pipe(
     SystemHandlers,
     TeachersHandlers,
     AssignmentsHandlers,
+    ReviewHandlers,
     ClassListsHandlers,
     JoinHandlers,
     StudentHandlers,

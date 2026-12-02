@@ -24,9 +24,11 @@ import {
   JoinInfo,
   JoinRequest,
   Roster,
+  ScoreOverride,
   StudentAssignment,
   StudentId,
   StudentScore,
+  SubmissionDetail,
   SubmissionReceipt,
   SubmissionRequest,
 } from "./student.ts";
@@ -124,6 +126,27 @@ export class ProblemNotFound extends Schema.TaggedError<ProblemNotFound>()(
   "ProblemNotFound",
   {},
   { httpApiStatus: 404 },
+) {}
+
+/** No submission with that id in this teacher's assignment. */
+export class SubmissionNotFound extends Schema.TaggedError<SubmissionNotFound>()(
+  "SubmissionNotFound",
+  {},
+  { httpApiStatus: 404 },
+) {}
+
+/** The score is more than the problem is worth. */
+export class ScoreTooHigh extends Schema.TaggedError<ScoreTooHigh>()(
+  "ScoreTooHigh",
+  {},
+  { httpApiStatus: 400 },
+) {}
+
+/** A blank submission has no whiteboard for the model to read. */
+export class NothingToGrade extends Schema.TaggedError<NothingToGrade>()(
+  "NothingToGrade",
+  {},
+  { httpApiStatus: 409 },
 ) {}
 
 /** The upload is not a PNG image. */
@@ -304,11 +327,48 @@ export class StudentApi extends HttpApiGroup.make("student")
   .middleware(StudentAuth)
   .prefix("/student") {}
 
+const SubmissionParams = {
+  id: AssignmentId,
+  submissionId: Schema.String.check(Schema.isUUID()),
+};
+
+/** What a teacher does with one submission from the report. */
+export class ReviewApi extends HttpApiGroup.make("review")
+  .add(
+    // The whiteboard and what the model made of it.
+    HttpApiEndpoint.get("open", "/:id/submissions/:submissionId", {
+      params: SubmissionParams,
+      success: SubmissionDetail,
+      error: SubmissionNotFound,
+    }),
+    // The teacher's score replaces the model's, whatever state the submission was in.
+    HttpApiEndpoint.post("score", "/:id/submissions/:submissionId/score", {
+      params: SubmissionParams,
+      payload: ScoreOverride,
+      success: SubmissionDetail,
+      error: [SubmissionNotFound, ScoreTooHigh],
+    }),
+    // Sends the same whiteboard to the model again, for a grade that failed or looks wrong.
+    HttpApiEndpoint.post("regrade", "/:id/submissions/:submissionId/regrade", {
+      params: SubmissionParams,
+      success: SubmissionDetail,
+      error: [SubmissionNotFound, NothingToGrade],
+    }),
+    // Clears the attempt, so the student may hand the problem in again.
+    HttpApiEndpoint.post("reset", "/:id/submissions/:submissionId/reset", {
+      params: SubmissionParams,
+      error: SubmissionNotFound,
+    }),
+  )
+  .middleware(TeacherAuth)
+  .prefix("/assignments") {}
+
 /** Every endpoint the server offers. The web app and the load test build typed clients from it. */
 export class Api extends HttpApi.make("autograder")
   .add(SystemApi)
   .add(TeachersApi)
   .add(AssignmentsApi)
+  .add(ReviewApi)
   .add(ClassListsApi)
   .add(JoinApi)
   .add(StudentApi) {}

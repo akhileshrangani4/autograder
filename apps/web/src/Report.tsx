@@ -49,7 +49,14 @@ export function Report(props: { readonly token: string; readonly id: string }) {
 
   useEffect(() => {
     function onGrade(grade: GradeUpdate) {
-      setGrades((before) => new Map(before).set(cellKey(grade.studentId, grade.problemId), grade));
+      setGrades((before) => {
+        const next = new Map(before);
+        const key = cellKey(grade.studentId, grade.problemId);
+        // A cleared attempt leaves the cell empty again.
+        if (grade.state === "reset") next.delete(key);
+        if (grade.state !== "reset") next.set(key, grade);
+        return next;
+      });
     }
     return follow(token, (client) => client.assignments.grades({ params: { id } }), onGrade);
   }, [token, id]);

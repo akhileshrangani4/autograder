@@ -1,0 +1,1 @@
+ALTER TABLE "submissions" ADD COLUMN "overridden" boolean DEFAULT false NOT NULL;
