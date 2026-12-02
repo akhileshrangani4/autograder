@@ -25,5 +25,5 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["apps", "packages", "*.ts"]
+  "include": ["apps", "packages", "eval", "*.ts"]
 }

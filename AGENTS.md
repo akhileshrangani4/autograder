@@ -13,6 +13,8 @@ bun run check   # lint, typecheck, test
 
 `bun run format` fixes formatting and import order.
 
+`bun run eval:draw` opens a local page for drawing the handwritten test answers. It saves each image and its true rubric labels to `eval/samples/`.
+
 ## Where things are
 
 | Path | What |
@@ -21,7 +23,7 @@ bun run check   # lint, typecheck, test
 | `apps/api/` | The Effect HTTP server and the grading worker (arrives in a later PR) |
 | `apps/web/` | The Vite and React web app (arrives in a later PR) |
 | `loadtest/` | The load test script and its results (arrives in a later PR) |
-| `eval/` | The model accuracy test (arrives in a later PR) |
+| `eval/` | The model accuracy test: the test problems, the drawing page and the labelled images. The script that runs the models arrives in a later PR |
 
 ## Rules that don't bend
 

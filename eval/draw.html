@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Draw test answers</title>
+    <style>
+      body {
+        font: 16px/1.4 system-ui, sans-serif;
+        margin: 24px auto;
+        max-width: 1040px;
+        padding: 0 16px;
+        color: #1b2333;
+        background: #fbf8f3;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      .muted {
+        color: #5b6577;
+      }
+      #tasks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 12px 0;
+      }
+      button.task {
+        border: 1px solid #c9ced8;
+        background: #fff;
+        border-radius: 8px;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
+      button.task.done {
+        background: #dff3e4;
+        border-color: #7cc491;
+      }
+      button.task.current {
+        outline: 2px solid #1b2333;
+      }
+      #prompt {
+        font-size: 22px;
+        font-weight: 600;
+        margin: 8px 0 2px;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        background: #fff;
+        border: 1px solid #c9ced8;
+        border-radius: 12px;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 10px 0;
+        flex-wrap: wrap;
+      }
+      button.tool {
+        border: 1px solid #c9ced8;
+        background: #fff;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font: inherit;
+        cursor: pointer;
+      }
+      #save {
+        background: #1f8a4c;
+        border-color: #1f8a4c;
+        color: #fff;
+        font-weight: 600;
+        margin-left: auto;
+      }
+      label {
+        display: block;
+        margin: 4px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Draw test answers</h1>
+    <div class="muted">
+      Draw each answer the way a student would. Then tick the rubric lines the drawing really meets,
+      and save.
+    </div>
+    <div id="tasks"></div>
+
+    <div id="prompt"></div>
+    <div><strong>Draw this:</strong> <span id="hint"></span></div>
+    <div class="muted">Correct answer, for your reference: <span id="answer"></span></div>
+
+    <div class="row">
+      <button id="undo" class="tool" type="button">Undo</button>
+      <button id="clear" class="tool" type="button">Clear</button>
+      <span id="status" class="muted"></span>
+    </div>
+    <canvas id="board" width="1000" height="640"></canvas>
+
+    <div class="row">
+      <div>
+        <strong>Which rubric lines does this drawing really meet?</strong>
+        <div id="criteria"></div>
+      </div>
+      <button id="save" class="tool" type="button">Save and next</button>
+    </div>
+
+    <script type="module">
+      const board = document.getElementById("board");
+      const pen = board.getContext("2d");
+      const state = await (await fetch("/api/state")).json();
+      const tasks = state.problems.flatMap((problem) =>
+        state.variants.map((variant) => ({ problem, variant })),
+      );
+      const saved = new Set(state.labels.map((label) => label.file));
+      let current = Math.max(
+        0,
+        tasks.findIndex((task) => !saved.has(fileName(task))),
+      );
+      let strokes = [];
+      let active = null;
+
+      function fileName(task) {
+        return `${task.problem.id}-${task.variant.id}.png`;
+      }
+
+      function redraw() {
+        pen.fillStyle = "#fff";
+        pen.fillRect(0, 0, board.width, board.height);
+        pen.strokeStyle = "#111";
+        pen.lineWidth = 3;
+        pen.lineCap = "round";
+        pen.lineJoin = "round";
+        for (const stroke of strokes) {
+          pen.beginPath();
+          pen.moveTo(stroke[0].x, stroke[0].y);
+          for (const point of stroke) pen.lineTo(point.x, point.y);
+          pen.stroke();
+        }
+      }
+
+      function pointOf(event) {
+        const box = board.getBoundingClientRect();
+        return {
+          x: ((event.clientX - box.left) / box.width) * board.width,
+          y: ((event.clientY - box.top) / box.height) * board.height,
+        };
+      }
+
+      board.addEventListener("pointerdown", (event) => {
+        board.setPointerCapture(event.pointerId);
+        active = [pointOf(event)];
+        strokes.push(active);
+        redraw();
+      });
+      board.addEventListener("pointermove", (event) => {
+        if (!active) return;
+        active.push(pointOf(event));
+        redraw();
+      });
+      board.addEventListener("pointerup", () => {
+        active = null;
+      });
+
+      function show() {
+        const task = tasks[current];
+        strokes = [];
+        redraw();
+        document.getElementById("prompt").textContent = task.problem.prompt;
+        document.getElementById("hint").textContent = task.variant.hint;
+        document.getElementById("answer").textContent = task.problem.answer;
+        document.getElementById("status").textContent = "";
+
+        const allMet = task.variant.id === "correct" || task.variant.id === "messy";
+        const criteria = document.getElementById("criteria");
+        criteria.replaceChildren(
+          ...task.problem.criteria.map((criterion) => {
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.value = criterion.id;
+            box.checked = allMet;
+            const label = document.createElement("label");
+            label.append(box, ` ${criterion.description}`);
+            return label;
+          }),
+        );
+
+        const list = document.getElementById("tasks");
+        list.replaceChildren(
+          ...tasks.map((other, index) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "task";
+            button.textContent = `${other.problem.id} / ${other.variant.id}`;
+            button.classList.toggle("done", saved.has(fileName(other)));
+            button.classList.toggle("current", index === current);
+            button.addEventListener("click", () => {
+              current = index;
+              show();
+            });
+            return button;
+          }),
+        );
+      }
+
+      document.getElementById("undo").addEventListener("click", () => {
+        strokes.pop();
+        redraw();
+      });
+      document.getElementById("clear").addEventListener("click", () => {
+        strokes = [];
+        redraw();
+      });
+      document.getElementById("save").addEventListener("click", async () => {
+        const task = tasks[current];
+        const met = {};
+        for (const box of document.querySelectorAll("#criteria input")) met[box.value] = box.checked;
+        const response = await fetch("/api/sample", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            problemId: task.problem.id,
+            variant: task.variant.id,
+            met,
+            png: board.toDataURL("image/png"),
+          }),
+        });
+        if (!response.ok) {
+          document.getElementById("status").textContent = "Could not save. Is the server running?";
+          return;
+        }
+        saved.add(fileName(task));
+        const next = tasks.findIndex((other) => !saved.has(fileName(other)));
+        if (next === -1) {
+          show();
+          document.getElementById("status").textContent = "All 12 saved. You can close this page.";
+          return;
+        }
+        current = next;
+        show();
+      });
+
+      show();
+    </script>
+  </body>
+</html>
