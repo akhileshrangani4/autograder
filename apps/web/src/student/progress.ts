@@ -13,6 +13,22 @@ export function nextOpen(ids: readonly string[], scores: Scores, from: number): 
   return order.find((index) => !scores.has(ids[index] ?? ""));
 }
 
+/**
+ * Where to take a student when the teacher reopens a problem: to that problem, unless the
+ * student is in the middle of one they have not handed in. Undefined means stay put.
+ */
+export function afterReopen(
+  ids: readonly string[],
+  scores: Scores,
+  at: number,
+  reopened: string,
+): number | undefined {
+  const index = ids.indexOf(reopened);
+  if (index < 0) return undefined;
+  if (!scores.has(ids[at] ?? "")) return undefined;
+  return index;
+}
+
 /** What to say about a score. It never hints at the answer or at which step was missed. */
 export function encouragement(score: number, points: number): string {
   if (score >= points) return "You nailed it.";

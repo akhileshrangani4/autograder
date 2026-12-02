@@ -13,14 +13,21 @@ export type Arrival = {
 
 /**
  * The student's scores, kept up to date over a held-open connection. `arrival` is set for a
- * few seconds when the score comes in for a problem handed in on this visit.
+ * few seconds when the score comes in for a problem handed in on this visit. `onReopen` runs
+ * when the teacher clears an attempt, before that problem's score is removed.
  */
-export function useScores(studentId: string, problems: StudentAssignment["problems"]) {
+export function useScores(
+  studentId: string,
+  problems: StudentAssignment["problems"],
+  onReopen: (problemId: string) => void,
+) {
   const [scores, setScores] = useState<Scores>(new Map());
   const [arrival, setArrival] = useState<Arrival>();
   const handedIn = useRef(new Set<string>());
   const latestProblems = useRef(problems);
   latestProblems.current = problems;
+  const latestOnReopen = useRef(onReopen);
+  latestOnReopen.current = onReopen;
 
   useEffect(() => {
     function onScore(score: StudentScore) {
@@ -32,6 +39,7 @@ export function useScores(studentId: string, problems: StudentAssignment["proble
           return next;
         });
         setArrival(undefined);
+        latestOnReopen.current(score.problemId);
         return;
       }
       setScores((before) => new Map(before).set(score.problemId, score));
