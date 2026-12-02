@@ -5,14 +5,24 @@ import { useEffect, useState } from "react";
 
 export type Route =
   | { readonly page: "landing" }
+  | { readonly page: "home"; readonly token: string }
   | { readonly page: "new"; readonly token: string }
-  | { readonly page: "edit"; readonly token: string; readonly id: string };
+  | { readonly page: "edit"; readonly token: string; readonly id: string }
+  | { readonly page: "share"; readonly token: string; readonly id: string };
 
 export function parseRoute(hash: string): Route {
-  const [, area, token, section, id] = hash.replace(/^#/, "").split("/");
+  const [, area, token, section, id, part] = hash.replace(/^#/, "").split("/");
   if (area !== "t" || token === undefined || token === "") return { page: "landing" };
-  if (section === "a" && id !== undefined && id !== "") return { page: "edit", token, id };
-  return { page: "new", token };
+  if (section === "new") return { page: "new", token };
+  if (section === "a" && id !== undefined && id !== "") {
+    if (part === "share") return { page: "share", token, id };
+    return { page: "edit", token, id };
+  }
+  return { page: "home", token };
+}
+
+export function homePath(token: string): string {
+  return `#/t/${token}`;
 }
 
 export function newPath(token: string): string {
@@ -21,6 +31,15 @@ export function newPath(token: string): string {
 
 export function editPath(token: string, id: string): string {
   return `#/t/${token}/a/${id}`;
+}
+
+export function sharePath(token: string, id: string): string {
+  return `#/t/${token}/a/${id}/share`;
+}
+
+/** The address a student opens to join, with the code already filled in. */
+export function joinUrl(code: string): string {
+  return `${window.location.origin}${window.location.pathname}#/j/${code}`;
 }
 
 export function useRoute(): Route {
