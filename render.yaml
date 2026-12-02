@@ -23,7 +23,7 @@ services:
           name: autograder-db
           property: connectionString
       - key: WEB_ORIGIN
-        value: https://autograder-web.onrender.com
+        value: https://autograder-web-7x8p.onrender.com
       - key: R2_BUCKET
         value: autograder-whiteboards
       - key: R2_ENDPOINT
@@ -67,4 +67,4 @@ services:
     staticPublishPath: apps/web/dist
     envVars:
       - key: VITE_API_URL
-        value: https://autograder-api.onrender.com
+        value: https://autograder-api-7x8p.onrender.com
