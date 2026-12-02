@@ -13,7 +13,10 @@ export type WorkerSettings = {
   readonly inFlight: number;
   /** How long one model call may take. */
   readonly callTimeLimit: Duration.Input;
-  /** Extra tries after a failure that could pass, with a short random wait before each. */
+  /**
+   * Extra tries after a failure that could pass. The wait before the first is `retryWait`, and
+   * each later wait is twice the one before, so a rate limit has time to clear.
+   */
   readonly retries: number;
   readonly retryWait: Duration.Input;
   /** How often the worker looks for work without being woken. */
@@ -30,11 +33,11 @@ export type WorkerSettings = {
 export const defaultSettings: WorkerSettings = {
   inFlight: 100,
   callTimeLimit: "4 seconds",
-  retries: 2,
-  retryWait: "200 millis",
+  retries: 3,
+  retryWait: "1 second",
   lookEvery: "5 seconds",
   staleAfterMs: 60_000,
-  stopWaitMs: 20_000,
+  stopWaitMs: 25_000,
 };
 
 type Job = {
@@ -154,7 +157,7 @@ const work = Effect.fn(function* (overrides: Partial<WorkerSettings>) {
       ).pipe(
         Effect.timeoutOrElse({ duration: settings.callTimeLimit, orElse: timedOut }),
         Effect.retry(($) =>
-          $(Schedule.spaced(settings.retryWait)).pipe(
+          $(Schedule.exponential(settings.retryWait)).pipe(
             Schedule.jittered,
             Schedule.upTo({ times: settings.retries }),
             Schedule.while(({ input }) => input.retryable),
