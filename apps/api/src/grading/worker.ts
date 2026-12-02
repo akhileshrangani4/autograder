@@ -52,11 +52,7 @@ type Outcome = {
   readonly needsReview: boolean;
 };
 
-/**
- * Grades queued submissions until interrupted. Several workers can run at once: each submission
- * is claimed by one of them, and a grade is only saved by the worker that still holds the claim.
- */
-export const runWorker = Effect.fn(function* (overrides: Partial<WorkerSettings> = {}) {
+const work = Effect.fn(function* (overrides: Partial<WorkerSettings>) {
   const settings = { ...defaultSettings, ...overrides };
   const db = yield* Db;
   const changes = yield* Changes;
@@ -190,15 +186,16 @@ export const runWorker = Effect.fn(function* (overrides: Partial<WorkerSettings>
   const nudges = yield* Queue.sliding<void>(1);
   const nudge = Queue.offer(nudges, undefined);
 
-  // Postgres wakes the worker when a submission is saved.
-  yield* changes.follow(() => nudge).pipe(Effect.forkChild);
+  // Postgres wakes the worker when a submission is saved. The listener is tied to the worker's
+  // scope, so a worker that is told to stop waits for it to close and the process can exit.
+  yield* changes.follow(() => nudge).pipe(Effect.forkScoped);
 
   // Waking can be missed, so the worker also looks on a timer, and takes back stale work then.
   yield* takeBackStale.pipe(
     Effect.ignore,
     Effect.andThen(nudge),
     Effect.repeat(Schedule.spaced(settings.lookEvery)),
-    Effect.forkChild,
+    Effect.forkScoped,
   );
 
   let running = 0;
@@ -223,3 +220,10 @@ export const runWorker = Effect.fn(function* (overrides: Partial<WorkerSettings>
     if (jobs.length === 0 || jobs.length < free) yield* Queue.take(nudges);
   }
 });
+
+/**
+ * Grades queued submissions until interrupted. Several workers can run at once: each submission
+ * is claimed by one of them, and a grade is only saved by the worker that still holds the claim.
+ */
+export const runWorker = (overrides: Partial<WorkerSettings> = {}) =>
+  Effect.scoped(work(overrides));

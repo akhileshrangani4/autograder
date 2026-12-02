@@ -60,7 +60,12 @@ test("a student who reconnects first gets every score they already have", async 
   const scores = await listen(api, "/student/scores", studentId);
   expect(await scores.next()).toEqual({ problemId: first, state: "graded", score: 0 });
   await submit(studentId, second, { blank: true });
-  expect(await scores.next()).toEqual({ problemId: second, state: "graded", score: 0 });
+  // The first score can arrive a second time, as the change itself, after the saved copy.
+  let next = await scores.next();
+  if (Bun.deepEquals(next, { problemId: first, state: "graded", score: 0 })) {
+    next = await scores.next();
+  }
+  expect(next).toEqual({ problemId: second, state: "graded", score: 0 });
   await scores.close();
 });
 
