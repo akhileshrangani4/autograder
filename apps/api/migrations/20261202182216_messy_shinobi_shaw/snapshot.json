@@ -1,0 +1,150 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "dce01730-4dc3-4868-880e-6b8ff0c698b8",
+  "prevIds": [
+    "7e09f505-181a-402d-b868-81f950a2c4af"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "drafts",
+        "drafts_problem_id"
+      ],
+      "writes": [
+        "s|idx|public.drafts_problem_id",
+        "n|idx|public.drafts_problem_id",
+        "e|idx|public.drafts_problem_id",
+        "n|rel|public.drafts_problem_id"
+      ],
+      "reads": [
+        "n|tbl|public.drafts",
+        "n|sch|public",
+        "n|col|public.drafts.problem_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "submissions",
+        "submissions_state_created_at"
+      ],
+      "writes": [
+        "s|idx|public.submissions_state_created_at",
+        "n|idx|public.submissions_state_created_at",
+        "e|idx|public.submissions_state_created_at",
+        "n|rel|public.submissions_state_created_at"
+      ],
+      "reads": [
+        "n|tbl|public.submissions",
+        "n|sch|public",
+        "n|col|public.submissions.state",
+        "n|col|public.submissions.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "submissions",
+        "submissions_problem_id"
+      ],
+      "writes": [
+        "s|idx|public.submissions_problem_id",
+        "n|idx|public.submissions_problem_id",
+        "e|idx|public.submissions_problem_id",
+        "n|rel|public.submissions_problem_id"
+      ],
+      "reads": [
+        "n|tbl|public.submissions",
+        "n|sch|public",
+        "n|col|public.submissions.problem_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "drafts",
+        "name": "drafts_problem_id",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "problem_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "submissions",
+        "name": "submissions_state_created_at",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "state",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "submissions",
+        "name": "submissions_problem_id",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "problem_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

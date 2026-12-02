@@ -121,8 +121,14 @@ export const submissions = pgTable(
     requeued: boolean().notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  // One attempt per student per problem. This is what makes a repeated submit do nothing.
-  (table) => [unique().on(table.studentId, table.problemId)],
+  (table) => [
+    // One attempt per student per problem. This is what makes a repeated submit do nothing.
+    unique().on(table.studentId, table.problemId),
+    // The worker takes the oldest waiting work, so it must find it without reading every row.
+    index("submissions_state_created_at").on(table.state, table.createdAt),
+    // The teacher's report reads every submission for the problems of one assignment.
+    index("submissions_problem_id").on(table.problemId),
+  ],
 );
 
 export const drafts = pgTable(
@@ -138,6 +144,10 @@ export const drafts = pgTable(
     marks: jsonb().$type<readonly Mark[]>().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  // One whiteboard per student per problem. Each save replaces it.
-  (table) => [primaryKey({ columns: [table.studentId, table.problemId] })],
+  (table) => [
+    // One whiteboard per student per problem. Each save replaces it.
+    primaryKey({ columns: [table.studentId, table.problemId] }),
+    // Replacing a problem deletes its whiteboards, which are found by problem.
+    index("drafts_problem_id").on(table.problemId),
+  ],
 );
