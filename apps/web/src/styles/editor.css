@@ -1,0 +1,238 @@
+/* Editor */
+
+.editor,
+.page {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1.25rem clamp(1rem, 4vw, 2rem) 7rem;
+}
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.keep-link {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.keep-link .text-button {
+  margin-left: 0.6rem;
+}
+
+.title-input[type="text"] {
+  border-color: transparent;
+  border-radius: 0;
+  border-bottom-color: var(--line);
+  background: none;
+  padding: 0.2rem 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  letter-spacing: -0.01em;
+}
+
+.title-input[type="text"]:hover,
+.title-input[type="text"]:focus-visible {
+  border-color: transparent;
+  border-bottom-color: var(--ink);
+  outline: none;
+}
+
+.ai {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.75rem 0 2.75rem;
+  border-radius: var(--radius);
+  background: var(--green-wash);
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+
+.ai-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.ai h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-radius: 999px;
+  background: oklch(90% 0.05 152);
+  padding: 0.2rem;
+}
+
+.tab {
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--paper);
+  font-weight: 600;
+}
+
+.ai-topic {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.ai-topic select {
+  width: 5.5rem;
+}
+
+.ai-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.problems {
+  display: grid;
+  gap: 2.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.problem {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.problem-number {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 2.5rem;
+  line-height: 1.15;
+  color: var(--green);
+}
+
+.problem-body {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.rubric {
+  display: grid;
+  gap: 0.45rem;
+  border-top: 2px dashed var(--line);
+  padding-top: 0.9rem;
+}
+
+.rubric-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.rubric-total {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rubric-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.5rem 2.25rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.points[type="number"] {
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.problem-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9375rem;
+}
+
+.add-problem {
+  width: 100%;
+  margin-top: 2.5rem;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  background: none;
+  padding: 1rem;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.125rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition:
+    border-color var(--speed) var(--ease),
+    color var(--speed) var(--ease);
+}
+
+.add-problem:disabled {
+  cursor: default;
+  font-size: 1rem;
+}
+
+.add-problem:hover:not(:disabled) {
+  border-color: var(--green);
+  color: var(--green-deep);
+}
+
+.save-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.25rem;
+  border-top: 2px solid var(--line);
+  background: color-mix(in oklch, var(--paper) 94%, transparent);
+  backdrop-filter: blur(6px);
+  padding: 0.75rem clamp(1rem, 4vw, 2rem);
+}
+
+.save-notes {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: end;
+  text-align: right;
+}
+
+.gaps {
+  padding: 0;
+  list-style: none;
+}
+
+.save-status {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.save-status.good {
+  color: var(--green-deep);
+  font-weight: 600;
+}
