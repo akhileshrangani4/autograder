@@ -6,6 +6,7 @@ import {
   HttpApiMiddleware,
   HttpApiSecurity,
 } from "effect/http-api";
+import { Assignment, AssignmentDraft, AssignmentId, AssignmentSummary } from "./assignment.ts";
 
 /** The API cannot reach its database right now. */
 export class DatabaseUnavailable extends Schema.TaggedError<DatabaseUnavailable>()(
@@ -19,6 +20,13 @@ export class Unauthorized extends Schema.TaggedError<Unauthorized>()(
   "Unauthorized",
   {},
   { httpApiStatus: 401 },
+) {}
+
+/** No assignment with that id belongs to this teacher. */
+export class AssignmentNotFound extends Schema.TaggedError<AssignmentNotFound>()(
+  "AssignmentNotFound",
+  {},
+  { httpApiStatus: 404 },
 ) {}
 
 export const TeacherId = Schema.String.pipe(Schema.brand("TeacherId"));
@@ -61,5 +69,28 @@ export class TeachersApi extends HttpApiGroup.make("teachers")
   )
   .add(HttpApiEndpoint.get("me", "/teacher", { success: Teacher }).middleware(TeacherAuth)) {}
 
+/** A teacher's assignments. Each one is saved and loaded whole, problems and rubrics included. */
+export class AssignmentsApi extends HttpApiGroup.make("assignments")
+  .add(
+    HttpApiEndpoint.post("create", "/", { payload: AssignmentDraft, success: Assignment }),
+    HttpApiEndpoint.get("list", "/", { success: Schema.Array(AssignmentSummary) }),
+    HttpApiEndpoint.get("get", "/:id", {
+      params: { id: AssignmentId },
+      success: Assignment,
+      error: AssignmentNotFound,
+    }),
+    HttpApiEndpoint.put("replace", "/:id", {
+      params: { id: AssignmentId },
+      payload: AssignmentDraft,
+      success: Assignment,
+      error: AssignmentNotFound,
+    }),
+  )
+  .middleware(TeacherAuth)
+  .prefix("/assignments") {}
+
 /** Every endpoint the server offers. The web app and the load test build typed clients from it. */
-export class Api extends HttpApi.make("autograder").add(SystemApi).add(TeachersApi) {}
+export class Api extends HttpApi.make("autograder")
+  .add(SystemApi)
+  .add(TeachersApi)
+  .add(AssignmentsApi) {}
