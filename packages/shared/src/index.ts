@@ -3,10 +3,18 @@ export {
   Api,
   AssignmentNotFound,
   AssignmentsApi,
+  ClassFull,
   ClassListNotFound,
   ClassListsApi,
+  CurrentStudent,
   CurrentTeacher,
   DatabaseUnavailable,
+  JoinApi,
+  JoinCodeNotFound,
+  NameInUse,
+  NotOnList,
+  StudentApi,
+  StudentAuth,
   SystemApi,
   Teacher,
   TeacherAuth,
@@ -29,3 +37,12 @@ export {
 } from "./assignment.ts";
 export { ClassList, ClassListDraft, ClassListId, MAX_STUDENTS } from "./class-list.ts";
 export { formatJoinCode, parseJoinCode } from "./join-code.ts";
+export {
+  JoinCode,
+  JoinedStudent,
+  JoinInfo,
+  JoinRequest,
+  StudentAssignment,
+  StudentId,
+  StudentName,
+} from "./student.ts";

@@ -14,6 +14,14 @@ import {
   PublishRequest,
 } from "./assignment.ts";
 import { ClassList, ClassListDraft } from "./class-list.ts";
+import {
+  JoinCode,
+  JoinedStudent,
+  JoinInfo,
+  JoinRequest,
+  StudentAssignment,
+  type StudentId,
+} from "./student.ts";
 
 /** The API cannot reach its database right now. */
 export class DatabaseUnavailable extends Schema.TaggedError<DatabaseUnavailable>()(
@@ -50,6 +58,34 @@ export class AlreadyPublished extends Schema.TaggedError<AlreadyPublished>()(
   { httpApiStatus: 409 },
 ) {}
 
+/** No published assignment has that join code. */
+export class JoinCodeNotFound extends Schema.TaggedError<JoinCodeNotFound>()(
+  "JoinCodeNotFound",
+  {},
+  { httpApiStatus: 404 },
+) {}
+
+/** The assignment uses a class list and this name is not on it. */
+export class NotOnList extends Schema.TaggedError<NotOnList>()(
+  "NotOnList",
+  {},
+  { httpApiStatus: 403 },
+) {}
+
+/** Someone already joined with this name. The student must confirm it is them to continue. */
+export class NameInUse extends Schema.TaggedError<NameInUse>()(
+  "NameInUse",
+  {},
+  { httpApiStatus: 409 },
+) {}
+
+/** The assignment already has as many students as it allows. */
+export class ClassFull extends Schema.TaggedError<ClassFull>()(
+  "ClassFull",
+  {},
+  { httpApiStatus: 409 },
+) {}
+
 export const TeacherId = Schema.String.pipe(Schema.brand("TeacherId"));
 export type TeacherId = typeof TeacherId.Type;
 
@@ -66,6 +102,22 @@ export class TeacherAuth extends HttpApiMiddleware.Service<
   TeacherAuth,
   { provides: CurrentTeacher; requires: never }
 >()("autograder/TeacherAuth", {
+  requiredForClient: true,
+  security: { bearer: HttpApiSecurity.bearer },
+  error: Unauthorized,
+}) {}
+
+/** The student who sent the request, with the assignment they joined. */
+export class CurrentStudent extends Context.Service<
+  CurrentStudent,
+  { readonly id: StudentId; readonly name: string; readonly assignmentId: string }
+>()("autograder/CurrentStudent") {}
+
+/** Requires `Authorization: Bearer <student id>` and provides `CurrentStudent`. */
+export class StudentAuth extends HttpApiMiddleware.Service<
+  StudentAuth,
+  { provides: CurrentStudent; requires: never }
+>()("autograder/StudentAuth", {
   requiredForClient: true,
   security: { bearer: HttpApiSecurity.bearer },
   error: Unauthorized,
@@ -125,9 +177,34 @@ export class ClassListsApi extends HttpApiGroup.make("classLists")
   .middleware(TeacherAuth)
   .prefix("/class-lists") {}
 
+/** Joining needs no account: a student gives the code, then their name. */
+export class JoinApi extends HttpApiGroup.make("join")
+  .add(
+    HttpApiEndpoint.get("info", "/:code", {
+      params: { code: JoinCode },
+      success: JoinInfo,
+      error: JoinCodeNotFound,
+    }),
+    HttpApiEndpoint.post("join", "/:code", {
+      params: { code: JoinCode },
+      payload: JoinRequest,
+      success: JoinedStudent,
+      error: [JoinCodeNotFound, NotOnList, NameInUse, ClassFull],
+    }),
+  )
+  .prefix("/join") {}
+
+/** What a joined student can read. */
+export class StudentApi extends HttpApiGroup.make("student")
+  .add(HttpApiEndpoint.get("assignment", "/assignment", { success: StudentAssignment }))
+  .middleware(StudentAuth)
+  .prefix("/student") {}
+
 /** Every endpoint the server offers. The web app and the load test build typed clients from it. */
 export class Api extends HttpApi.make("autograder")
   .add(SystemApi)
   .add(TeachersApi)
   .add(AssignmentsApi)
-  .add(ClassListsApi) {}
+  .add(ClassListsApi)
+  .add(JoinApi)
+  .add(StudentApi) {}
