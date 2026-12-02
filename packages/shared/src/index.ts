@@ -2,6 +2,7 @@ export {
   Api,
   AssignmentNotFound,
   AssignmentsApi,
+  ClassListsApi,
   CurrentTeacher,
   DatabaseUnavailable,
   SystemApi,
@@ -22,4 +23,5 @@ export {
   Problem,
   RubricCriterion,
 } from "./assignment.ts";
+export { ClassList, ClassListDraft, ClassListId, MAX_STUDENTS } from "./class-list.ts";
 export { formatJoinCode, parseJoinCode } from "./join-code.ts";

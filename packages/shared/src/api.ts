@@ -7,6 +7,7 @@ import {
   HttpApiSecurity,
 } from "effect/http-api";
 import { Assignment, AssignmentDraft, AssignmentId, AssignmentSummary } from "./assignment.ts";
+import { ClassList, ClassListDraft } from "./class-list.ts";
 
 /** The API cannot reach its database right now. */
 export class DatabaseUnavailable extends Schema.TaggedError<DatabaseUnavailable>()(
@@ -89,8 +90,18 @@ export class AssignmentsApi extends HttpApiGroup.make("assignments")
   .middleware(TeacherAuth)
   .prefix("/assignments") {}
 
+/** A teacher's saved class lists, reused from one assignment to the next. */
+export class ClassListsApi extends HttpApiGroup.make("classLists")
+  .add(
+    HttpApiEndpoint.post("create", "/", { payload: ClassListDraft, success: ClassList }),
+    HttpApiEndpoint.get("list", "/", { success: Schema.Array(ClassList) }),
+  )
+  .middleware(TeacherAuth)
+  .prefix("/class-lists") {}
+
 /** Every endpoint the server offers. The web app and the load test build typed clients from it. */
 export class Api extends HttpApi.make("autograder")
   .add(SystemApi)
   .add(TeachersApi)
-  .add(AssignmentsApi) {}
+  .add(AssignmentsApi)
+  .add(ClassListsApi) {}
