@@ -1,0 +1,1 @@
+ALTER TABLE "students" ADD COLUMN "waiting" boolean DEFAULT false NOT NULL;

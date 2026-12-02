@@ -7,6 +7,9 @@ import {
   AssignmentNotFound,
   ClassListNotFound,
   CurrentTeacher,
+  type RosterStatus,
+  StudentId,
+  StudentNotFound,
   type TeacherId,
 } from "@autograder/shared";
 import { and, asc, count, desc, eq } from "drizzle-orm";
@@ -26,6 +29,12 @@ function problemRows(assignmentId: string, draft: AssignmentDraft) {
     answer: problem.answer,
     rubric: problem.rubric.map((criterion) => ({ id: crypto.randomUUID(), ...criterion })),
   }));
+}
+
+function rosterStatus(row: { joinedAt: Date | null; waiting: boolean }): RosterStatus {
+  if (row.waiting) return "waiting";
+  if (row.joinedAt === null) return "listed";
+  return "joined";
 }
 
 export const AssignmentsHandlers = HttpApiBuilder.group(
@@ -58,6 +67,25 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
         .orderBy(asc(problems.position))
         .pipe(Effect.orDie);
       return { id, ...assignment, problems: rows };
+    });
+
+    const loadRoster = Effect.fn(function* (assignmentId: AssignmentId) {
+      const rows = yield* db
+        .select({
+          id: students.id,
+          name: students.name,
+          joinedAt: students.joinedAt,
+          waiting: students.waiting,
+        })
+        .from(students)
+        .where(eq(students.assignmentId, assignmentId))
+        .orderBy(asc(students.name))
+        .pipe(Effect.orDie);
+      return rows.map((row) => ({
+        id: StudentId.make(row.id),
+        name: row.name,
+        status: rosterStatus(row),
+      }));
     });
 
     // A code nobody else has. Two teachers publishing in the same instant could still pick the
@@ -187,6 +215,25 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
           )
           .pipe(Effect.orDie);
         return yield* load(teacher.id, params.id);
+      }),
+
+      roster: Effect.fn(function* ({ params }) {
+        const teacher = yield* CurrentTeacher;
+        yield* load(teacher.id, params.id);
+        return yield* loadRoster(params.id);
+      }),
+
+      addStudent: Effect.fn(function* ({ params }) {
+        const teacher = yield* CurrentTeacher;
+        yield* load(teacher.id, params.id);
+        const added = yield* db
+          .update(students)
+          .set({ waiting: false })
+          .where(and(eq(students.id, params.studentId), eq(students.assignmentId, params.id)))
+          .returning({ id: students.id })
+          .pipe(Effect.orDie);
+        if (added.length === 0) return yield* new StudentNotFound();
+        return yield* loadRoster(params.id);
       }),
     });
   }),
