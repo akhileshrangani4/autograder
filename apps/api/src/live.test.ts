@@ -157,6 +157,13 @@ test("the teacher's connection gets each submission in their assignment, and onl
   expect(denied.status).toBe(404);
 });
 
+/** The next event that is not another report of the graded hand-in. */
+async function afterRepeats(next: () => Promise<unknown>): Promise<unknown> {
+  let event = await next();
+  while (Bun.deepEquals(Object(event).state, "graded")) event = await next();
+  return event;
+}
+
 test("when the teacher resets an attempt, the student and the report hear of it at once", async () => {
   const { token, id, studentId, first } = await classroom();
   const receipt = Schema.decodeUnknownSync(Schema.Struct({ submissionId: Schema.String }))(
@@ -173,8 +180,13 @@ test("when the teacher resets an attempt, the student and the report hear of it 
     token,
   );
   expect(reset.status).toBe(204);
-  expect(await scores.next()).toEqual({ problemId: first, state: "reset", score: null });
-  expect(await grades.next()).toMatchObject({ problemId: first, state: "reset" });
+  // The hand-in may be heard a second time first, if its announcement was still on its way.
+  expect(await afterRepeats(scores.next)).toEqual({
+    problemId: first,
+    state: "reset",
+    score: null,
+  });
+  expect(await afterRepeats(grades.next)).toMatchObject({ problemId: first, state: "reset" });
   await scores.close();
   await grades.close();
 });
