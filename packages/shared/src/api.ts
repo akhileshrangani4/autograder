@@ -15,12 +15,14 @@ import {
 } from "./assignment.ts";
 import { ClassList, ClassListDraft } from "./class-list.ts";
 import {
+  AddMeRequest,
   JoinCode,
   JoinedStudent,
   JoinInfo,
   JoinRequest,
+  Roster,
   StudentAssignment,
-  type StudentId,
+  StudentId,
   SubmissionReceipt,
   SubmissionRequest,
 } from "./student.ts";
@@ -49,6 +51,13 @@ export class AssignmentNotFound extends Schema.TaggedError<AssignmentNotFound>()
 /** No class list with that id belongs to this teacher. */
 export class ClassListNotFound extends Schema.TaggedError<ClassListNotFound>()(
   "ClassListNotFound",
+  {},
+  { httpApiStatus: 404 },
+) {}
+
+/** No student with that id is in this assignment. */
+export class StudentNotFound extends Schema.TaggedError<StudentNotFound>()(
+  "StudentNotFound",
   {},
   { httpApiStatus: 404 },
 ) {}
@@ -187,6 +196,17 @@ export class AssignmentsApi extends HttpApiGroup.make("assignments")
       success: Assignment,
       error: [AssignmentNotFound, ClassListNotFound, AlreadyPublished],
     }),
+    HttpApiEndpoint.get("roster", "/:id/students", {
+      params: { id: AssignmentId },
+      success: Roster,
+      error: AssignmentNotFound,
+    }),
+    // Puts a waiting student on the list, so they can join.
+    HttpApiEndpoint.post("addStudent", "/:id/students/:studentId/add", {
+      params: { id: AssignmentId, studentId: StudentId },
+      success: Roster,
+      error: [AssignmentNotFound, StudentNotFound],
+    }),
   )
   .middleware(TeacherAuth)
   .prefix("/assignments") {}
@@ -213,6 +233,12 @@ export class JoinApi extends HttpApiGroup.make("join")
       payload: JoinRequest,
       success: JoinedStudent,
       error: [JoinCodeNotFound, NotOnList, NameInUse, ClassFull],
+    }),
+    // "My name isn't there". The student waits until the teacher adds them, then joins.
+    HttpApiEndpoint.post("addMe", "/:code/add-me", {
+      params: { code: JoinCode },
+      payload: AddMeRequest,
+      error: [JoinCodeNotFound, ClassFull],
     }),
   )
   .prefix("/join") {}

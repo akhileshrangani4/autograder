@@ -26,6 +26,23 @@ export const JoinRequest = Schema.Struct({
 });
 export type JoinRequest = typeof JoinRequest.Type;
 
+/** "My name isn't there": the student asks the teacher to add them. */
+export const AddMeRequest = Schema.Struct({ name: StudentName });
+export type AddMeRequest = typeof AddMeRequest.Type;
+
+/**
+ * Where a student stands: `listed` is on the class list but not here yet, `waiting` has asked
+ * the teacher to be added, `joined` is in.
+ */
+export const RosterStatus = Schema.Literals(["listed", "waiting", "joined"]);
+export type RosterStatus = typeof RosterStatus.Type;
+
+/** The teacher's view of who is in the class for one assignment. */
+export const Roster = Schema.Array(
+  Schema.Struct({ id: StudentId, name: Schema.String, status: RosterStatus }),
+);
+export type Roster = typeof Roster.Type;
+
 /** The student's id is also their key: the web app sends it with every later request. */
 export const JoinedStudent = Schema.Struct({ studentId: StudentId, name: Schema.String });
 export type JoinedStudent = typeof JoinedStudent.Type;

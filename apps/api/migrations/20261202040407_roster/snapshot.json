@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3ab3805c-6f4f-424a-93cd-9a079f0f710c",
+  "prevIds": [
+    "ba81076a-cf84-4f49-8c64-63f4065ff765"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "students",
+        "waiting"
+      ],
+      "writes": [
+        "s|col|public.students.waiting",
+        "n|col|public.students.waiting",
+        "e|col|public.students.waiting"
+      ],
+      "reads": [
+        "n|tbl|public.students",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "students",
+        "name": "waiting",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

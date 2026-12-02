@@ -1,5 +1,15 @@
 import type { JoinMode, RubricCriterion, SubmissionState } from "@autograder/shared";
-import { index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 // Every table. After changing this file, run `bun run db:generate` to write the migration.
 
@@ -71,6 +81,8 @@ export const students = pgTable(
     nameKey: text("name_key").notNull(),
     // Null while the student is on the class list but has not joined yet.
     joinedAt: timestamp("joined_at", { withTimezone: true }),
+    // True while a student has asked to be added and the teacher has not added them yet.
+    waiting: boolean().notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [unique().on(table.assignmentId, table.nameKey)],

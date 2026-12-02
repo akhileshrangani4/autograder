@@ -18,6 +18,7 @@ export {
   ProblemNotFound,
   StudentApi,
   StudentAuth,
+  StudentNotFound,
   SystemApi,
   Teacher,
   TeacherAuth,
@@ -41,11 +42,14 @@ export {
 export { ClassList, ClassListDraft, ClassListId, MAX_STUDENTS } from "./class-list.ts";
 export { formatJoinCode, parseJoinCode } from "./join-code.ts";
 export {
+  AddMeRequest,
   JoinCode,
   JoinedStudent,
   JoinInfo,
   JoinRequest,
   MAX_IMAGE_BYTES,
+  Roster,
+  RosterStatus,
   StudentAssignment,
   StudentId,
   StudentName,

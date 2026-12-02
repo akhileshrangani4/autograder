@@ -3,6 +3,7 @@ import {
   Assignment,
   JoinedStudent,
   MAX_IMAGE_BYTES,
+  Roster,
   StudentAssignment,
   SubmissionReceipt,
 } from "@autograder/shared";
@@ -220,4 +221,72 @@ test("once a student has submitted, the teacher can no longer change the problem
     problems: [{ prompt: "1 + 1", answer: "2", rubric: [{ description: "Says 2", points: 1 }] }],
   });
   expect(replaced.status).toBe(409);
+});
+
+async function roster(response: Response): Promise<Roster> {
+  expect(response.status).toBe(200);
+  return Schema.decodeUnknownSync(Roster)(await response.json());
+}
+
+test("a student whose name is missing asks to be added, and joins once the teacher adds them", async () => {
+  const { code, token, id } = await published(["Maya"]);
+  const asked = await call("POST", `/join/${code}/add-me`, undefined, { name: "Leo" });
+  expect(asked.status).toBe(204);
+
+  // Until the teacher says yes, Leo is not on the join screen and cannot join.
+  const info = await call("GET", `/join/${code}`);
+  expect(await info.json()).toMatchObject({ names: [{ name: "Maya", joined: false }] });
+  expect((await join(code, "Leo")).status).toBe(403);
+
+  const before = await roster(await call("GET", `/assignments/${id}/students`, token));
+  expect(before.map((row) => [row.name, row.status])).toEqual([
+    ["Leo", "waiting"],
+    ["Maya", "listed"],
+  ]);
+  const leo = before[0]?.id ?? "";
+
+  const after = await roster(await call("POST", `/assignments/${id}/students/${leo}/add`, token));
+  expect(after.map((row) => [row.name, row.status])).toEqual([
+    ["Leo", "listed"],
+    ["Maya", "listed"],
+  ]);
+  await joined(await join(code, "Leo"));
+});
+
+test("asking twice, or asking for a name already on the list, adds nobody", async () => {
+  const { code, token, id } = await published(["Maya"]);
+  await call("POST", `/join/${code}/add-me`, undefined, { name: "Leo" });
+  await call("POST", `/join/${code}/add-me`, undefined, { name: "leo" });
+  await call("POST", `/join/${code}/add-me`, undefined, { name: "Maya" });
+
+  const rows = await roster(await call("GET", `/assignments/${id}/students`, token));
+  expect(rows.map((row) => [row.name, row.status])).toEqual([
+    ["Leo", "waiting"],
+    ["Maya", "listed"],
+  ]);
+});
+
+test("the roster shows who has joined", async () => {
+  const { code, token, id } = await published(["Maya", "Leo"]);
+  await joined(await join(code, "Maya"));
+  const rows = await roster(await call("GET", `/assignments/${id}/students`, token));
+  expect(rows.map((row) => [row.name, row.status])).toEqual([
+    ["Leo", "listed"],
+    ["Maya", "joined"],
+  ]);
+});
+
+test("a teacher cannot see or change another teacher's roster", async () => {
+  const mine = await published(["Maya"]);
+  const theirs = await published(["Leo"]);
+  await call("POST", `/join/${theirs.code}/add-me`, undefined, { name: "Sam" });
+  const rows = await roster(await call("GET", `/assignments/${theirs.id}/students`, theirs.token));
+  const sam = rows.find((row) => row.name === "Sam")?.id ?? "";
+
+  expect((await call("GET", `/assignments/${theirs.id}/students`, mine.token)).status).toBe(404);
+  const add = await call("POST", `/assignments/${theirs.id}/students/${sam}/add`, mine.token);
+  expect(add.status).toBe(404);
+  // A student from another assignment cannot be added through mine.
+  const cross = await call("POST", `/assignments/${mine.id}/students/${sam}/add`, mine.token);
+  expect(cross.status).toBe(404);
 });
