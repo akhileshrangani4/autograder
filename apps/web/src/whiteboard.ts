@@ -1,16 +1,10 @@
-import { MAX_IMAGE_BYTES } from "@autograder/shared";
+import { MAX_IMAGE_BYTES, type Mark } from "@autograder/shared";
 
-// What a student has put on the whiteboard, as data. Positions are in board units, so a
-// drawing looks the same on any screen and in the image that is sent for grading.
+// Drawing a whiteboard's marks. Positions are in board units, so a drawing looks the same on
+// any screen and in the image that is sent for grading.
 
 export const BOARD_WIDTH = 1000;
 export const BOARD_HEIGHT = 700;
-
-export type Point = { readonly x: number; readonly y: number };
-
-export type Mark =
-  | { readonly kind: "pen" | "eraser"; readonly points: readonly Point[] }
-  | { readonly kind: "text"; readonly at: Point; readonly text: string };
 
 const INK = "#1c2440";
 const PEN_WIDTH = 4;

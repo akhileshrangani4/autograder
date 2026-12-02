@@ -30,6 +30,7 @@ import {
   SubmissionReceipt,
   SubmissionRequest,
 } from "./student.ts";
+import { Draft, DraftRequest } from "./whiteboard.ts";
 
 /** How often a held-open connection sends a comment line, so proxies do not close it as idle. */
 const KEEP_ALIVE = "15 seconds";
@@ -283,6 +284,14 @@ export class StudentApi extends HttpApiGroup.make("student")
     // Held open. Sends the student's scores as they stand now, then each one as it arrives.
     HttpApiEndpoint.get("scores", "/scores", {
       success: HttpApiSchema.StreamSse({ data: StudentScore, keepAlive: KEEP_ALIVE }),
+    }),
+    // Whiteboards not handed in yet, so a student who comes back finds their work.
+    HttpApiEndpoint.get("drafts", "/drafts", { success: Schema.Array(Draft) }),
+    // Saves the whiteboard as the student works. Each save replaces the one before.
+    HttpApiEndpoint.put("saveDraft", "/problems/:problemId/draft", {
+      params: { problemId: Schema.String.check(Schema.isUUID()) },
+      payload: DraftRequest,
+      error: ProblemNotFound,
     }),
     // One attempt per problem. Sending again returns the first receipt and changes nothing.
     HttpApiEndpoint.post("submit", "/problems/:problemId/submission", {

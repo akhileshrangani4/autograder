@@ -19,7 +19,7 @@ import { Changes } from "./changes.ts";
 import { Db } from "./database.ts";
 import { ImageStore } from "./image-store.ts";
 import { LiveUpdates } from "./live.ts";
-import { assignments, problems, students, submissions } from "./schema.ts";
+import { assignments, drafts, problems, students, submissions } from "./schema.ts";
 
 const isStudentId = Schema.is(StudentId);
 
@@ -183,17 +183,42 @@ export const StudentHandlers = HttpApiBuilder.group(
         .where(and(eq(submissions.studentId, studentId), eq(submissions.problemId, problemId)))
         .pipe(Effect.orDie);
 
+    /** Fails unless the problem belongs to the student's own assignment. */
+    const requireProblem = Effect.fn(function* (assignmentId: string, problemId: string) {
+      const owned = yield* db
+        .select({ id: problems.id })
+        .from(problems)
+        .where(and(eq(problems.id, problemId), eq(problems.assignmentId, assignmentId)))
+        .pipe(Effect.orDie);
+      if (owned.length === 0) return yield* new ProblemNotFound();
+    });
+
     return handlers.handleAll({
+      drafts: Effect.fn(function* () {
+        const student = yield* CurrentStudent;
+        return yield* db
+          .select({ problemId: drafts.problemId, marks: drafts.marks })
+          .from(drafts)
+          .where(eq(drafts.studentId, student.id))
+          .pipe(Effect.orDie);
+      }),
+
+      saveDraft: Effect.fn(function* ({ params, payload }) {
+        const student = yield* CurrentStudent;
+        yield* requireProblem(student.assignmentId, params.problemId);
+        yield* db
+          .insert(drafts)
+          .values({ studentId: student.id, problemId: params.problemId, marks: payload.marks })
+          .onConflictDoUpdate({
+            target: [drafts.studentId, drafts.problemId],
+            set: { marks: payload.marks, updatedAt: new Date() },
+          })
+          .pipe(Effect.orDie);
+      }),
+
       submit: Effect.fn(function* ({ params, payload }) {
         const student = yield* CurrentStudent;
-        const owned = yield* db
-          .select({ id: problems.id })
-          .from(problems)
-          .where(
-            and(eq(problems.id, params.problemId), eq(problems.assignmentId, student.assignmentId)),
-          )
-          .pipe(Effect.orDie);
-        if (owned.length === 0) return yield* new ProblemNotFound();
+        yield* requireProblem(student.assignmentId, params.problemId);
 
         const earlier = (yield* findSubmission(student.id, params.problemId))[0];
         if (earlier !== undefined) return earlier;

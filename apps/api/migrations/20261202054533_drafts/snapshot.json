@@ -1,0 +1,205 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1b053568-d17f-44a8-b210-55031bfe9358",
+  "prevIds": [
+    "92a7b04b-99e7-4818-acd4-bf1180cc8fc9"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "drafts"
+      ],
+      "writes": [
+        "s|tbl|public.drafts",
+        "n|tbl|public.drafts",
+        "e|tbl|public.drafts",
+        "n|rel|public.drafts",
+        "n|type|public.drafts",
+        "n|rel|public.drafts_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "drafts"
+      ],
+      "writes": [
+        "s|fk|public.drafts.drafts_student_id_students_id_fkey",
+        "n|fk|public.drafts.drafts_student_id_students_id_fkey",
+        "e|fk|public.drafts.drafts_student_id_students_id_fkey",
+        "n|con|public.drafts.drafts_student_id_students_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.drafts",
+        "n|sch|public",
+        "n|tbl|public.students",
+        "n|sch|public",
+        "n|col|public.drafts.student_id",
+        "n|col|public.students.id",
+        "e|uniqueness|public.students.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "drafts"
+      ],
+      "writes": [
+        "s|fk|public.drafts.drafts_problem_id_problems_id_fkey",
+        "n|fk|public.drafts.drafts_problem_id_problems_id_fkey",
+        "e|fk|public.drafts.drafts_problem_id_problems_id_fkey",
+        "n|con|public.drafts.drafts_problem_id_problems_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.drafts",
+        "n|sch|public",
+        "n|tbl|public.problems",
+        "n|sch|public",
+        "n|col|public.drafts.problem_id",
+        "n|col|public.problems.id",
+        "e|uniqueness|public.problems.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "drafts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "drafts",
+        "name": "student_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "drafts",
+        "name": "problem_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "drafts",
+        "name": "marks",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "drafts",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "drafts",
+        "name": "drafts_student_id_students_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "student_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "students",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "drafts",
+        "name": "drafts_problem_id_problems_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "problem_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "problems",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "drafts",
+        "name": "drafts_pkey",
+        "columns": [
+          "student_id",
+          "problem_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

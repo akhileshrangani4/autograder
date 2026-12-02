@@ -1,11 +1,13 @@
-import type { StudentAssignment, StudentScore } from "@autograder/shared";
+import type { Mark, StudentAssignment, StudentScore } from "@autograder/shared";
 import { useEffect, useRef, useState } from "react";
 import { call, follow } from "./api.ts";
 import { encouragement, nextOpen, type Scores, total } from "./progress.ts";
 import { Whiteboard } from "./Whiteboard.tsx";
-import { isBlank, type Mark, toPng } from "./whiteboard.ts";
+import { isBlank, toPng } from "./whiteboard.ts";
 
 type Problem = StudentAssignment["problems"][number];
+const SAVE_AFTER_MS = 600;
+
 type Arrival = { readonly number: number; readonly score: number; readonly points: number };
 
 /** A student working through an assignment: one problem and one whiteboard at a time. */
@@ -27,18 +29,59 @@ export function Work({ studentId }: { readonly studentId: string }) {
 
   useEffect(() => {
     let current = true;
-    call(studentId, (client) => client.student.assignment()).then((found) => {
+    // The saved whiteboards are fetched with the assignment, so a student never starts
+    // drawing on a board that is about to be replaced by the one they left.
+    Promise.all([
+      call(studentId, (client) => client.student.assignment()),
+      call(studentId, (client) => client.student.drafts()),
+    ]).then(([found, saved]) => {
       if (!current) return;
-      if (found._tag === "Failure") {
+      if (found._tag === "Failure" || saved._tag === "Failure") {
         setAssignment("refused");
         return;
       }
+      setBoards(new Map(saved.success.map((draft) => [draft.problemId, draft.marks])));
       setAssignment(found.success);
     });
     return () => {
       current = false;
     };
   }, [studentId]);
+
+  // The whiteboard is saved a moment after each change, and at once when the page is hidden
+  // or closed, so the work is still there after a reload, or on another device.
+  const unsaved = useRef(new Map<string, readonly Mark[]>());
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const save = useRef((leaving: boolean) => {
+    for (const [problemId, marks] of unsaved.current) {
+      call(
+        studentId,
+        (client) => client.student.saveDraft({ params: { problemId }, payload: { marks } }),
+        leaving,
+      );
+    }
+    unsaved.current.clear();
+  });
+  function draw(problemId: string, marks: readonly Mark[]) {
+    setBoards((before) => new Map(before).set(problemId, marks));
+    unsaved.current.set(problemId, marks);
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => save.current(false), SAVE_AFTER_MS);
+  }
+  useEffect(() => {
+    const saveNow = save.current;
+    const onLeave = () => saveNow(true);
+    const onHide = () => {
+      if (document.visibilityState === "hidden") saveNow(true);
+    };
+    window.addEventListener("pagehide", onLeave);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.removeEventListener("pagehide", onLeave);
+      document.removeEventListener("visibilitychange", onHide);
+      saveNow(true);
+    };
+  }, []);
 
   const problems = useRef<readonly Problem[]>([]);
   if (typeof assignment !== "string") problems.current = assignment.problems;
@@ -153,7 +196,7 @@ export function Work({ studentId }: { readonly studentId: string }) {
         score={mine}
         problem={problem}
         marks={marks}
-        onMarks={(next) => setBoards(new Map(boards).set(problem.id, next))}
+        onMarks={(next) => draw(problem.id, next)}
       />
       <footer className="work-foot">
         <Failure message={failure} />

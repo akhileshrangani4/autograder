@@ -223,6 +223,55 @@ test("once a student has submitted, the teacher can no longer change the problem
   expect(replaced.status).toBe(409);
 });
 
+const BOARD = [
+  {
+    kind: "pen",
+    points: [
+      { x: 10, y: 10 },
+      { x: 40.5, y: 22 },
+    ],
+  },
+  { kind: "text", at: { x: 80, y: 70 }, text: "x = 5" },
+];
+
+async function saveDraft(studentId: string, problemId: string, marks: unknown): Promise<Response> {
+  return call("PUT", `/student/problems/${problemId}/draft`, studentId, { marks });
+}
+
+test("a whiteboard saved while working is there when the student comes back", async () => {
+  const { studentId, problemId } = await readyToSubmit();
+  expect((await saveDraft(studentId, problemId, BOARD)).status).toBe(204);
+
+  // Any device that knows the student shows the same work.
+  const found = await call("GET", "/student/drafts", studentId);
+  expect(await found.json()).toEqual([{ problemId, marks: BOARD }]);
+});
+
+test("saving a whiteboard again replaces the one before", async () => {
+  const { studentId, problemId } = await readyToSubmit();
+  await saveDraft(studentId, problemId, BOARD);
+  await saveDraft(studentId, problemId, []);
+  const found = await call("GET", "/student/drafts", studentId);
+  expect(await found.json()).toEqual([{ problemId, marks: [] }]);
+});
+
+test("a student's saved whiteboard is theirs alone", async () => {
+  const mine = await readyToSubmit();
+  const theirs = await readyToSubmit();
+  await saveDraft(mine.studentId, mine.problemId, BOARD);
+
+  expect(await (await call("GET", "/student/drafts", theirs.studentId)).json()).toEqual([]);
+  expect((await saveDraft(mine.studentId, theirs.problemId, BOARD)).status).toBe(404);
+  expect((await call("GET", "/student/drafts")).status).toBe(401);
+});
+
+test("a whiteboard that is not a whiteboard, or is far too large, is refused", async () => {
+  const { studentId, problemId } = await readyToSubmit();
+  const huge = [{ kind: "pen", points: Array.from({ length: 20_001 }, () => ({ x: 1, y: 1 })) }];
+  expect((await saveDraft(studentId, problemId, [{ kind: "spray" }])).status).toBe(400);
+  expect((await saveDraft(studentId, problemId, huge)).status).toBe(400);
+});
+
 async function roster(response: Response): Promise<Roster> {
   expect(response.status).toBe(200);
   return Schema.decodeUnknownSync(Roster)(await response.json());

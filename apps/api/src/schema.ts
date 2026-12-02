@@ -1,10 +1,11 @@
-import type { JoinMode, RubricCriterion, SubmissionState } from "@autograder/shared";
+import type { JoinMode, Mark, RubricCriterion, SubmissionState } from "@autograder/shared";
 import {
   boolean,
   index,
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -115,4 +116,21 @@ export const submissions = pgTable(
   },
   // One attempt per student per problem. This is what makes a repeated submit do nothing.
   (table) => [unique().on(table.studentId, table.problemId)],
+);
+
+export const drafts = pgTable(
+  "drafts",
+  {
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    problemId: uuid("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    // The whiteboard as the student left it. Read and written whole.
+    marks: jsonb().$type<readonly Mark[]>().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  // One whiteboard per student per problem. Each save replaces it.
+  (table) => [primaryKey({ columns: [table.studentId, table.problemId] })],
 );
