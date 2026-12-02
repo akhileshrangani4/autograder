@@ -39,3 +39,18 @@ export const problems = pgTable(
   },
   (table) => [unique().on(table.assignmentId, table.position)],
 );
+
+export const classLists = pgTable(
+  "class_lists",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    teacherId: uuid("teacher_id")
+      .notNull()
+      .references(() => teachers.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    // Student names, in the order the teacher pasted them.
+    names: jsonb().$type<readonly string[]>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("class_lists_teacher_id").on(table.teacherId, table.createdAt.desc())],
+);
