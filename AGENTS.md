@@ -21,7 +21,6 @@ bun run check   # lint, typecheck, test
 | `apps/api/` | The Effect HTTP server and the grading worker (arrives in a later PR) |
 | `apps/web/` | The Vite and React web app (arrives in a later PR) |
 | `loadtest/` | The load test script and its results (arrives in a later PR) |
-| `eval/` | The model accuracy test (arrives in a later PR) |
 
 ## Rules that don't bend
 
@@ -36,7 +35,7 @@ bun run check   # lint, typecheck, test
 ## Code style
 
 - Biome and the strict TypeScript settings are the baseline. No `any`, no `!` assertions, no `console` except `console.error`.
-- Prefer `if` with early returns over ternaries.
+- No ternaries. Use `if` with early returns. The linter enforces this.
 - Return failures as values. Keep `try`/`catch` at the edges of the system.
 - Tests say what a user of the code can observe, in plain words.
 - Never use em dashes, in code comments, UI copy, docs or commit messages.
