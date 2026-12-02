@@ -229,19 +229,21 @@ function hanging(prompt: string) {
   return { ask, untilCalled };
 }
 
-const PATIENT = { callTimeLimit: "1 minute", staleAfterMs: 100 } as const;
+// A worker that will die keeps the long default, so it never takes its own work back.
+const DOOMED = { callTimeLimit: "1 minute" } as const;
+const RESCUER = { callTimeLimit: "1 minute", staleAfterMs: 100 } as const;
 
 test("work held by a worker that died is graded by another worker", async () => {
   const { prompt, ids } = await submitted();
   const id = ids[0] ?? "";
   const model = hanging(prompt);
 
-  const first = startWorker(model.ask, PATIENT);
+  const first = startWorker(model.ask, DOOMED);
   await model.untilCalled(1);
   await stop(first);
   expect((await read(id))?.state).toBe("grading");
 
-  const second = startWorker(allMet, PATIENT);
+  const second = startWorker(allMet, RESCUER);
   const row = await settled(id);
   await stop(second);
   expect(row).toMatchObject({ state: "graded", score: 3 });
@@ -251,15 +253,25 @@ test("work that two workers died holding is marked failed, not tried forever", a
   const { prompt, ids } = await submitted();
   const model = hanging(prompt);
 
-  const first = startWorker(model.ask, PATIENT);
+  const first = startWorker(model.ask, DOOMED);
   await model.untilCalled(1);
   await stop(first);
-  const second = startWorker(model.ask, PATIENT);
+  const second = startWorker(model.ask, RESCUER);
   await model.untilCalled(2);
   await stop(second);
 
-  const third = startWorker(allMet, PATIENT);
+  const third = startWorker(allMet, RESCUER);
   const row = await settled(ids[0] ?? "");
   await stop(third);
   expect(row.state).toBe("failed");
+});
+
+test("saving a submission wakes the worker, without waiting for its next look", async () => {
+  const worker = startWorker(allMet, { lookEvery: "1 minute" });
+  // Time for the worker to clear what is already waiting and start listening.
+  await Bun.sleep(300);
+  const { ids } = await submitted();
+  const row = await settled(ids[0] ?? "");
+  await stop(worker);
+  expect(row.state).toBe("graded");
 });

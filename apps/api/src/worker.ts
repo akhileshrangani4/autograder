@@ -130,14 +130,16 @@ export const runWorker = Effect.fn(function* (overrides: Partial<WorkerSettings>
           ),
         ),
       );
-      yield* finish(job, gradeFrom(job.rubric, answers));
+      return gradeFrom(job.rubric, answers);
     }).pipe(
       // Any failure ends as `failed`, so the student is told and the teacher can step in. A
       // worker that is shutting down saves nothing: the claim goes stale and is taken back.
       Effect.catchCauseIf(
         (cause) => !Cause.hasInterruptsOnly(cause),
-        () => finish(job, undefined),
+        (cause) => Effect.logWarning(`Could not grade submission ${job.id}`, cause),
       ),
+      // If this save fails, the claim goes stale and the submission is graded again later.
+      Effect.flatMap((result) => finish(job, result ?? undefined)),
     );
 
   // Submissions held by a worker that died go back in line once. The second time they fail,
@@ -179,7 +181,12 @@ export const runWorker = Effect.fn(function* (overrides: Partial<WorkerSettings>
   while (true) {
     const free = settings.inFlight - running;
     let jobs: readonly Job[] = [];
-    if (free > 0) jobs = yield* claim(free).pipe(Effect.orElseSucceed(() => []));
+    if (free > 0) {
+      jobs = yield* claim(free).pipe(
+        Effect.tapError((error) => Effect.logWarning("Could not claim submissions", error)),
+        Effect.orElseSucceed(() => []),
+      );
+    }
     for (const job of jobs) {
       running++;
       yield* grade(job).pipe(
