@@ -3,7 +3,7 @@
 
 databases:
   - name: autograder-db
-    plan: 0.1c-256mb
+    plan: 2c-4g
     region: virginia
     postgresMajorVersion: "17"
     ipAllowList: [] # Reachable only from the services below
@@ -14,6 +14,7 @@ services:
     runtime: node
     region: virginia
     plan: 1c-2g
+    numInstances: 2
     buildCommand: bun install --frozen-lockfile
     startCommand: bun apps/api/src/main.ts
     healthCheckPath: /health
