@@ -1,18 +1,10 @@
-import { afterAll, expect, test } from "bun:test";
-import {
-  Assignment,
-  JoinedStudent,
-  StudentAssignment,
-  SubmissionReceipt,
-} from "@autograder/shared";
+import { expect, test } from "bun:test";
+import { SubmissionReceipt } from "@autograder/shared";
 import { eq } from "drizzle-orm";
-import { Effect, Fiber, Layer, ManagedRuntime, Schema } from "effect";
-import { HttpRouter, HttpServer } from "effect/http";
-import { Changes } from "../data/changes.ts";
+import { Effect, Fiber, Schema } from "effect";
 import { Db } from "../data/database.ts";
-import { ImageStore } from "../data/image-store.ts";
 import { submissions } from "../data/schema.ts";
-import { AppLayer, Routes } from "../routes.ts";
+import { newStudent, PNG, publishAssignment, startApi, startWorkerRuntime } from "../testing.ts";
 import { type GradeRequest, Grader, GraderError } from "./grader.ts";
 import type { Answer } from "./scoring.ts";
 import { runWorker, type WorkerSettings } from "./worker.ts";
@@ -20,18 +12,9 @@ import { runWorker, type WorkerSettings } from "./worker.ts";
 // These tests need the local Postgres: `bun run db:up`. The database is shared with other
 // tests, so every test here looks only at its own submissions, found by a prompt nobody else has.
 
-const { handler, dispose } = HttpRouter.toWebHandler(
-  Routes.pipe(Layer.provide(AppLayer), Layer.provide(HttpServer.layerServices)),
-);
-const runtime = ManagedRuntime.make(Layer.mergeAll(Db.layer, Changes.layer, ImageStore.layerDisk));
+const api = startApi();
+const runtime = startWorkerRuntime();
 
-afterAll(async () => {
-  await dispose();
-  await runtime.dispose();
-});
-
-const PNG =
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 const FAST: Partial<WorkerSettings> = { retryWait: "5 millis", lookEvery: "50 millis" };
 
 type Ask = (request: GradeRequest) => Effect.Effect<readonly Answer[], GraderError>;
@@ -41,22 +24,9 @@ const allMet: Ask = (request) =>
 const refused = Effect.fail(new GraderError({ reason: "refused", retryable: false }));
 const busy = Effect.fail(new GraderError({ reason: "busy", retryable: true }));
 
-async function call(method: string, path: string, token?: string, body?: unknown) {
-  const headers = new Headers({ "Content-Type": "application/json" });
-  if (token !== undefined) headers.set("Authorization", `Bearer ${token}`);
-  const init: RequestInit = { method, headers };
-  if (body !== undefined) init.body = JSON.stringify(body);
-  const response = await handler(new Request(`http://localhost${path}`, init));
-  expect(response.status).toBe(200);
-  return response.json();
-}
-
 /** One student per name submits work for a problem with a prompt of its own. */
 async function submitted(names: readonly string[] = ["Maya"]) {
   const prompt = `Solve ${crypto.randomUUID()}`;
-  const { token } = Schema.decodeUnknownSync(Schema.Struct({ token: Schema.String }))(
-    await call("POST", "/teachers"),
-  );
   const draft = {
     title: "Linear equations",
     problems: [
@@ -70,27 +40,15 @@ async function submitted(names: readonly string[] = ["Maya"]) {
       },
     ],
   };
-  const { id } = Schema.decodeUnknownSync(Assignment)(
-    await call("POST", "/assignments", token, draft),
-  );
-  const { joinCode } = Schema.decodeUnknownSync(Assignment)(
-    await call("POST", `/assignments/${id}/publish`, token, { joinMode: "open" }),
-  );
+  const { joinCode } = await publishAssignment(api, draft);
   const ids: string[] = [];
   for (const name of names) {
-    const student = Schema.decodeUnknownSync(JoinedStudent)(
-      await call("POST", `/join/${joinCode}`, undefined, { name, resume: false }),
-    );
-    const assignment = Schema.decodeUnknownSync(StudentAssignment)(
-      await call("GET", "/student/assignment", student.studentId),
-    );
+    const { studentId, problemIds } = await newStudent(api, joinCode, name);
     const receipt = Schema.decodeUnknownSync(SubmissionReceipt)(
-      await call(
-        "POST",
-        `/student/problems/${assignment.problems[0]?.id}/submission`,
-        student.studentId,
-        { blank: false, png: PNG },
-      ),
+      await api.json("POST", `/student/problems/${problemIds[0]}/submission`, studentId, {
+        blank: false,
+        png: PNG,
+      }),
     );
     ids.push(receipt.submissionId);
   }

@@ -1,31 +1,17 @@
-import { afterAll, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 import {
   Assignment,
   JoinedStudent,
   MAX_IMAGE_BYTES,
   Roster,
-  StudentAssignment,
   SubmissionReceipt,
 } from "@autograder/shared";
-import { Layer, Schema } from "effect";
-import { HttpRouter, HttpServer } from "effect/http";
-import { AppLayer, Routes } from "../routes.ts";
+import { Schema } from "effect";
+import { newStudent, newTeacher, PNG, startApi } from "../testing.ts";
 
 // These tests need the local Postgres: `bun run db:up`.
 
-const { handler, dispose } = HttpRouter.toWebHandler(
-  Routes.pipe(Layer.provide(AppLayer), Layer.provide(HttpServer.layerServices)),
-);
-
-afterAll(dispose);
-
-function call(method: string, path: string, token?: string, body?: unknown): Promise<Response> {
-  const headers = new Headers({ "Content-Type": "application/json" });
-  if (token !== undefined) headers.set("Authorization", `Bearer ${token}`);
-  const init: RequestInit = { method, headers };
-  if (body !== undefined) init.body = JSON.stringify(body);
-  return handler(new Request(`http://localhost${path}`, init));
-}
+const api = startApi();
 
 async function publishedCode(names?: readonly string[]): Promise<string> {
   return (await published(names)).code;
@@ -35,11 +21,8 @@ async function publishedCode(names?: readonly string[]): Promise<string> {
 async function published(
   names?: readonly string[],
 ): Promise<{ code: string; token: string; id: string }> {
-  const created = await call("POST", "/teachers");
-  const { token } = Schema.decodeUnknownSync(Schema.Struct({ token: Schema.String }))(
-    await created.json(),
-  );
-  const saved = await call("POST", "/assignments", token, {
+  const token = await newTeacher(api);
+  const saved = await api.call("POST", "/assignments", token, {
     title: "Linear equations",
     problems: [
       {
@@ -53,20 +36,20 @@ async function published(
 
   let publish: unknown = { joinMode: "open" };
   if (names !== undefined) {
-    const list = await call("POST", "/class-lists", token, { name: "Period 3", names });
+    const list = await api.call("POST", "/class-lists", token, { name: "Period 3", names });
     const { id: classListId } = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }))(
       await list.json(),
     );
     publish = { joinMode: "list", classListId };
   }
-  const published = await call("POST", `/assignments/${id}/publish`, token, publish);
+  const published = await api.call("POST", `/assignments/${id}/publish`, token, publish);
   const { joinCode } = Schema.decodeUnknownSync(Assignment)(await published.json());
   if (joinCode === null) throw new Error("publish returned no join code");
   return { code: joinCode, token, id };
 }
 
 async function join(code: string, name: string, resume = false): Promise<Response> {
-  return call("POST", `/join/${code}`, undefined, { name, resume });
+  return api.call("POST", `/join/${code}`, undefined, { name, resume });
 }
 
 async function joined(response: Response): Promise<JoinedStudent> {
@@ -78,7 +61,7 @@ test("with a class list, the join screen shows the names in alphabetical order a
   const code = await publishedCode(["Maya", "Leo"]);
   await joined(await join(code, "Maya"));
 
-  const info = await call("GET", `/join/${code}`);
+  const info = await api.call("GET", `/join/${code}`);
   expect(await info.json()).toEqual({
     title: "Linear equations",
     joinMode: "list",
@@ -99,7 +82,7 @@ test("in open mode, a student joins by typing a name and no names are listed", a
   const student = await joined(await join(code, "  Aiko "));
   expect(student.name).toBe("Aiko");
 
-  const info = await call("GET", `/join/${code}`);
+  const info = await api.call("GET", `/join/${code}`);
   expect(await info.json()).toEqual({ title: "Linear equations", joinMode: "open", names: [] });
 });
 
@@ -116,7 +99,7 @@ test("a joined student sees the prompts but never the answer or the rubric", asy
   const code = await publishedCode();
   const student = await joined(await join(code, "Maya"));
 
-  const response = await call("GET", "/student/assignment", student.studentId);
+  const response = await api.call("GET", "/student/assignment", student.studentId);
   const text = await response.text();
   expect(JSON.parse(text)).toMatchObject({
     title: "Linear equations",
@@ -128,16 +111,12 @@ test("a joined student sees the prompts but never the answer or the rubric", asy
 });
 
 test("an unknown code, or a made-up student id, is refused", async () => {
-  expect((await call("GET", "/join/000000")).status).toBe(404);
+  expect((await api.call("GET", "/join/000000")).status).toBe(404);
   expect((await join("000000", "Maya")).status).toBe(404);
-  expect((await call("GET", "/student/assignment")).status).toBe(401);
-  expect((await call("GET", "/student/assignment", crypto.randomUUID())).status).toBe(401);
-  expect((await call("GET", "/student/assignment", "not-an-id")).status).toBe(401);
+  expect((await api.call("GET", "/student/assignment")).status).toBe(401);
+  expect((await api.call("GET", "/student/assignment", crypto.randomUUID())).status).toBe(401);
+  expect((await api.call("GET", "/student/assignment", "not-an-id")).status).toBe(401);
 });
-
-// A 1x1 PNG.
-const PNG =
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
 /** Joins a fresh assignment as Maya and returns what is needed to submit. */
 async function readyToSubmit(): Promise<{
@@ -147,15 +126,12 @@ async function readyToSubmit(): Promise<{
   id: string;
 }> {
   const { code, token, id } = await published();
-  const student = await joined(await join(code, "Maya"));
-  const response = await call("GET", "/student/assignment", student.studentId);
-  const assignment = Schema.decodeUnknownSync(StudentAssignment)(await response.json());
-  const problemId = assignment.problems[0]?.id ?? "";
-  return { studentId: student.studentId, problemId, token, id };
+  const { studentId, problemIds } = await newStudent(api, code, "Maya");
+  return { studentId, problemId: problemIds[0] ?? "", token, id };
 }
 
 async function submit(studentId: string, problemId: string, body: unknown): Promise<Response> {
-  return call("POST", `/student/problems/${problemId}/submission`, studentId, body);
+  return api.call("POST", `/student/problems/${problemId}/submission`, studentId, body);
 }
 
 async function receipt(response: Response): Promise<SubmissionReceipt> {
@@ -216,7 +192,7 @@ test("once a student has submitted, the teacher can no longer change the problem
   const { studentId, problemId, token, id } = await readyToSubmit();
   await receipt(await submit(studentId, problemId, { blank: true }));
 
-  const replaced = await call("PUT", `/assignments/${id}`, token, {
+  const replaced = await api.call("PUT", `/assignments/${id}`, token, {
     title: "Changed",
     problems: [{ prompt: "1 + 1", answer: "2", rubric: [{ description: "Says 2", points: 1 }] }],
   });
@@ -235,7 +211,7 @@ const BOARD = [
 ];
 
 async function saveDraft(studentId: string, problemId: string, marks: unknown): Promise<Response> {
-  return call("PUT", `/student/problems/${problemId}/draft`, studentId, { marks });
+  return api.call("PUT", `/student/problems/${problemId}/draft`, studentId, { marks });
 }
 
 test("a whiteboard saved while working is there when the student comes back", async () => {
@@ -243,7 +219,7 @@ test("a whiteboard saved while working is there when the student comes back", as
   expect((await saveDraft(studentId, problemId, BOARD)).status).toBe(204);
 
   // Any device that knows the student shows the same work.
-  const found = await call("GET", "/student/drafts", studentId);
+  const found = await api.call("GET", "/student/drafts", studentId);
   expect(await found.json()).toEqual([{ problemId, marks: BOARD }]);
 });
 
@@ -251,7 +227,7 @@ test("saving a whiteboard again replaces the one before", async () => {
   const { studentId, problemId } = await readyToSubmit();
   await saveDraft(studentId, problemId, BOARD);
   await saveDraft(studentId, problemId, []);
-  const found = await call("GET", "/student/drafts", studentId);
+  const found = await api.call("GET", "/student/drafts", studentId);
   expect(await found.json()).toEqual([{ problemId, marks: [] }]);
 });
 
@@ -260,9 +236,9 @@ test("a student's saved whiteboard is theirs alone", async () => {
   const theirs = await readyToSubmit();
   await saveDraft(mine.studentId, mine.problemId, BOARD);
 
-  expect(await (await call("GET", "/student/drafts", theirs.studentId)).json()).toEqual([]);
+  expect(await (await api.call("GET", "/student/drafts", theirs.studentId)).json()).toEqual([]);
   expect((await saveDraft(mine.studentId, theirs.problemId, BOARD)).status).toBe(404);
-  expect((await call("GET", "/student/drafts")).status).toBe(401);
+  expect((await api.call("GET", "/student/drafts")).status).toBe(401);
 });
 
 test("a whiteboard that is not a whiteboard, or is far too large, is refused", async () => {
@@ -279,22 +255,24 @@ async function roster(response: Response): Promise<Roster> {
 
 test("a student whose name is missing asks to be added, and joins once the teacher adds them", async () => {
   const { code, token, id } = await published(["Maya"]);
-  const asked = await call("POST", `/join/${code}/add-me`, undefined, { name: "Leo" });
+  const asked = await api.call("POST", `/join/${code}/add-me`, undefined, { name: "Leo" });
   expect(asked.status).toBe(204);
 
   // Until the teacher says yes, Leo is not on the join screen and cannot join.
-  const info = await call("GET", `/join/${code}`);
+  const info = await api.call("GET", `/join/${code}`);
   expect(await info.json()).toMatchObject({ names: [{ name: "Maya", joined: false }] });
   expect((await join(code, "Leo")).status).toBe(403);
 
-  const before = await roster(await call("GET", `/assignments/${id}/students`, token));
+  const before = await roster(await api.call("GET", `/assignments/${id}/students`, token));
   expect(before.map((row) => [row.name, row.status])).toEqual([
     ["Leo", "waiting"],
     ["Maya", "listed"],
   ]);
   const leo = before[0]?.id ?? "";
 
-  const after = await roster(await call("POST", `/assignments/${id}/students/${leo}/add`, token));
+  const after = await roster(
+    await api.call("POST", `/assignments/${id}/students/${leo}/add`, token),
+  );
   expect(after.map((row) => [row.name, row.status])).toEqual([
     ["Leo", "listed"],
     ["Maya", "listed"],
@@ -304,11 +282,11 @@ test("a student whose name is missing asks to be added, and joins once the teach
 
 test("asking twice, or asking for a name already on the list, adds nobody", async () => {
   const { code, token, id } = await published(["Maya"]);
-  await call("POST", `/join/${code}/add-me`, undefined, { name: "Leo" });
-  await call("POST", `/join/${code}/add-me`, undefined, { name: "leo" });
-  await call("POST", `/join/${code}/add-me`, undefined, { name: "Maya" });
+  await api.call("POST", `/join/${code}/add-me`, undefined, { name: "Leo" });
+  await api.call("POST", `/join/${code}/add-me`, undefined, { name: "leo" });
+  await api.call("POST", `/join/${code}/add-me`, undefined, { name: "Maya" });
 
-  const rows = await roster(await call("GET", `/assignments/${id}/students`, token));
+  const rows = await roster(await api.call("GET", `/assignments/${id}/students`, token));
   expect(rows.map((row) => [row.name, row.status])).toEqual([
     ["Leo", "waiting"],
     ["Maya", "listed"],
@@ -318,7 +296,7 @@ test("asking twice, or asking for a name already on the list, adds nobody", asyn
 test("the roster shows who has joined", async () => {
   const { code, token, id } = await published(["Maya", "Leo"]);
   await joined(await join(code, "Maya"));
-  const rows = await roster(await call("GET", `/assignments/${id}/students`, token));
+  const rows = await roster(await api.call("GET", `/assignments/${id}/students`, token));
   expect(rows.map((row) => [row.name, row.status])).toEqual([
     ["Leo", "listed"],
     ["Maya", "joined"],
@@ -328,14 +306,18 @@ test("the roster shows who has joined", async () => {
 test("a teacher cannot see or change another teacher's roster", async () => {
   const mine = await published(["Maya"]);
   const theirs = await published(["Leo"]);
-  await call("POST", `/join/${theirs.code}/add-me`, undefined, { name: "Sam" });
-  const rows = await roster(await call("GET", `/assignments/${theirs.id}/students`, theirs.token));
+  await api.call("POST", `/join/${theirs.code}/add-me`, undefined, { name: "Sam" });
+  const rows = await roster(
+    await api.call("GET", `/assignments/${theirs.id}/students`, theirs.token),
+  );
   const sam = rows.find((row) => row.name === "Sam")?.id ?? "";
 
-  expect((await call("GET", `/assignments/${theirs.id}/students`, mine.token)).status).toBe(404);
-  const add = await call("POST", `/assignments/${theirs.id}/students/${sam}/add`, mine.token);
+  expect((await api.call("GET", `/assignments/${theirs.id}/students`, mine.token)).status).toBe(
+    404,
+  );
+  const add = await api.call("POST", `/assignments/${theirs.id}/students/${sam}/add`, mine.token);
   expect(add.status).toBe(404);
   // A student from another assignment cannot be added through mine.
-  const cross = await call("POST", `/assignments/${mine.id}/students/${sam}/add`, mine.token);
+  const cross = await api.call("POST", `/assignments/${mine.id}/students/${sam}/add`, mine.token);
   expect(cross.status).toBe(404);
 });

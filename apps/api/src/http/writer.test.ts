@@ -1,8 +1,9 @@
-import { afterAll, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 import type { AssignmentDraft, WritingRequest } from "@autograder/shared";
-import { ConfigProvider, Effect, Layer, Schema } from "effect";
-import { HttpClient, HttpClientResponse, HttpRouter, HttpServer } from "effect/http";
-import { CoreLayer, Routes } from "../routes.ts";
+import { ConfigProvider, Effect, Layer } from "effect";
+import { HttpClient, HttpClientResponse } from "effect/http";
+import { CoreLayer } from "../routes.ts";
+import { newTeacher, startApi } from "../testing.ts";
 import { WRITES_PER_HOUR } from "./assignments.ts";
 import { Writer, WriterError } from "./writer.ts";
 
@@ -122,18 +123,12 @@ const fake = Writer.layerFake(() => {
   if (fails) return Effect.fail(new WriterError({ reason: "test" }));
   return Effect.succeed(draft);
 });
-const { handler, dispose } = HttpRouter.toWebHandler(
-  Routes.pipe(
-    Layer.provide(Layer.mergeAll(CoreLayer, fake)),
-    Layer.provide(HttpServer.layerServices),
-  ),
-);
-afterAll(dispose);
+const api = startApi(Layer.mergeAll(CoreLayer, fake));
 
 async function ask(token: string | undefined, address: string, body: unknown = topic) {
   const headers = new Headers({ "Content-Type": "application/json", "X-Forwarded-For": address });
   if (token !== undefined) headers.set("Authorization", `Bearer ${token}`);
-  return handler(
+  return api.handler(
     new Request("http://localhost/assignments/write", {
       method: "POST",
       headers,
@@ -142,33 +137,25 @@ async function ask(token: string | undefined, address: string, body: unknown = t
   );
 }
 
-async function teacher(): Promise<string> {
-  const created = await handler(new Request("http://localhost/teachers", { method: "POST" }));
-  return Schema.decodeUnknownSync(Schema.Struct({ token: Schema.String }))(await created.json())
-    .token;
-}
-
 test("a teacher gets a draft to edit, and nothing is saved", async () => {
-  const token = await teacher();
+  const token = await newTeacher(api);
   const response = await ask(token, "10.0.0.1");
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual(draft);
 
-  const list = await handler(
-    new Request("http://localhost/assignments", { headers: { Authorization: `Bearer ${token}` } }),
-  );
+  const list = await api.call("GET", "/assignments", token);
   expect(await list.json()).toEqual([]);
 });
 
 test("writing needs a teacher link, a topic and a sensible count", async () => {
-  const token = await teacher();
+  const token = await newTeacher(api);
   expect((await ask(undefined, "10.0.0.2")).status).toBe(401);
   expect((await ask(token, "10.0.0.2", { from: "topic", topic: "", count: 1 })).status).toBe(400);
   expect((await ask(token, "10.0.0.2", { from: "topic", topic: "x", count: 11 })).status).toBe(400);
 });
 
 test("when the model fails, the teacher is told to try again", async () => {
-  const token = await teacher();
+  const token = await newTeacher(api);
   fails = true;
   const response = await ask(token, "10.0.0.3");
   fails = false;
@@ -177,8 +164,8 @@ test("when the model fails, the teacher is told to try again", async () => {
 
 test("one address can only ask so many times an hour, whichever teacher link it uses", async () => {
   for (let asked = 0; asked < WRITES_PER_HOUR; asked++) {
-    expect((await ask(await teacher(), "10.0.0.4")).status).toBe(200);
+    expect((await ask(await newTeacher(api), "10.0.0.4")).status).toBe(200);
   }
-  expect((await ask(await teacher(), "10.0.0.4")).status).toBe(429);
-  expect((await ask(await teacher(), "10.0.0.5")).status).toBe(200);
+  expect((await ask(await newTeacher(api), "10.0.0.4")).status).toBe(429);
+  expect((await ask(await newTeacher(api), "10.0.0.5")).status).toBe(200);
 });
