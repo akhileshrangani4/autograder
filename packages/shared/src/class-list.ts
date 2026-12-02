@@ -8,8 +8,13 @@ export const MAX_STUDENTS = 200;
 const ListName = Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(60));
 const StudentName = Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(60));
 
+/** Two names that differ only in capital letters are the same student. */
+export function nameKey(name: string): string {
+  return name.toLowerCase();
+}
+
 const noRepeats = Schema.makeFilter<readonly string[]>(
-  (names) => new Set(names.map((name) => name.toLowerCase())).size === names.length,
+  (names) => new Set(names.map(nameKey)).size === names.length,
   { description: "names that are all different, ignoring capital letters" },
 );
 

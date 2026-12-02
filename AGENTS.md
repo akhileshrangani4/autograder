@@ -20,14 +20,14 @@ bun run check   # lint, typecheck, test
 
 `bun run dev:worker` starts the grading worker. It calls the real model, so it needs `OPENROUTER_API_KEY` and will not start without it. Tests never need the key: they run the worker with a fake grader.
 
-`bun run db:generate` writes a new migration into `apps/api/migrations/` after you change `apps/api/src/schema.ts`. Commit the generated files and never edit them.
+`bun run db:generate` writes a new migration into `apps/api/migrations/` after you change `apps/api/src/data/schema.ts`. Commit the generated files and never edit them.
 
 ## Where things are
 
 | Path | What |
 | --- | --- |
 | `packages/shared/` | Pure helpers, and `api.ts`: the definition of every endpoint, shared by the server, the web app and the load test |
-| `apps/api/` | The Effect HTTP server. `src/schema.ts` defines every table with Drizzle. `migrations/` is generated from it and runs when the server starts. `src/worker.ts` is the grading worker, started on its own by `src/worker-main.ts` |
+| `apps/api/` | The Effect HTTP server and the grading worker. `src/http/` holds one file for each group of endpoints. `src/grading/` holds the worker, the model call and the scoring rule. `src/data/` holds the tables (`schema.ts`), the image store and the change feed. `migrations/` is generated from the tables and runs when the server starts. `src/main.ts` starts the server and `src/worker-main.ts` starts the worker. See `apps/api/README.md` |
 | `apps/web/` | The Vite and React web app. It calls the API through a typed client built from `packages/shared/src/api.ts`. Routes live after the `#`, so the teacher's link token never reaches a server log |
 | `loadtest/` | The load test script and its results (arrives in a later PR) |
 

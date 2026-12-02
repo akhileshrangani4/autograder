@@ -2,11 +2,12 @@ import {
   Api,
   type AssignmentId,
   CurrentTeacher,
+  type LiveState,
   NothingToGrade,
+  pointsOf,
   ScoreTooHigh,
   type SubmissionDetail,
   SubmissionNotFound,
-  type TeacherId,
   WritingFailed,
 } from "@autograder/shared";
 import { and, eq } from "drizzle-orm";
@@ -19,21 +20,6 @@ import { assignments, problems, students, submissions } from "../data/schema.ts"
 import { TeacherAuthLayer } from "./teachers.ts";
 import { Writer } from "./writer.ts";
 
-/** What the teacher is sent about a submission. The rubric travels with the assignment. */
-function detail(found: Omit<SubmissionDetail, "png">, png: string | null): SubmissionDetail {
-  return {
-    submissionId: found.submissionId,
-    studentName: found.studentName,
-    problemId: found.problemId,
-    state: found.state,
-    score: found.score,
-    needsReview: found.needsReview,
-    overridden: found.overridden,
-    criteria: found.criteria,
-    png,
-  };
-}
-
 export const ReviewHandlers = HttpApiBuilder.group(
   Api,
   "review",
@@ -43,15 +29,16 @@ export const ReviewHandlers = HttpApiBuilder.group(
     const changes = yield* Changes;
     const writer = yield* Writer;
 
-    /** The submission, only if it belongs to one of this teacher's assignments. */
-    const find = Effect.fn(function* (
-      teacherId: TeacherId,
-      id: AssignmentId,
-      submissionId: string,
-    ) {
+    /** The submission, only if it belongs to an assignment of the teacher who is asking. */
+    const find = Effect.fn(function* (params: {
+      readonly id: AssignmentId;
+      readonly submissionId: string;
+    }) {
+      const teacher = yield* CurrentTeacher;
       const rows = yield* db
         .select({
           submissionId: submissions.id,
+          assignmentId: assignments.id,
           studentId: submissions.studentId,
           studentName: students.name,
           problemId: submissions.problemId,
@@ -71,9 +58,9 @@ export const ReviewHandlers = HttpApiBuilder.group(
         .innerJoin(students, eq(students.id, submissions.studentId))
         .where(
           and(
-            eq(submissions.id, submissionId),
-            eq(assignments.id, id),
-            eq(assignments.teacherId, teacherId),
+            eq(submissions.id, params.submissionId),
+            eq(assignments.id, params.id),
+            eq(assignments.teacherId, teacher.id),
           ),
         )
         .pipe(Effect.orDie);
@@ -82,52 +69,67 @@ export const ReviewHandlers = HttpApiBuilder.group(
       return found;
     });
 
-    /** The whiteboard image as base64, or null for a blank submission. */
-    const pngOf = Effect.fn(function* (imageKey: string | null) {
-      if (imageKey === null) return null;
-      return Buffer.from(yield* images.get(imageKey)).toString("base64");
+    type Found = Effect.Success<ReturnType<typeof find>>;
+
+    /** Tells the student and the report where the submission now stands. */
+    const announce = (found: Found, state: LiveState, score: number | null) =>
+      changes.announce({
+        submissionId: found.submissionId,
+        assignmentId: found.assignmentId,
+        studentId: found.studentId,
+        problemId: found.problemId,
+        state,
+        score,
+        needsReview: false,
+      });
+
+    /** What the teacher is sent: the submission and its whiteboard image. The rubric travels with the assignment. */
+    const detail = Effect.fn(function* (found: Found) {
+      let png: string | null = null;
+      if (found.imageKey !== null) {
+        png = Buffer.from(yield* images.get(found.imageKey)).toString("base64");
+      }
+      const sent: SubmissionDetail = {
+        submissionId: found.submissionId,
+        studentName: found.studentName,
+        problemId: found.problemId,
+        state: found.state,
+        score: found.score,
+        needsReview: found.needsReview,
+        overridden: found.overridden,
+        criteria: found.criteria,
+        png,
+      };
+      return sent;
     });
 
     return handlers.handleAll({
       open: Effect.fn(function* ({ params }) {
-        const teacher = yield* CurrentTeacher;
-        const found = yield* find(teacher.id, params.id, params.submissionId);
-        return detail(found, yield* pngOf(found.imageKey));
+        const found = yield* find(params);
+        return yield* detail(found);
       }),
 
       score: Effect.fn(function* ({ params, payload }) {
-        const teacher = yield* CurrentTeacher;
-        const found = yield* find(teacher.id, params.id, params.submissionId);
-        const worth = found.rubric.reduce((sum, criterion) => sum + criterion.points, 0);
-        if (payload.score > worth) return yield* new ScoreTooHigh();
+        const found = yield* find(params);
+        if (payload.score > pointsOf(found.rubric)) return yield* new ScoreTooHigh();
         // A worker still grading this finds the state changed and drops its own result.
-        yield* db
-          .update(submissions)
-          .set({ state: "graded", score: payload.score, needsReview: false, overridden: true })
-          .where(eq(submissions.id, found.submissionId))
-          .pipe(Effect.orDie);
-        yield* changes.announce({
-          submissionId: found.submissionId,
-          assignmentId: params.id,
-          studentId: found.studentId,
-          problemId: found.problemId,
-          state: "graded",
-          score: payload.score,
-          needsReview: false,
-        });
-        const scored = {
-          ...found,
+        const graded = {
           state: "graded" as const,
           score: payload.score,
           needsReview: false,
           overridden: true,
         };
-        return detail(scored, yield* pngOf(found.imageKey));
+        yield* db
+          .update(submissions)
+          .set(graded)
+          .where(eq(submissions.id, found.submissionId))
+          .pipe(Effect.orDie);
+        yield* announce(found, "graded", payload.score);
+        return yield* detail({ ...found, ...graded });
       }),
 
       note: Effect.fn(function* ({ params }) {
-        const teacher = yield* CurrentTeacher;
-        const found = yield* find(teacher.id, params.id, params.submissionId);
+        const found = yield* find(params);
         if (found.note !== null) return { note: found.note };
         if (found.imageKey === null) return yield* new NothingToGrade();
         const png = yield* images.get(found.imageKey);
@@ -144,8 +146,7 @@ export const ReviewHandlers = HttpApiBuilder.group(
       }),
 
       regrade: Effect.fn(function* ({ params }) {
-        const teacher = yield* CurrentTeacher;
-        const found = yield* find(teacher.id, params.id, params.submissionId);
+        const found = yield* find(params);
         if (found.imageKey === null) return yield* new NothingToGrade();
         // Back in line as if just handed in. A worker still holding it drops its own result.
         const queued = {
@@ -160,34 +161,17 @@ export const ReviewHandlers = HttpApiBuilder.group(
           .set({ ...queued, claimedAt: null, requeued: false })
           .where(eq(submissions.id, found.submissionId))
           .pipe(Effect.orDie);
-        yield* changes.announce({
-          submissionId: found.submissionId,
-          assignmentId: params.id,
-          studentId: found.studentId,
-          problemId: found.problemId,
-          state: "queued",
-          score: null,
-          needsReview: false,
-        });
-        return detail({ ...found, ...queued }, yield* pngOf(found.imageKey));
+        yield* announce(found, "queued", null);
+        return yield* detail({ ...found, ...queued });
       }),
 
       reset: Effect.fn(function* ({ params }) {
-        const teacher = yield* CurrentTeacher;
-        const found = yield* find(teacher.id, params.id, params.submissionId);
+        const found = yield* find(params);
         yield* db
           .delete(submissions)
           .where(eq(submissions.id, found.submissionId))
           .pipe(Effect.orDie);
-        yield* changes.announce({
-          submissionId: found.submissionId,
-          assignmentId: params.id,
-          studentId: found.studentId,
-          problemId: found.problemId,
-          state: "reset",
-          score: null,
-          needsReview: false,
-        });
+        yield* announce(found, "reset", null);
         // The attempt is already gone. An image that will not delete is only left behind.
         if (found.imageKey !== null) yield* Effect.exit(images.remove(found.imageKey));
       }),
