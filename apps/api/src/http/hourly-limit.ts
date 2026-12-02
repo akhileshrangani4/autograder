@@ -18,3 +18,16 @@ export function allow(uses: Uses, key: string, limit: number, now: number): bool
   uses.set(key, [...recent, now]);
   return true;
 }
+
+/**
+ * The address a request came from. The deployed app sits behind Cloudflare, which sets
+ * `cf-connecting-ip` itself, so a caller cannot choose it. `x-forwarded-for` can be written by
+ * the caller and is only used where there is no proxy, as in local runs and tests.
+ */
+export function callerAddress(
+  headers: Readonly<Record<string, string | undefined>>,
+  remote: string | undefined,
+): string {
+  const forwarded = headers["x-forwarded-for"]?.split(",")[0]?.trim();
+  return headers["cf-connecting-ip"] ?? forwarded ?? remote ?? "unknown";
+}

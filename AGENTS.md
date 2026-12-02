@@ -14,7 +14,7 @@ bun run check   # lint, typecheck, test
 
 `bun run format` fixes formatting and import order.
 
-`bun run dev:api` starts the API on port 3000 and restarts it when a file changes. It reads `DATABASE_URL` and `PORT`, and falls back to the local Postgres and 3000. AI writing of problems, and the one-line note on a student's work, need `OPENROUTER_API_KEY`; without it the API still runs and those two endpoints answer 502. Whiteboard images go in the folder named by `IMAGE_DIR`, which falls back to `.data/images` (ignored by git). `bun run db:down` stops the local Postgres.
+`bun run dev:api` starts the API on port 3000 and restarts it when a file changes. It reads `DATABASE_URL` and `PORT`, and falls back to the local Postgres and 3000. AI writing of problems, and the one-line note on a student's work, need `OPENROUTER_API_KEY`; without it the API still runs and those two endpoints answer 502. Whiteboard images go in the folder named by `IMAGE_DIR`, which falls back to `.data/images` (ignored by git). With `R2_BUCKET` set they go to a Cloudflare R2 bucket instead, as on the deployed app. `bun run db:down` stops the local Postgres.
 
 `bun run dev:web` starts the web app on port 5173. It reads `VITE_API_URL` (default `http://localhost:3000`); anything named `VITE_` ships to the browser, so never put a secret there. The API only answers browsers on the address in `WEB_ORIGIN` (default `http://localhost:5173`). `bun run check` also builds the web app.
 
@@ -32,6 +32,7 @@ The API accepts a load-test key only when `LOAD_TEST_KEY` is set. A teacher crea
 | `apps/api/` | The Effect HTTP server and the grading worker. `src/http/` holds one file for each group of endpoints. `src/grading/` holds the worker, the model call, the simulated model for load tests and the scoring rule. `src/data/` holds the tables (`schema.ts`), the image store and the change feed. `migrations/` is generated from the tables and runs when the server starts. `src/main.ts` starts the server and `src/worker-main.ts` starts the worker. See `apps/api/README.md` |
 | `apps/web/` | The Vite and React web app. `src/teacher/` and `src/student/` hold the screens for each, and `src/styles/` holds one stylesheet for each area. It calls the API through a typed client built from `packages/shared/src/api.ts`. Routes live after the `#`, so the teacher's link token never reaches a server log. See `apps/web/README.md` |
 | `loadtest/` | The load test: `bun run loadtest` runs simulated students against a running API and saves the numbers in `loadtest/results/`. See `loadtest/README.md` |
+| `render.yaml` | The deployed app on Render: the database, the API, the worker and the static web app. Secrets are set by hand on each service |
 
 ## Rules that don't bend
 

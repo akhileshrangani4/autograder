@@ -21,7 +21,7 @@ import { HttpApiBuilder } from "effect/http-api";
 import { Db } from "../data/database.ts";
 import { LiveUpdates } from "../data/live.ts";
 import { assignments, classLists, problems, students, submissions } from "../data/schema.ts";
-import { allow, type Uses } from "./hourly-limit.ts";
+import { allow, callerAddress, type Uses } from "./hourly-limit.ts";
 import { newJoinCode } from "./join-code.ts";
 import { TeacherAuthLayer } from "./teachers.ts";
 import { Writer } from "./writer.ts";
@@ -139,8 +139,10 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
 
       write: Effect.fn(function* ({ payload, request }) {
         // Teacher links are free to make, so the limit is per address, not per teacher.
-        const forwarded = request.headers["x-forwarded-for"]?.split(",")[0]?.trim();
-        const address = forwarded ?? Option.getOrElse(request.remoteAddress, () => "unknown");
+        const address = callerAddress(
+          request.headers,
+          Option.getOrUndefined(request.remoteAddress),
+        );
         if (!allow(writes, address, WRITES_PER_HOUR, Date.now())) {
           return yield* new TooManyRequests();
         }

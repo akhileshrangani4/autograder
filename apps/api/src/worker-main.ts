@@ -8,6 +8,6 @@ import { runWorker } from "./grading/worker.ts";
 
 // The grading worker. Real classes get the real model, and the worker will not start without
 // its key. Classes made with the load-test key get the simulated model.
-const WorkerLayer = Layer.mergeAll(Db.layer, Changes.layer, ImageStore.layerDisk, Grader.layerLive);
+const WorkerLayer = Layer.mergeAll(Db.layer, Changes.layer, ImageStore.layer, Grader.layerLive);
 
 runWorker().pipe(Effect.provide(WorkerLayer), BunRuntime.runMain);

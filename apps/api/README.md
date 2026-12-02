@@ -30,6 +30,7 @@ Both programs read their settings from the environment.
 | `PORT` | `3000` | Server | The port to listen on |
 | `WEB_ORIGIN` | `http://localhost:5173` | Server | The one browser address that can call the API |
 | `IMAGE_DIR` | `.data/images` | Server and worker | The folder that holds the whiteboard images |
+| `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | None | Server and worker | A Cloudflare R2 bucket for the whiteboard images. With `R2_BUCKET` set, the bucket is used and `IMAGE_DIR` is not |
 | `OPENROUTER_API_KEY` | None | Server and worker | The key for the models |
 | `LOAD_TEST_KEY` | None | Server | The key a load test sends. Without it, no key is accepted |
 | `LOAD_TEST_RATE_LIMITED`, `LOAD_TEST_TIMED_OUT`, `LOAD_TEST_SLOW` | `0` | Worker | The share of simulated model calls, from 0 to 1, that are rate limited, never answer, or answer three times slower |
@@ -80,7 +81,7 @@ A teacher sends their link token as a bearer token. The database stores only a h
 | --- | --- |
 | `schema.ts` | Every table, defined with Drizzle |
 | `database.ts` | The database connection. The server's copy runs the migrations before anything can query |
-| `image-store.ts` | Where the whiteboard images are kept |
+| `image-store.ts` | Where the whiteboard images are kept: a local folder, or a Cloudflare R2 bucket on the deployed app |
 | `changes.ts` | Sends each submission change between processes with Postgres `NOTIFY` |
 | `live.ts` | Turns those changes into the streams that the report and the student's page hold open |
 
