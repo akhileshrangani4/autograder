@@ -1,0 +1,24 @@
+import "@fontsource-variable/fredoka";
+import "@fontsource-variable/figtree";
+import "./styles.css";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { Editor } from "./Editor.tsx";
+import { Landing } from "./Landing.tsx";
+import { useRoute } from "./router.ts";
+
+function App() {
+  const route = useRoute();
+  if (route.page === "landing") return <Landing />;
+  if (route.page === "edit") return <Editor key={route.id} token={route.token} id={route.id} />;
+  return <Editor key="new" token={route.token} id={undefined} />;
+}
+
+const root = document.getElementById("root");
+if (root !== null) {
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}

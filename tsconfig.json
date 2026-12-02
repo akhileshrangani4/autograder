@@ -25,5 +25,7 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["apps", "packages", "*.ts"]
+  "include": ["apps", "packages", "*.ts"],
+  // The web app has its own settings (DOM, JSX) in apps/web/tsconfig.json.
+  "exclude": ["apps/web"]
 }
