@@ -18,6 +18,7 @@ import {
 import { and, asc, count, desc, eq } from "drizzle-orm";
 import { Effect, Layer, Option, Stream } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
+import { Changes } from "../data/changes.ts";
 import { Db } from "../data/database.ts";
 import { LiveUpdates } from "../data/live.ts";
 import { assignments, classLists, problems, students, submissions } from "../data/schema.ts";
@@ -52,6 +53,7 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
   Effect.fn(function* (handlers) {
     const db = yield* Db;
     const live = yield* LiveUpdates;
+    const changes = yield* Changes;
     const writer = yield* Writer;
     // Kept in memory: it resets when the API restarts, which only ever loosens the limit.
     const writes: Uses = new Map();
@@ -280,6 +282,11 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
         return yield* loadRoster(params.id);
       }),
 
+      rosterLive: Effect.fn(function* ({ params }) {
+        yield* loadOwned(params.id);
+        return live.rosterChanges(params.id).pipe(Stream.mapEffect(() => loadRoster(params.id)));
+      }),
+
       addStudent: Effect.fn(function* ({ params }) {
         yield* loadOwned(params.id);
         const added = yield* db
@@ -289,6 +296,7 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
           .returning({ id: students.id })
           .pipe(Effect.orDie);
         if (added.length === 0) return yield* new StudentNotFound();
+        yield* changes.announceRoster(params.id);
         return yield* loadRoster(params.id);
       }),
     });

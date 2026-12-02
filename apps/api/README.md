@@ -84,8 +84,8 @@ A teacher sends their link token as a bearer token. The database stores only a h
 | `schema.ts` | Every table, defined with Drizzle |
 | `database.ts` | The database connection. The server's copy runs the migrations before anything can query |
 | `image-store.ts` | Where the whiteboard images are kept: a local folder, or a Cloudflare R2 bucket on the deployed app |
-| `changes.ts` | Sends each submission change between processes with Postgres `NOTIFY` |
-| `live.ts` | Turns those changes into the streams that the report and the student's page hold open |
+| `changes.ts` | Sends each submission change, and each change to who is in a class, between processes with Postgres `NOTIFY` |
+| `live.ts` | Turns those changes into the streams that the report, the share page and the student's page hold open |
 
 ## How a submission is graded
 

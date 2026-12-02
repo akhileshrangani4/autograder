@@ -107,6 +107,12 @@ export class AssignmentsApi extends HttpApiGroup.make("assignments")
       success: Roster,
       error: AssignmentNotFound,
     }),
+    // Held open. Sends the roster as it stands now, then again each time it changes.
+    HttpApiEndpoint.get("rosterLive", "/:id/students/live", {
+      params: { id: AssignmentId },
+      success: HttpApiSchema.StreamSse({ data: Roster, keepAlive: KEEP_ALIVE }),
+      error: AssignmentNotFound,
+    }),
     // Held open. Sends every submission as it stands now, then each change as it happens.
     HttpApiEndpoint.get("grades", "/:id/grades", {
       params: { id: AssignmentId },
