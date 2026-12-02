@@ -241,6 +241,23 @@ test("a student's saved whiteboard is theirs alone", async () => {
   expect((await api.call("GET", "/student/drafts")).status).toBe(401);
 });
 
+test("after the teacher replaces the problems, the old whiteboard is refused and the new one saves", async () => {
+  const { studentId, problemId, token, id } = await readyToSubmit();
+  expect((await saveDraft(studentId, problemId, BOARD)).status).toBe(204);
+
+  const replaced = await api.call("PUT", `/assignments/${id}`, token, {
+    title: "Changed",
+    problems: [{ prompt: "1 + 1", answer: "2", rubric: [{ description: "Says 2", points: 1 }] }],
+  });
+  expect(replaced.status).toBe(200);
+  const now = (await (await api.call("GET", "/student/assignment", studentId)).json()) as {
+    problems: { id: string }[];
+  };
+
+  expect((await saveDraft(studentId, problemId, BOARD)).status).toBe(404);
+  expect((await saveDraft(studentId, now.problems[0]?.id ?? "", BOARD)).status).toBe(204);
+});
+
 test("a whiteboard that is not a whiteboard, or is far too large, is refused", async () => {
   const { studentId, problemId } = await readyToSubmit();
   const huge = [{ kind: "pen", points: Array.from({ length: 20_001 }, () => ({ x: 1, y: 1 })) }];

@@ -9,7 +9,7 @@ import {
   Unauthorized,
 } from "@autograder/shared";
 import { and, asc, eq } from "drizzle-orm";
-import { Effect, Layer, Redacted, Schema, Stream } from "effect";
+import { Cache, Duration, Effect, Exit, Layer, Redacted, Schema, Stream } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { Changes } from "../data/changes.ts";
 import { Db } from "../data/database.ts";
@@ -18,6 +18,19 @@ import { LiveUpdates } from "../data/live.ts";
 import { assignments, drafts, problems, students, submissions } from "../data/schema.ts";
 
 const isStudentId = Schema.is(StudentId);
+
+// A student's name and assignment never change, and a draft is saved every few seconds, so both
+// answers are remembered in memory instead of being read from the database on every request.
+const REMEMBERED = 20_000;
+const REMEMBER_FOR = Duration.minutes(10);
+
+/** Keeps a found answer, and asks again next time for one that was not found. */
+function keepIfFound<A>(found: (value: A) => boolean) {
+  return (exit: Exit.Exit<A>) => {
+    if (Exit.isSuccess(exit) && found(exit.value)) return REMEMBER_FOR;
+    return Duration.zero;
+  };
+}
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
@@ -29,16 +42,23 @@ export const StudentAuthLayer = Layer.effect(
   StudentAuth,
   Effect.gen(function* () {
     const db = yield* Db;
+    const known = yield* Cache.makeWith(
+      (id: StudentId) =>
+        db
+          .select({ name: students.name, assignmentId: students.assignmentId })
+          .from(students)
+          .where(eq(students.id, id))
+          .pipe(
+            Effect.map((rows) => rows[0]),
+            Effect.orDie,
+          ),
+      { capacity: REMEMBERED, timeToLive: keepIfFound((student) => student !== undefined) },
+    );
     return StudentAuth.of({
       bearer: Effect.fn(function* (httpEffect, { credential }) {
         const id = Redacted.value(credential);
         if (!isStudentId(id)) return yield* new Unauthorized();
-        const rows = yield* db
-          .select({ name: students.name, assignmentId: students.assignmentId })
-          .from(students)
-          .where(eq(students.id, id))
-          .pipe(Effect.orDie);
-        const student = rows[0];
+        const student = yield* Cache.get(known, id);
         if (student === undefined) return yield* new Unauthorized();
         return yield* Effect.provideService(httpEffect, CurrentStudent, { id, ...student });
       }),
@@ -62,14 +82,30 @@ export const StudentHandlers = HttpApiBuilder.group(
         .where(and(eq(submissions.studentId, studentId), eq(submissions.problemId, problemId)))
         .pipe(Effect.orDie);
 
-    /** Fails unless the problem belongs to the student's own assignment. */
-    const requireProblem = Effect.fn(function* (assignmentId: string, problemId: string) {
-      const owned = yield* db
+    const ownsProblem = (assignmentId: string, problemId: string) =>
+      db
         .select({ id: problems.id })
         .from(problems)
         .where(and(eq(problems.id, problemId), eq(problems.assignmentId, assignmentId)))
-        .pipe(Effect.orDie);
-      if (owned.length === 0) return yield* new ProblemNotFound();
+        .pipe(
+          Effect.map((rows) => rows.length > 0),
+          Effect.orDie,
+        );
+
+    // Only a yes is remembered. A teacher can replace the problems until the first submission,
+    // so a remembered yes can be out of date, and `saveDraft` checks again when its write fails.
+    const owned = yield* Cache.makeWith(
+      (key: string) => {
+        const [assignmentId = "", problemId = ""] = key.split("/");
+        return ownsProblem(assignmentId, problemId);
+      },
+      { capacity: REMEMBERED, timeToLive: keepIfFound((yes: boolean) => yes) },
+    );
+
+    /** Fails unless the problem belongs to the student's own assignment. */
+    const requireProblem = Effect.fn(function* (assignmentId: string, problemId: string) {
+      const yes = yield* Cache.get(owned, `${assignmentId}/${problemId}`);
+      if (!yes) return yield* new ProblemNotFound();
     });
 
     return handlers.handleAll({
@@ -85,14 +121,23 @@ export const StudentHandlers = HttpApiBuilder.group(
       saveDraft: Effect.fn(function* ({ params, payload }) {
         const student = yield* CurrentStudent;
         yield* requireProblem(student.assignmentId, params.problemId);
-        yield* db
+        const write = db
           .insert(drafts)
           .values({ studentId: student.id, problemId: params.problemId, marks: payload.marks })
           .onConflictDoUpdate({
             target: [drafts.studentId, drafts.problemId],
             set: { marks: payload.marks, updatedAt: new Date() },
-          })
-          .pipe(Effect.orDie);
+          });
+        yield* write.pipe(
+          // The write fails when the problem is gone. Ask the database, and answer as it says.
+          Effect.catch(() =>
+            Effect.gen(function* () {
+              yield* Cache.invalidate(owned, `${student.assignmentId}/${params.problemId}`);
+              yield* requireProblem(student.assignmentId, params.problemId);
+              yield* write.pipe(Effect.orDie);
+            }),
+          ),
+        );
       }),
 
       submit: Effect.fn(function* ({ params, payload }) {
