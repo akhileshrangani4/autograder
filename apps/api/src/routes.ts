@@ -30,7 +30,7 @@ export const Routes = HttpApiBuilder.layer(Api).pipe(
   ]),
 );
 
-const Stores = Layer.mergeAll(Db.layerMigrated, Changes.layer, ImageStore.layerDisk);
+const Stores = Layer.mergeAll(Db.layerMigrated, Changes.layer, ImageStore.layer);
 
 /** Everything the routes need except the AI writer, which tests replace with a stand-in. */
 export const CoreLayer = Layer.provideMerge(LiveUpdates.layer, Stores);
