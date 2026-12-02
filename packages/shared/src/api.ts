@@ -48,7 +48,7 @@ import {
   SubmissionRequest,
   WorkNote,
 } from "./student.ts";
-import { Draft, DraftRequest } from "./whiteboard.ts";
+import { Draft, DraftReceipt, DraftRequest } from "./whiteboard.ts";
 
 /** How often a held-open connection sends a comment line, so proxies do not close it as idle. */
 const KEEP_ALIVE = "15 seconds";
@@ -175,6 +175,7 @@ export class StudentApi extends HttpApiGroup.make("student")
     HttpApiEndpoint.put("saveDraft", "/problems/:problemId/draft", {
       params: { problemId: Schema.String.check(Schema.isUUID()) },
       payload: DraftRequest,
+      success: DraftReceipt,
       error: ProblemNotFound,
     }),
     // One attempt per problem. Sending again returns the first receipt and changes nothing.

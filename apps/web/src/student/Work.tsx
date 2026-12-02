@@ -16,7 +16,7 @@ export function Work({ studentId }: { readonly studentId: string }) {
   const [assignment, setAssignment] = useState<StudentAssignment | "loading" | "refused">(
     "loading",
   );
-  const { boards, setBoards, draw } = useBoards(studentId);
+  const { boards, open, draw, finish } = useBoards(studentId);
   let problems: readonly Problem[] = [];
   if (typeof assignment !== "string") problems = assignment.problems;
   // The problem the student chose. Until they choose, they are on their first open one,
@@ -47,13 +47,13 @@ export function Work({ studentId }: { readonly studentId: string }) {
         setAssignment("refused");
         return;
       }
-      setBoards(new Map(saved.success.map((draft) => [draft.problemId, draft.marks])));
+      open(saved.success);
       setAssignment(found.success);
     });
     return () => {
       current = false;
     };
-  }, [studentId, setBoards]);
+  }, [studentId, open]);
 
   if (assignment === "loading") return <p className="page-note">Opening your work…</p>;
   if (assignment === "refused") {
@@ -111,6 +111,7 @@ export function Work({ studentId }: { readonly studentId: string }) {
       state: sent.success.state,
       score: null,
     };
+    finish(current.id);
     recordHandIn(receipt);
     const open = nextOpen(ids, new Map(scores).set(current.id, receipt), at);
     if (open !== undefined) go(open);

@@ -216,19 +216,27 @@ async function saveDraft(studentId: string, problemId: string, marks: unknown): 
 
 test("a whiteboard saved while working is there when the student comes back", async () => {
   const { studentId, problemId } = await readyToSubmit();
-  expect((await saveDraft(studentId, problemId, BOARD)).status).toBe(204);
+  const saved = await saveDraft(studentId, problemId, BOARD);
+  expect(saved.status).toBe(200);
+  const { savedAt } = (await saved.json()) as { savedAt: number };
 
-  // Any device that knows the student shows the same work.
+  // Any device that knows the student shows the same work, with the time it was saved.
   const found = await api.call("GET", "/student/drafts", studentId);
-  expect(await found.json()).toEqual([{ problemId, marks: BOARD }]);
+  expect(await found.json()).toEqual([{ problemId, marks: BOARD, savedAt }]);
 });
 
-test("saving a whiteboard again replaces the one before", async () => {
+test("saving a whiteboard again replaces the one before, with a later time", async () => {
   const { studentId, problemId } = await readyToSubmit();
-  await saveDraft(studentId, problemId, BOARD);
-  await saveDraft(studentId, problemId, []);
+  const first = (await (await saveDraft(studentId, problemId, BOARD)).json()) as {
+    savedAt: number;
+  };
+  await Bun.sleep(5);
+  const second = (await (await saveDraft(studentId, problemId, [])).json()) as {
+    savedAt: number;
+  };
   const found = await api.call("GET", "/student/drafts", studentId);
-  expect(await found.json()).toEqual([{ problemId, marks: [] }]);
+  expect(await found.json()).toEqual([{ problemId, marks: [], savedAt: second.savedAt }]);
+  expect(second.savedAt).toBeGreaterThan(first.savedAt);
 });
 
 test("a student's saved whiteboard is theirs alone", async () => {
@@ -243,7 +251,7 @@ test("a student's saved whiteboard is theirs alone", async () => {
 
 test("after the teacher replaces the problems, the old whiteboard is refused and the new one saves", async () => {
   const { studentId, problemId, token, id } = await readyToSubmit();
-  expect((await saveDraft(studentId, problemId, BOARD)).status).toBe(204);
+  expect((await saveDraft(studentId, problemId, BOARD)).status).toBe(200);
 
   const replaced = await api.call("PUT", `/assignments/${id}`, token, {
     title: "Changed",
@@ -255,7 +263,7 @@ test("after the teacher replaces the problems, the old whiteboard is refused and
   };
 
   expect((await saveDraft(studentId, problemId, BOARD)).status).toBe(404);
-  expect((await saveDraft(studentId, now.problems[0]?.id ?? "", BOARD)).status).toBe(204);
+  expect((await saveDraft(studentId, now.problems[0]?.id ?? "", BOARD)).status).toBe(200);
 });
 
 test("a whiteboard that is not a whiteboard, or is far too large, is refused", async () => {
