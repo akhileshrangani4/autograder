@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { type GradeUpdate, type Roster, StudentId } from "@autograder/shared";
-import { cellKey, rowsOf, studentTotal, toneOf } from "./report.ts";
+import { averageOf, cellKey, needAttention, rowsOf, studentTotal, toneOf } from "./report.ts";
 
 const maya = StudentId.make("00000000-0000-4000-8000-000000000001");
 
@@ -44,4 +44,33 @@ test("a student whose work has arrived counts as here, even before the roster sa
   const roster: Roster = [{ id: maya, name: "Maya", status: "listed" }];
   const grades = new Map([[cellKey(maya, "a"), grade("a", "queued", null)]]);
   expect(rowsOf(roster, grades)).toEqual([{ id: maya, name: "Maya", status: "joined" }]);
+});
+
+test("a problem's average covers only the work graded so far", () => {
+  const leo = "leo";
+  const grades = new Map([
+    [cellKey(maya, "a"), grade("a", "graded", 3)],
+    [cellKey(leo, "a"), grade("a", "graded", 2)],
+    [cellKey("sam", "a"), grade("a", "queued", null)],
+  ]);
+  expect(averageOf("a", grades)).toBe(2.5);
+  expect(averageOf("b", grades)).toBeUndefined();
+});
+
+test("students with less than half the points so far need attention, lowest first", () => {
+  const id = (n: number) => StudentId.make(`00000000-0000-4000-8000-00000000000${n}`);
+  const roster: Roster = [
+    { id: id(1), name: "Maya", status: "joined" },
+    { id: id(2), name: "Leo", status: "joined" },
+    { id: id(3), name: "Sam", status: "joined" },
+    { id: id(4), name: "Ava", status: "joined" },
+  ];
+  const problems = [{ id: "a", points: 4 }];
+  const scored = (n: number, score: number) =>
+    [cellKey(id(n), "a"), { ...grade("a", "graded", score), studentId: id(n) }] as const;
+  const grades = new Map([scored(1, 4), scored(2, 1), scored(3, 0), scored(4, 2)]);
+  expect(needAttention(roster, problems, grades)).toEqual([
+    { id: id(3), name: "Sam", earned: 0, outOf: 4 },
+    { id: id(2), name: "Leo", earned: 1, outOf: 4 },
+  ]);
 });

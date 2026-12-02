@@ -1,6 +1,7 @@
 import { type AssignmentSummary, formatJoinCode } from "@autograder/shared";
 import { useEffect, useState } from "react";
 import { call } from "./api.ts";
+import { Footer } from "./Footer.tsx";
 import { editPath, newPath, reportPath, sharePath } from "./router.ts";
 import { TopBar } from "./TopBar.tsx";
 
@@ -43,6 +44,7 @@ export function Home({ token }: { readonly token: string }) {
         </a>
       </div>
       <Assignments token={token} assignments={assignments} />
+      <Footer />
     </main>
   );
 }

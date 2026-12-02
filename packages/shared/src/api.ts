@@ -16,6 +16,7 @@ import {
   WritingRequest,
 } from "./assignment.ts";
 import { ClassList, ClassListDraft } from "./class-list.ts";
+import { Insights } from "./insights.ts";
 import {
   AddMeRequest,
   GradeUpdate,
@@ -257,6 +258,12 @@ export class AssignmentsApi extends HttpApiGroup.make("assignments")
     HttpApiEndpoint.get("grades", "/:id/grades", {
       params: { id: AssignmentId },
       success: HttpApiSchema.StreamSse({ data: GradeUpdate, keepAlive: KEEP_ALIVE }),
+      error: AssignmentNotFound,
+    }),
+    // Where the class got stuck: the rubric step most students missed on each problem.
+    HttpApiEndpoint.get("insights", "/:id/insights", {
+      params: { id: AssignmentId },
+      success: Insights,
       error: AssignmentNotFound,
     }),
     // Puts a waiting student on the list, so they can join.
