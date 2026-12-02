@@ -4,7 +4,7 @@ import {
   type WritingRequest,
 } from "@autograder/shared";
 import { useState } from "react";
-import { call } from "./api.ts";
+import { call } from "../api.ts";
 
 type Source = "topic" | "problems";
 

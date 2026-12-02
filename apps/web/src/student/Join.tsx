@@ -1,7 +1,7 @@
 import { formatJoinCode, type JoinInfo, parseJoinCode } from "@autograder/shared";
 import { type FormEvent, useEffect, useState } from "react";
-import { call } from "./api.ts";
-import { joinPath, workPath } from "./router.ts";
+import { call } from "../api.ts";
+import { joinPath, workPath } from "../router.ts";
 
 /** How a student gets in: the code off the board, then their name. No account. */
 export function Join({ code }: { readonly code: string | undefined }) {

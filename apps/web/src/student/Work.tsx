@@ -1,6 +1,6 @@
 import type { Mark, StudentAssignment, StudentScore } from "@autograder/shared";
 import { useEffect, useRef, useState } from "react";
-import { call, follow } from "./api.ts";
+import { call, follow } from "../api.ts";
 import { encouragement, nextOpen, type Scores, total } from "./progress.ts";
 import { Whiteboard } from "./Whiteboard.tsx";
 import { isBlank, toPng } from "./whiteboard.ts";

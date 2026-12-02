@@ -1,7 +1,7 @@
 import type { AssignmentId, GradeUpdate, Problem, SubmissionDetail } from "@autograder/shared";
 import type { Effect } from "effect";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { type Client, call } from "./api.ts";
+import { type Client, call } from "../api.ts";
 
 /** One student's work on one problem, where the teacher can look and put a grade right. */
 export function Review(props: {

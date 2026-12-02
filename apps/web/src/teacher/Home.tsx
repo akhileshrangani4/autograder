@@ -1,8 +1,8 @@
 import { type AssignmentSummary, formatJoinCode } from "@autograder/shared";
 import { useEffect, useState } from "react";
-import { call } from "./api.ts";
+import { call } from "../api.ts";
+import { editPath, newPath, reportPath, sharePath } from "../router.ts";
 import { Footer } from "./Footer.tsx";
-import { editPath, newPath, reportPath, sharePath } from "./router.ts";
 import { TopBar } from "./TopBar.tsx";
 
 type Loaded = readonly AssignmentSummary[] | "loading" | "refused";

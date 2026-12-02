@@ -6,7 +6,8 @@ import {
   MAX_PROBLEMS,
 } from "@autograder/shared";
 import { useEffect, useState } from "react";
-import { call } from "./api.ts";
+import { call } from "../api.ts";
+import { editPath, sharePath } from "../router.ts";
 import {
   type CriterionRow,
   clampPoints,
@@ -21,7 +22,6 @@ import {
   totalPoints,
   withWritten,
 } from "./draft.ts";
-import { editPath, sharePath } from "./router.ts";
 import { TopBar } from "./TopBar.tsx";
 import { WriteWithAi } from "./WriteWithAi.tsx";
 

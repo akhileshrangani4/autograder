@@ -3,14 +3,14 @@ import "@fontsource-variable/figtree";
 import "./styles.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { Editor } from "./Editor.tsx";
-import { Home } from "./Home.tsx";
-import { Join } from "./Join.tsx";
 import { Landing } from "./Landing.tsx";
-import { Report } from "./Report.tsx";
 import { useRoute } from "./router.ts";
-import { Share } from "./Share.tsx";
-import { Work } from "./Work.tsx";
+import { Join } from "./student/Join.tsx";
+import { Work } from "./student/Work.tsx";
+import { Editor } from "./teacher/Editor.tsx";
+import { Home } from "./teacher/Home.tsx";
+import { Report } from "./teacher/Report.tsx";
+import { Share } from "./teacher/Share.tsx";
 
 function App() {
   const route = useRoute();

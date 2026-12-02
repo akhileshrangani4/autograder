@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { homePath } from "./router.ts";
+import { homePath } from "../router.ts";
 
 /** The top of every teacher page: the way home, and a reminder that the link is the key. */
 export function TopBar({ token }: { readonly token: string }) {

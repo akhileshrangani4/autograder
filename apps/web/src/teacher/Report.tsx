@@ -6,7 +6,8 @@ import {
   type Roster,
 } from "@autograder/shared";
 import { useEffect, useState } from "react";
-import { call, follow } from "./api.ts";
+import { call, follow } from "../api.ts";
+import { editPath, sharePath } from "../router.ts";
 import { Footer, GOBLINS_URL } from "./Footer.tsx";
 import { Review } from "./Review.tsx";
 import {
@@ -18,7 +19,6 @@ import {
   studentTotal,
   toneOf,
 } from "./report.ts";
-import { editPath, sharePath } from "./router.ts";
 import { TopBar } from "./TopBar.tsx";
 
 const LOOK_EVERY_MS = 3000;

@@ -8,9 +8,9 @@ import {
   type Roster,
 } from "@autograder/shared";
 import { useCallback, useEffect, useState } from "react";
-import { call } from "./api.ts";
+import { call } from "../api.ts";
+import { editPath, joinUrl, reportPath } from "../router.ts";
 import { parseNames } from "./class-names.ts";
-import { editPath, joinUrl, reportPath } from "./router.ts";
 import { TopBar } from "./TopBar.tsx";
 
 const LOOK_EVERY_MS = 3000;
