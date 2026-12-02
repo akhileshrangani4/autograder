@@ -10,19 +10,11 @@
         "typescript": "~7.0.2",
       },
     },
-    "eval": {
-      "name": "@autograder/eval",
-      "dependencies": {
-        "@autograder/shared": "workspace:*",
-      },
-    },
     "packages/shared": {
       "name": "@autograder/shared",
     },
   },
   "packages": {
-    "@autograder/eval": ["@autograder/eval@workspace:eval"],
-
     "@autograder/shared": ["@autograder/shared@workspace:packages/shared"],
 
     "@biomejs/biome": ["@biomejs/biome@2.6.9", "", { "optionalDependencies": { "@biomejs/cli-android-arm64": "2.6.9", "@biomejs/cli-android-x64": "2.6.9", "@biomejs/cli-darwin-arm64": "2.6.9", "@biomejs/cli-darwin-x64": "2.6.9", "@biomejs/cli-linux-arm64": "2.6.9", "@biomejs/cli-linux-arm64-musl": "2.6.9", "@biomejs/cli-linux-x64": "2.6.9", "@biomejs/cli-linux-x64-musl": "2.6.9", "@biomejs/cli-win32-arm64": "2.6.9", "@biomejs/cli-win32-x64": "2.6.9" }, "bin": { "biome": "bin/biome" } }, "sha512-RelCBDzTXu4DBU8c35P4iMrDO80SUjW0OgjDA7CT1z3UcCU5IclWTZ2XnMelI4frQL//xg2K2BQxAhcOKxdPQA=="],

@@ -1,8 +1,0 @@
-{
-  "name": "@autograder/eval",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "@autograder/shared": "workspace:*"
-  }
-}

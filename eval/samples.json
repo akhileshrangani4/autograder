@@ -1,0 +1,542 @@
+[
+  {
+    "image": "0e214658-a84e-406b-b9cb-278b7813859d.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/0e214658-a84e-406b-b9cb-278b7813859d.jpeg",
+    "sha256": "011a7b047b83cc71e6ac1861dd6867ef5f205e053978d717d30abb902d607c41",
+    "problemId": "1557984",
+    "questions": [
+      {
+        "id": "0e214658-1",
+        "text": "Did the student use place value strategies to solve?",
+        "expected": false
+      },
+      {
+        "id": "0e214658-2",
+        "text": "Did the student use the standard division algorithm to solve?",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "image": "4bbffeb6-ca64-40d2-9d66-24eeb41d610e.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/4bbffeb6-ca64-40d2-9d66-24eeb41d610e.jpeg",
+    "sha256": "04f2f4b7019bff6b94e1c8ecdb8b1ad01e0c299f16f50aea3d65c2e6840ee6a5",
+    "problemId": "1483278",
+    "questions": [
+      {
+        "id": "4bbffeb6-1",
+        "text": "Did the student correctly graph the slope of the first line?",
+        "expected": true
+      },
+      {
+        "id": "4bbffeb6-2",
+        "text": "Did the student correctly graph the slope of the second line?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "fca1ff12-60cd-4bbb-9326-b7a1d0512376.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/fca1ff12-60cd-4bbb-9326-b7a1d0512376.jpeg",
+    "sha256": "052d67ba82d5c7eac169628b3ff85f4104276d78da902523477136bc3725d17c",
+    "problemId": "1623635",
+    "questions": [
+      {
+        "id": "fca1ff12-1",
+        "text": "Does the student's line have a slope of -2?",
+        "expected": true
+      },
+      {
+        "id": "fca1ff12-2",
+        "text": "Does the student's line pass through the indicated point?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "daec0d73-946b-48ad-b4c8-ff29015ffe70.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/daec0d73-946b-48ad-b4c8-ff29015ffe70.jpeg",
+    "sha256": "0942af76a63ed5a697f9f350e589b35111fbee2bdce69059204e5b43c14c90e7",
+    "problemId": "1228910",
+    "questions": [
+      {
+        "id": "daec0d73-1",
+        "text": "Did they label 2 out of the 3 shaded sections as 2/5?",
+        "expected": false
+      },
+      {
+        "id": "daec0d73-2",
+        "text": "Did the student correctly find a product of 6/15, or equivalent?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "a557d932-81f0-42e2-8aca-cb35b465f0ba.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/a557d932-81f0-42e2-8aca-cb35b465f0ba.jpeg",
+    "sha256": "0a6e421decca4e88fb103e8a4e197b251119ebae292143fbe22d6b085a388400",
+    "problemId": "1754654",
+    "questions": [
+      {
+        "id": "a557d932-1",
+        "text": "Did the student correctly draw an open circle above 2.5 on the number line?",
+        "expected": false
+      },
+      {
+        "id": "a557d932-2",
+        "text": "Did the student correctly draw an arrow pointing left from 2.5?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "c0a39997-6607-4c88-b430-77807a3d0fae.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/c0a39997-6607-4c88-b430-77807a3d0fae.jpeg",
+    "sha256": "116c5cf225f2f0d325a1fc4c4aae6f3943ea8f92a8c869d7abc28d887e060059",
+    "problemId": "1622997",
+    "questions": [
+      {
+        "id": "c0a39997-1",
+        "text": "Did the student label which values correspond with a number of batches?",
+        "expected": false
+      },
+      {
+        "id": "c0a39997-2",
+        "text": "Do the values maintain the original ratio of 5 cups of flour and 2 teapsoons of vanilla for 1 batch?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "7247ddfe-71eb-4757-8a8c-69eac902b9b3.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/7247ddfe-71eb-4757-8a8c-69eac902b9b3.jpeg",
+    "sha256": "12d2c26c89af531661051941c9d2643795e4307f51afa1a709e78466dbc8c86b",
+    "problemId": "1516619",
+    "questions": [
+      {
+        "id": "7247ddfe-1",
+        "text": "Did the student use copies of the rectangle to tile the plane?",
+        "expected": false
+      },
+      {
+        "id": "7247ddfe-2",
+        "text": "Is the coordinate plane completely filled with tiles of the rectangle?",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "image": "103e29d9-acd7-42a5-8cee-9432c7c70faf.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/103e29d9-acd7-42a5-8cee-9432c7c70faf.jpeg",
+    "sha256": "12e3563fd22249b2a8d5d554862def03229fb96bba1adfd8b994f0126b4c92f0",
+    "problemId": "1557985",
+    "questions": [
+      {
+        "id": "103e29d9-1",
+        "text": "Did the student get the correct quotient of 300?",
+        "expected": true
+      },
+      {
+        "id": "103e29d9-2",
+        "text": "Did the student use place value strategies to solve?",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "image": "01a2a622-9d37-434d-8242-a167e5e62c92.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/01a2a622-9d37-434d-8242-a167e5e62c92.jpeg",
+    "sha256": "1770ca7d0cf40b6f4af144630aed47385354d1afbd8073b1ef9df8c48c5b320c",
+    "problemId": "1532573",
+    "questions": [
+      {
+        "id": "01a2a622-1",
+        "text": "Did the student correctly put 7 on the inside of the division house and 25 on the outside of the division house?",
+        "expected": true
+      },
+      {
+        "id": "01a2a622-2",
+        "text": "Is the quotient 0.28?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "35a5a317-578c-4779-8fee-df3a12c5c5d3.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/35a5a317-578c-4779-8fee-df3a12c5c5d3.jpeg",
+    "sha256": "19e3cd761fc72be526cd62a2afec2ab769b104c796e1c9e97059919e62cb391f",
+    "problemId": "1287671",
+    "questions": [
+      {
+        "id": "35a5a317-1",
+        "text": "Did the student correctly represent that the value of each digit increases by two place values?",
+        "expected": false
+      },
+      {
+        "id": "35a5a317-2",
+        "text": "Did the student correctly state that the product was 345.2?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "98c58ee6-215d-44b9-aaa8-e763451b5624.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/98c58ee6-215d-44b9-aaa8-e763451b5624.jpeg",
+    "sha256": "1ab1ed4853cbbb1632e4598117a4f8c480a4b3f6b0a4fa81a45755f4768e8972",
+    "problemId": "1222537",
+    "questions": [
+      {
+        "id": "98c58ee6-1",
+        "text": "Did the student correctly estiamte the product as 1,200?",
+        "expected": false
+      },
+      {
+        "id": "98c58ee6-2",
+        "text": "Is the student's estimate of the product reasonable?",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "image": "0c81a2e9-e74c-4dc2-8b01-365f8931054d.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/0c81a2e9-e74c-4dc2-8b01-365f8931054d.jpeg",
+    "sha256": "1c6a56bae515a18b94d728f7a60dbfe95f63e60e4a8ec13d38b343f5b0b45cf1",
+    "problemId": "1228874",
+    "questions": [
+      {
+        "id": "0c81a2e9-1",
+        "text": "Did the student correctly state that the product is 1/9?",
+        "expected": true
+      },
+      {
+        "id": "0c81a2e9-2",
+        "text": "Did the student split up their rectanguar model into three rows and three columns?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "9ceb3ab9-f6c3-499f-8297-4def60a46c68.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/9ceb3ab9-f6c3-499f-8297-4def60a46c68.jpeg",
+    "sha256": "1de06e267aaba29c63111b7c1d84ce5e51559c571c0206b44415aa1200e75eea",
+    "problemId": "1804121",
+    "questions": [
+      {
+        "id": "9ceb3ab9-1",
+        "text": "Does the line intersect AB at a right angle?",
+        "expected": false
+      },
+      {
+        "id": "9ceb3ab9-2",
+        "text": "Does the line intersect point C?",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "image": "81db90a1-20ae-47e0-bf96-1cb6a7fc1787.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/81db90a1-20ae-47e0-bf96-1cb6a7fc1787.jpeg",
+    "sha256": "1f6890dff96db1cb2792f80e1d3a456ab400cf772a7436be032a23919d6e2366",
+    "problemId": "1507569",
+    "questions": [
+      {
+        "id": "81db90a1-1",
+        "text": "Did the student correctly draw an arrow pointing left from the number 5?",
+        "expected": true
+      },
+      {
+        "id": "81db90a1-2",
+        "text": "Did the student correctly draw a closed circle above or below the number 5?",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "image": "22399312-c44b-4ccb-a62f-48ad9f1f3e15.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/22399312-c44b-4ccb-a62f-48ad9f1f3e15.jpeg",
+    "sha256": "23bc4d7f16087e3516870b5a3caef4f4fe0d321697a57e4ccc4cc2a5551cf539",
+    "problemId": "1394545",
+    "questions": [
+      {
+        "id": "22399312-1",
+        "text": "Did the student correctly place 11/20 and 55/100 as equivalent on the tape diagram?",
+        "expected": false
+      },
+      {
+        "id": "22399312-2",
+        "text": "Did the student correctly state the percent form of 11/20 is 55%?",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "image": "be02555c-8037-4ef3-a8a7-d7287fe3844a.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/be02555c-8037-4ef3-a8a7-d7287fe3844a.jpeg",
+    "sha256": "242812a9f2c4a80a5ce0757789e493bd19431e1c1603ef4668e635d16b401e84",
+    "problemId": "1532572",
+    "questions": [
+      {
+        "id": "be02555c-1",
+        "text": "Did the student get a quotient of 0.06?",
+        "expected": true
+      },
+      {
+        "id": "be02555c-2",
+        "text": "Did the student use the standard division algorithm?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "7dfff77d-2712-473c-bb24-8eafc0dbcf96.png",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/7dfff77d-2712-473c-bb24-8eafc0dbcf96.png",
+    "sha256": "2557565e83267cfa99a49675259fb4cb3b66135d843fd33ac973dbaabadcdbad",
+    "problemId": "1623493",
+    "questions": [
+      {
+        "id": "7dfff77d-1",
+        "text": "Does the student's sketch show a line with a slope of 3?",
+        "expected": true
+      },
+      {
+        "id": "7dfff77d-2",
+        "text": "Does the student's sketch show a line with a y-intercept other than (0,0)?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "b73887be-6484-435c-b418-395165cedb3d.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/b73887be-6484-435c-b418-395165cedb3d.jpeg",
+    "sha256": "26ab37265d35903d94c724f52451b77b168cbee030e60bc21a8ff76b34adaabc",
+    "problemId": "1598217",
+    "questions": [
+      {
+        "id": "b73887be-1",
+        "text": "Did the student circle 1/2?",
+        "expected": false
+      },
+      {
+        "id": "b73887be-2",
+        "text": "Did the student start 1/4?",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "image": "02bf5808-b813-427e-9aa7-25376a1229a0.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/02bf5808-b813-427e-9aa7-25376a1229a0.jpeg",
+    "sha256": "2749a23d88d5ee6ea0079a192c558cf47a751a2e5f8d25ca2aa46f99827d02f8",
+    "problemId": "1524844",
+    "questions": [
+      {
+        "id": "02bf5808-1",
+        "text": "Did the student correctly identify the cost of 1 ounce of gold?",
+        "expected": true
+      },
+      {
+        "id": "02bf5808-2",
+        "text": "Did the student correctly identify the cost of 2 ounces of gold?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "894e8e22-7eac-4879-85e2-dbcdf0d1df11.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/894e8e22-7eac-4879-85e2-dbcdf0d1df11.jpeg",
+    "sha256": "368e968bd477d95e6bee16febf8c0f44498af18f6ee10d568c3970984f095839",
+    "problemId": "1524656",
+    "questions": [
+      {
+        "id": "894e8e22-1",
+        "text": "Does the triangle the student drew have an area of 24 square units?",
+        "expected": false
+      },
+      {
+        "id": "894e8e22-2",
+        "text": "Did the student draw a triangle?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "ff0914b5-ca1e-4d28-b345-f60a722d2eb4.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/ff0914b5-ca1e-4d28-b345-f60a722d2eb4.jpeg",
+    "sha256": "3a1d20e6bcd648cbf31dd200e8dc81884bc83d0a57919d6a6d576c73d52ac0b0",
+    "problemId": "1761420",
+    "questions": [
+      {
+        "id": "ff0914b5-1",
+        "text": "Is the median labeled on the boxplot?",
+        "expected": false
+      },
+      {
+        "id": "ff0914b5-2",
+        "text": "Did the student correctly represent the five number summary on the box plot?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "766717e5-6ecf-4c77-9775-84a81d302400.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/766717e5-6ecf-4c77-9775-84a81d302400.jpeg",
+    "sha256": "4644d2b87eb6cf0ff6aa83aa46a0a1c8294ccbf1ff30c1f383be42e2d01f2afb",
+    "problemId": "1222625",
+    "questions": [
+      {
+        "id": "766717e5-1",
+        "text": "Did the student estimate the product within reason?",
+        "expected": false
+      },
+      {
+        "id": "766717e5-2",
+        "text": "Did the student remember to include the decimal in the correct location in their final answer?",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "image": "7f42864e-2b76-4d4a-b673-4dec3d827955.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/7f42864e-2b76-4d4a-b673-4dec3d827955.jpeg",
+    "sha256": "4751b5a1c1e4ae820eb1de18081500b7714f17d4a283d7873dc52f0a4683bb5b",
+    "problemId": "1623001",
+    "questions": [
+      {
+        "id": "7f42864e-1",
+        "text": "Does the double number line show the ratio of 2 ears to 4 paws to 1 tail?",
+        "expected": true
+      },
+      {
+        "id": "7f42864e-2",
+        "text": "Does the doule number line show the total of 6 ears, 12 paws, and 3 tails?",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "image": "1ac7d70e-d7e4-4d69-b041-b1156f83357d.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/1ac7d70e-d7e4-4d69-b041-b1156f83357d.jpeg",
+    "sha256": "47d42a4440888eca0cc0f349bd98d6a4b212282298d186bd6cb00304aca4f327",
+    "problemId": "1425516",
+    "questions": [
+      {
+        "id": "1ac7d70e-1",
+        "text": "Did the student correctly show that there are 5 copies of 3/4 in 15/4?",
+        "expected": true
+      },
+      {
+        "id": "1ac7d70e-2",
+        "text": "Did the student correctly state the quotient is 5?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "e8f31625-cd9c-428a-b721-19081928ca2b.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/e8f31625-cd9c-428a-b721-19081928ca2b.jpeg",
+    "sha256": "4f1da449af196052489818ff399a7f4a867ddb9a59639434a9157836de0ad28d",
+    "problemId": "1458767",
+    "questions": [
+      {
+        "id": "e8f31625-1",
+        "text": "Is this discription accurate the to text?",
+        "expected": false
+      },
+      {
+        "id": "e8f31625-2",
+        "text": "Are the other ratios equivalent to the ratio 3:5?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "a1c0f0c2-3304-4e40-912f-f1bb639d552e.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/a1c0f0c2-3304-4e40-912f-f1bb639d552e.jpeg",
+    "sha256": "5ac6da7dff8f87d4e3d7ac342acae9e592babfe9ecf8860b20a3560927ea20c2",
+    "problemId": "1516620",
+    "questions": [
+      {
+        "id": "a1c0f0c2-1",
+        "text": "Did the student's answer show that the rectangle could be used to not tile the plane?",
+        "expected": false
+      },
+      {
+        "id": "a1c0f0c2-2",
+        "text": "Did the student use copies of the given rectangle in their response?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "086f5c88-d5f3-4b51-b0d4-0f5cdb499290.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/086f5c88-d5f3-4b51-b0d4-0f5cdb499290.jpeg",
+    "sha256": "5fee3e302b9c1a57fab048c3f90292106c1e0d8b2934f8372bd73825aa90826d",
+    "problemId": "1295292",
+    "questions": [
+      {
+        "id": "086f5c88-1",
+        "text": "Did the student use tenths number disks to represent 7/100?",
+        "expected": false
+      },
+      {
+        "id": "086f5c88-2",
+        "text": "Did the student use hundredths number disks to represent 7/100?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "180e9c84-0aa6-4ab0-ac7e-f7d0acee0ba6.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/180e9c84-0aa6-4ab0-ac7e-f7d0acee0ba6.jpeg",
+    "sha256": "77ac04b22f5e98be49d3007b001d415aa7846fc352e238188c9ffabb81f9fcdd",
+    "problemId": "1597679",
+    "questions": [
+      {
+        "id": "180e9c84-1",
+        "text": "Did the student shade one of the four parts?",
+        "expected": false
+      },
+      {
+        "id": "180e9c84-2",
+        "text": "Are the parts of the whole of equal size?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "9e9b6cca-8216-4c84-b8c4-201cf2d1c3db.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/9e9b6cca-8216-4c84-b8c4-201cf2d1c3db.jpeg",
+    "sha256": "895d57c68b40df2a6d0cacce8e91a3dbc79a52524adcf6c415f7987c9debd05d",
+    "problemId": "1557744",
+    "questions": [
+      {
+        "id": "9e9b6cca-1",
+        "text": "Did the student correctly convert from yards to feet?",
+        "expected": false
+      },
+      {
+        "id": "9e9b6cca-2",
+        "text": "Did the student correctly calculate the number of yards of ribbon needed for all the bows?",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "image": "3dcea030-04e0-48e7-a065-28491c9719a4.jpeg",
+    "url": "https://assistments-datasets.s3.us-east-1.amazonaws.com/DrawEduMath/Images_w_Problem_Bodies/3dcea030-04e0-48e7-a065-28491c9719a4.jpeg",
+    "sha256": "8ddd0aedcc395e8b959621818d0279ce22519a6d048b818aff9c8f2ae7cfd58f",
+    "problemId": "1287672",
+    "questions": [
+      {
+        "id": "3dcea030-1",
+        "text": "Did the student correctly identify that dividing by 100 shifts the digits two place values to the right?",
+        "expected": false
+      },
+      {
+        "id": "3dcea030-2",
+        "text": "Did the student identify the correct quotient of 3.45?",
+        "expected": false
+      }
+    ]
+  }
+]
