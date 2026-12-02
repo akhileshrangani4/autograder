@@ -62,7 +62,9 @@ The worker does not start without `OPENROUTER_API_KEY`. The server starts withou
 | `students.ts` | `/student`: the problems, drafts, submit, live scores | The student |
 | `load-test.ts` | `GET /load-test/stats`: how many submissions are waiting and being graded | A caller with the load-test key |
 
-A teacher sends their link token as a bearer token. The database stores only a hash of the token (`teacher-token.ts`). A student sends their student id as a bearer token.
+A teacher sends their link token as a bearer token. The database stores only a hash of the token (`teacher-token.ts`). A student sends their student id as a bearer token. The server reads a student from the database once and then remembers them in memory, because a student's name and assignment never change.
+
+`request-log.ts` logs a request only when it fails. A class saves a whiteboard every few seconds for each student, so a line for every request costs more than it tells.
 
 `writer.ts` calls `google/gemini-3.1-flash-lite` to write problems for a teacher and to write the one-line note on a student's work. `hourly-limit.ts` limits how often one address can ask for written problems.
 
