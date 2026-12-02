@@ -6,14 +6,29 @@ import {
   SubmissionDetail,
   SubmissionReceipt,
 } from "@autograder/shared";
-import { Layer, Schema } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
-import { AppLayer, Routes } from "./routes.ts";
+import { CoreLayer, Routes } from "./routes.ts";
+import { Writer, WriterError } from "./writer.ts";
 
 // These tests need the local Postgres: `bun run db:up`.
 
+// A stand-in for the AI, which counts how often it is asked for a note.
+let notesAsked = 0;
+let noteFails = false;
+const fake = Writer.layerFake(
+  () => Effect.fail(new WriterError({ reason: "not used" })),
+  () => {
+    notesAsked++;
+    if (noteFails) return Effect.fail(new WriterError({ reason: "test" }));
+    return Effect.succeed("Subtracted 5 and stopped at 3x = 15.");
+  },
+);
 const { handler, dispose } = HttpRouter.toWebHandler(
-  Routes.pipe(Layer.provide(AppLayer), Layer.provide(HttpServer.layerServices)),
+  Routes.pipe(
+    Layer.provide(Layer.mergeAll(CoreLayer, fake)),
+    Layer.provide(HttpServer.layerServices),
+  ),
 );
 
 afterAll(dispose);
@@ -37,7 +52,7 @@ async function json(method: string, path: string, token?: string, body?: unknown
 }
 
 /** A published one-problem assignment worth 2 points, with Maya's work handed in. */
-async function handedIn() {
+async function handedIn(work: unknown = { blank: false, png: PNG }) {
   const { token } = Schema.decodeUnknownSync(Schema.Struct({ token: Schema.String }))(
     await json("POST", "/teachers"),
   );
@@ -66,10 +81,7 @@ async function handedIn() {
   const problemId = assignment.problems[0]?.id ?? "";
   const submit = async () =>
     Schema.decodeUnknownSync(SubmissionReceipt)(
-      await json("POST", `/student/problems/${problemId}/submission`, maya.studentId, {
-        blank: false,
-        png: PNG,
-      }),
+      await json("POST", `/student/problems/${problemId}/submission`, maya.studentId, work),
     );
   const { submissionId } = await submit();
   const path = `/assignments/${id}/submissions/${submissionId}`;
@@ -151,6 +163,28 @@ test("a submission sent to be graded again goes back in line with its score clea
   expect(await json("GET", path, token)).toMatchObject({ state: "queued", score: null });
 });
 
+test("the note on a student's work is written once and then kept", async () => {
+  const { token, path } = await handedIn();
+  const before = notesAsked;
+  const note = { note: "Subtracted 5 and stopped at 3x = 15." };
+  expect(await json("POST", `${path}/note`, token)).toEqual(note);
+  expect(await json("POST", `${path}/note`, token)).toEqual(note);
+  expect(notesAsked).toBe(before + 1);
+});
+
+test("when the note cannot be written the teacher is told, and asking again tries again", async () => {
+  const { token, path } = await handedIn();
+  noteFails = true;
+  expect((await call("POST", `${path}/note`, token)).status).toBe(502);
+  noteFails = false;
+  expect((await call("POST", `${path}/note`, token)).status).toBe(200);
+});
+
+test("a blank submission has nothing to write a note about", async () => {
+  const { token, path } = await handedIn({ blank: true });
+  expect((await call("POST", `${path}/note`, token)).status).toBe(409);
+});
+
 test("a teacher cannot open, score, regrade or reset another teacher's submission", async () => {
   const mine = await handedIn();
   const theirs = await handedIn();
@@ -158,5 +192,6 @@ test("a teacher cannot open, score, regrade or reset another teacher's submissio
   expect((await call("POST", `${theirs.path}/score`, mine.token, { score: 1 })).status).toBe(404);
   expect((await call("POST", `${theirs.path}/reset`, mine.token)).status).toBe(404);
   expect((await call("POST", `${theirs.path}/regrade`, mine.token)).status).toBe(404);
+  expect((await call("POST", `${theirs.path}/note`, mine.token)).status).toBe(404);
   expect((await call("GET", theirs.path)).status).toBe(401);
 });

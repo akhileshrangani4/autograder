@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "82255556-cd9c-410a-8e9a-d4d810da4ecd",
+  "prevIds": [
+    "9c2c15e8-683b-4b10-866c-3fb5dc3b658c"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "submissions",
+        "note"
+      ],
+      "writes": [
+        "s|col|public.submissions.note",
+        "n|col|public.submissions.note",
+        "e|col|public.submissions.note"
+      ],
+      "reads": [
+        "n|tbl|public.submissions",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "submissions",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

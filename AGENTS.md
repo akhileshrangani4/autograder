@@ -14,7 +14,7 @@ bun run check   # lint, typecheck, test
 
 `bun run format` fixes formatting and import order.
 
-`bun run dev:api` starts the API on port 3000 and restarts it when a file changes. It reads `DATABASE_URL` and `PORT`, and falls back to the local Postgres and 3000. AI writing of problems needs `OPENROUTER_API_KEY`; without it the API still runs and that one endpoint answers 502. Whiteboard images go in the folder named by `IMAGE_DIR`, which falls back to `.data/images` (ignored by git). `bun run db:down` stops the local Postgres.
+`bun run dev:api` starts the API on port 3000 and restarts it when a file changes. It reads `DATABASE_URL` and `PORT`, and falls back to the local Postgres and 3000. AI writing of problems, and the one-line note on a student's work, need `OPENROUTER_API_KEY`; without it the API still runs and those two endpoints answer 502. Whiteboard images go in the folder named by `IMAGE_DIR`, which falls back to `.data/images` (ignored by git). `bun run db:down` stops the local Postgres.
 
 `bun run dev:web` starts the web app on port 5173. It reads `VITE_API_URL` (default `http://localhost:3000`); anything named `VITE_` ships to the browser, so never put a secret there. The API only answers browsers on the address in `WEB_ORIGIN` (default `http://localhost:5173`). `bun run check` also builds the web app.
 

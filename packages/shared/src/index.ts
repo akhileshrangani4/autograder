@@ -69,6 +69,7 @@ export {
   SubmissionReceipt,
   SubmissionRequest,
   SubmissionState,
+  WorkNote,
 } from "./student.ts";
 export {
   countPoints,

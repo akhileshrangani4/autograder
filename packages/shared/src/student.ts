@@ -139,3 +139,7 @@ export const ScoreOverride = Schema.Struct({
   score: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
 });
 export type ScoreOverride = typeof ScoreOverride.Type;
+
+/** One sentence on what the student wrote, for the teacher. */
+export const WorkNote = Schema.Struct({ note: Schema.String });
+export type WorkNote = typeof WorkNote.Type;

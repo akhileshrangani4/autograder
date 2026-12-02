@@ -31,6 +31,7 @@ import {
   SubmissionDetail,
   SubmissionReceipt,
   SubmissionRequest,
+  WorkNote,
 } from "./student.ts";
 import { Draft, DraftRequest } from "./whiteboard.ts";
 
@@ -347,6 +348,12 @@ export class ReviewApi extends HttpApiGroup.make("review")
       payload: ScoreOverride,
       success: SubmissionDetail,
       error: [SubmissionNotFound, ScoreTooHigh],
+    }),
+    // One sentence on what the student wrote. Written by AI the first time, then kept.
+    HttpApiEndpoint.post("note", "/:id/submissions/:submissionId/note", {
+      params: SubmissionParams,
+      success: WorkNote,
+      error: [SubmissionNotFound, NothingToGrade, WritingFailed],
     }),
     // Sends the same whiteboard to the model again, for a grade that failed or looks wrong.
     HttpApiEndpoint.post("regrade", "/:id/submissions/:submissionId/regrade", {

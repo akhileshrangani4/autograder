@@ -1535,3 +1535,14 @@ select:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.review-left {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.review-note {
+  border-left: 4px solid var(--marigold);
+  padding-left: 0.75rem;
+  color: var(--ink-soft);
+}

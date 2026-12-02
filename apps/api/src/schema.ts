@@ -108,6 +108,8 @@ export const submissions = pgTable(
     criteria: jsonb().$type<readonly { readonly id: string; readonly met: boolean }[]>(),
     // True when an answer was too close to call and the teacher should look.
     needsReview: boolean("needs_review").notNull().default(false),
+    // One sentence on what the student wrote, for the teacher. Written the first time they look.
+    note: text(),
     // True once the teacher has set the score by hand.
     overridden: boolean().notNull().default(false),
     // When a worker took this submission. A worker that dies leaves it set and the state `grading`.
