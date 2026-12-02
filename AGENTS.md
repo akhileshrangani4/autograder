@@ -28,7 +28,7 @@ bun run check   # lint, typecheck, test
 | --- | --- |
 | `packages/shared/` | Pure helpers, and `api.ts`: the definition of every endpoint, shared by the server, the web app and the load test |
 | `apps/api/` | The Effect HTTP server and the grading worker. `src/http/` holds one file for each group of endpoints. `src/grading/` holds the worker, the model call and the scoring rule. `src/data/` holds the tables (`schema.ts`), the image store and the change feed. `migrations/` is generated from the tables and runs when the server starts. `src/main.ts` starts the server and `src/worker-main.ts` starts the worker. See `apps/api/README.md` |
-| `apps/web/` | The Vite and React web app. It calls the API through a typed client built from `packages/shared/src/api.ts`. Routes live after the `#`, so the teacher's link token never reaches a server log |
+| `apps/web/` | The Vite and React web app. `src/teacher/` and `src/student/` hold the screens for each, and `src/styles/` holds one stylesheet for each area. It calls the API through a typed client built from `packages/shared/src/api.ts`. Routes live after the `#`, so the teacher's link token never reaches a server log. See `apps/web/README.md` |
 | `loadtest/` | The load test script and its results (arrives in a later PR) |
 
 ## Rules that don't bend
