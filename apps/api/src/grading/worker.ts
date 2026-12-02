@@ -1,11 +1,11 @@
 import type { RubricCriterion } from "@autograder/shared";
 import { and, asc, eq, inArray, lt } from "drizzle-orm";
 import { Cause, type Duration, Effect, Queue, Schedule } from "effect";
-import { Changes } from "./changes.ts";
-import { Db } from "./database.ts";
+import { Changes } from "../data/changes.ts";
+import { Db } from "../data/database.ts";
+import { ImageStore } from "../data/image-store.ts";
+import { problems, submissions } from "../data/schema.ts";
 import { Grader, GraderError } from "./grader.ts";
-import { ImageStore } from "./image-store.ts";
-import { problems, submissions } from "./schema.ts";
 import { type Grade, gradeFrom } from "./scoring.ts";
 
 export type WorkerSettings = {

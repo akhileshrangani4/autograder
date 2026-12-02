@@ -12,10 +12,10 @@ import {
 import { and, eq } from "drizzle-orm";
 import { Effect, Layer } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { Changes } from "./changes.ts";
-import { Db } from "./database.ts";
-import { ImageStore } from "./image-store.ts";
-import { assignments, problems, students, submissions } from "./schema.ts";
+import { Changes } from "../data/changes.ts";
+import { Db } from "../data/database.ts";
+import { ImageStore } from "../data/image-store.ts";
+import { assignments, problems, students, submissions } from "../data/schema.ts";
 import { TeacherAuthLayer } from "./teachers.ts";
 import { Writer } from "./writer.ts";
 

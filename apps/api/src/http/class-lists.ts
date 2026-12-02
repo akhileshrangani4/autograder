@@ -2,8 +2,8 @@ import { Api, ClassListId, CurrentTeacher } from "@autograder/shared";
 import { desc, eq } from "drizzle-orm";
 import { Effect, Layer } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { Db } from "./database.ts";
-import { classLists } from "./schema.ts";
+import { Db } from "../data/database.ts";
+import { classLists } from "../data/schema.ts";
 import { TeacherAuthLayer } from "./teachers.ts";
 
 const columns = { id: classLists.id, name: classLists.name, names: classLists.names };

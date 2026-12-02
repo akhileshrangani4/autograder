@@ -18,11 +18,11 @@ import {
 import { and, asc, count, desc, eq } from "drizzle-orm";
 import { Effect, Layer, Option, Stream } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { Db } from "./database.ts";
+import { Db } from "../data/database.ts";
+import { LiveUpdates } from "../data/live.ts";
+import { assignments, classLists, problems, students, submissions } from "../data/schema.ts";
 import { allow, type Uses } from "./hourly-limit.ts";
 import { newJoinCode } from "./join-code.ts";
-import { LiveUpdates } from "./live.ts";
-import { assignments, classLists, problems, students, submissions } from "./schema.ts";
 import { TeacherAuthLayer } from "./teachers.ts";
 import { Writer } from "./writer.ts";
 

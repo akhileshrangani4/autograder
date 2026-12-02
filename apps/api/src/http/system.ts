@@ -1,8 +1,8 @@
 import { Api, DatabaseUnavailable } from "@autograder/shared";
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { Db } from "./database.ts";
-import { teachers } from "./schema.ts";
+import { Db } from "../data/database.ts";
+import { teachers } from "../data/schema.ts";
 
 export const SystemHandlers = HttpApiBuilder.group(
   Api,

@@ -2,12 +2,12 @@ import { afterAll, expect, test } from "bun:test";
 import { Assignment, JoinedStudent, StudentAssignment } from "@autograder/shared";
 import { Effect, Fiber, Layer, ManagedRuntime, Schema } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
+import { Grader } from "../grading/grader.ts";
+import { runWorker } from "../grading/worker.ts";
+import { AppLayer, Routes } from "../routes.ts";
 import { Changes } from "./changes.ts";
 import { Db } from "./database.ts";
-import { Grader } from "./grader.ts";
 import { ImageStore } from "./image-store.ts";
-import { AppLayer, Routes } from "./routes.ts";
-import { runWorker } from "./worker.ts";
 
 // These tests need the local Postgres: `bun run db:up`.
 

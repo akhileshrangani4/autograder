@@ -15,11 +15,11 @@ import {
 import { and, asc, count, eq } from "drizzle-orm";
 import { Effect, Layer, Redacted, Schema, Stream } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { Changes } from "./changes.ts";
-import { Db } from "./database.ts";
-import { ImageStore } from "./image-store.ts";
-import { LiveUpdates } from "./live.ts";
-import { assignments, drafts, problems, students, submissions } from "./schema.ts";
+import { Changes } from "../data/changes.ts";
+import { Db } from "../data/database.ts";
+import { ImageStore } from "../data/image-store.ts";
+import { LiveUpdates } from "../data/live.ts";
+import { assignments, drafts, problems, students, submissions } from "../data/schema.ts";
 
 const isStudentId = Schema.is(StudentId);
 

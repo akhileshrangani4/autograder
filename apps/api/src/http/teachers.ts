@@ -2,8 +2,8 @@ import { Api, CurrentTeacher, TeacherAuth, TeacherId, Unauthorized } from "@auto
 import { eq } from "drizzle-orm";
 import { Effect, Layer, Redacted } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { Db } from "./database.ts";
-import { teachers } from "./schema.ts";
+import { Db } from "../data/database.ts";
+import { teachers } from "../data/schema.ts";
 import { hashTeacherToken, newTeacherToken } from "./teacher-token.ts";
 
 export const TeacherAuthLayer = Layer.effect(

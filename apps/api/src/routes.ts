@@ -2,17 +2,17 @@ import { Api } from "@autograder/shared";
 import { Config, Effect, Layer } from "effect";
 import { HttpRouter } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
-import { AssignmentsHandlers } from "./assignments.ts";
-import { Changes } from "./changes.ts";
-import { ClassListsHandlers } from "./class-lists.ts";
-import { Db } from "./database.ts";
-import { ImageStore } from "./image-store.ts";
-import { LiveUpdates } from "./live.ts";
-import { ReviewHandlers } from "./review.ts";
-import { JoinHandlers, StudentHandlers } from "./students.ts";
-import { SystemHandlers } from "./system.ts";
-import { TeachersHandlers } from "./teachers.ts";
-import { Writer } from "./writer.ts";
+import { Changes } from "./data/changes.ts";
+import { Db } from "./data/database.ts";
+import { ImageStore } from "./data/image-store.ts";
+import { LiveUpdates } from "./data/live.ts";
+import { AssignmentsHandlers } from "./http/assignments.ts";
+import { ClassListsHandlers } from "./http/class-lists.ts";
+import { ReviewHandlers } from "./http/review.ts";
+import { JoinHandlers, StudentHandlers } from "./http/students.ts";
+import { SystemHandlers } from "./http/system.ts";
+import { TeachersHandlers } from "./http/teachers.ts";
+import { Writer } from "./http/writer.ts";
 
 /** Every HTTP route, still needing a database and an HTTP server to run on. */
 export const Routes = HttpApiBuilder.layer(Api).pipe(

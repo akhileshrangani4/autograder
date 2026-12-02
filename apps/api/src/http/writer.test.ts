@@ -2,8 +2,8 @@ import { afterAll, expect, test } from "bun:test";
 import type { AssignmentDraft, WritingRequest } from "@autograder/shared";
 import { ConfigProvider, Effect, Layer, Schema } from "effect";
 import { HttpClient, HttpClientResponse, HttpRouter, HttpServer } from "effect/http";
+import { CoreLayer, Routes } from "../routes.ts";
 import { WRITES_PER_HOUR } from "./assignments.ts";
-import { CoreLayer, Routes } from "./routes.ts";
 import { Writer, WriterError } from "./writer.ts";
 
 const draft: AssignmentDraft = {
