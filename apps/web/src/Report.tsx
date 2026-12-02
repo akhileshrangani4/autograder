@@ -1,6 +1,7 @@
 import { type Assignment, AssignmentId, type GradeUpdate, type Roster } from "@autograder/shared";
 import { useEffect, useState } from "react";
 import { call, follow } from "./api.ts";
+import { Review } from "./Review.tsx";
 import { cellKey, type Grades, rowsOf, studentTotal, toneOf } from "./report.ts";
 import { editPath, sharePath } from "./router.ts";
 import { TopBar } from "./TopBar.tsx";
@@ -16,6 +17,8 @@ export function Report(props: { readonly token: string; readonly id: string }) {
   const [assignment, setAssignment] = useState<Assignment | "loading" | "gone">("loading");
   const [roster, setRoster] = useState<Roster>([]);
   const [grades, setGrades] = useState<Grades>(new Map());
+  // The cell whose work is open. When its attempt is reset the grade goes, and so does this.
+  const [opened, setOpened] = useState<string>();
 
   useEffect(() => {
     let current = true;
@@ -94,8 +97,41 @@ export function Report(props: { readonly token: string; readonly id: string }) {
         rows={rows}
         columns={columns}
         grades={grades}
+        onOpen={setOpened}
+      />
+      <Opened
+        token={token}
+        id={id}
+        grade={grades.get(opened ?? "")}
+        problems={assignment.problems}
+        onClose={() => setOpened(undefined)}
       />
     </main>
+  );
+}
+
+function Opened(props: {
+  readonly token: string;
+  readonly id: AssignmentId;
+  readonly grade: GradeUpdate | undefined;
+  readonly problems: Assignment["problems"];
+  readonly onClose: () => void;
+}) {
+  const { grade } = props;
+  if (grade === undefined) return null;
+  const index = props.problems.findIndex((problem) => problem.id === grade.problemId);
+  const problem = props.problems[index];
+  if (problem === undefined) return null;
+  return (
+    <Review
+      key={grade.submissionId}
+      token={props.token}
+      id={props.id}
+      grade={grade}
+      problem={problem}
+      number={index + 1}
+      onClose={props.onClose}
+    />
   );
 }
 
@@ -104,6 +140,7 @@ function Grid(props: {
   readonly rows: Roster;
   readonly columns: readonly Column[];
   readonly grades: Grades;
+  readonly onOpen: (key: string) => void;
 }) {
   const { rows, columns, grades } = props;
   if (!props.published) {
@@ -138,11 +175,13 @@ function Grid(props: {
                 {student.name}
                 <NotStarted show={student.status === "listed"} />
               </th>
-              {columns.map((column) => (
+              {columns.map((column, index) => (
                 <Cell
                   key={column.id}
                   grade={grades.get(cellKey(student.id, column.id))}
                   points={column.points}
+                  label={`${student.name}, problem ${index + 1}`}
+                  onOpen={() => props.onOpen(cellKey(student.id, column.id))}
                 />
               ))}
               <Total total={studentTotal(student.id, columns, grades)} />
@@ -159,22 +198,42 @@ function NotStarted({ show }: { show: boolean }) {
   return <span className="grid-points">Not started</span>;
 }
 
-function Cell(props: { readonly grade: GradeUpdate | undefined; readonly points: number }) {
+/** A cell with work in it opens that work. */
+function Cell(props: {
+  readonly grade: GradeUpdate | undefined;
+  readonly points: number;
+  readonly label: string;
+  readonly onOpen: () => void;
+}) {
   const { grade, points } = props;
   const tone = toneOf(grade, points);
   if (tone === "empty") return <td className="cell empty" />;
-  if (tone === "grading") return <td className="cell grading">Grading…</td>;
-  if (tone === "failed") return <td className="cell failed">Couldn't grade</td>;
   return (
     <td className={`cell ${tone}`}>
-      {grade?.score} / {points}
-      <Review show={grade?.needsReview === true} />
+      <button type="button" className="cell-open" aria-label={props.label} onClick={props.onOpen}>
+        <CellText tone={tone} score={grade?.score ?? null} points={points} />
+        <CheckMark show={grade?.needsReview === true} />
+      </button>
     </td>
   );
 }
 
+function CellText(props: {
+  readonly tone: string;
+  readonly score: number | null;
+  readonly points: number;
+}) {
+  if (props.tone === "grading") return <>Grading…</>;
+  if (props.tone === "failed") return <>Couldn't grade</>;
+  return (
+    <>
+      {props.score} / {props.points}
+    </>
+  );
+}
+
 /** The model was unsure about this one, so the teacher should look. */
-function Review({ show }: { show: boolean }) {
+function CheckMark({ show }: { show: boolean }) {
   if (!show) return null;
   return <span className="review">Check</span>;
 }
