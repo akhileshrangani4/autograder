@@ -3,6 +3,7 @@ import {
   Api,
   type AssignmentDraft,
   AssignmentId,
+  AssignmentLocked,
   AssignmentNotFound,
   ClassListNotFound,
   CurrentTeacher,
@@ -13,7 +14,7 @@ import { Effect, Layer } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { Db } from "./database.ts";
 import { newJoinCode } from "./join-code.ts";
-import { assignments, classLists, problems, students } from "./schema.ts";
+import { assignments, classLists, problems, students, submissions } from "./schema.ts";
 import { TeacherAuthLayer } from "./teachers.ts";
 
 /** The rows for an assignment's problems. Each rubric line gets a fresh id. */
@@ -119,6 +120,16 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
 
       replace: Effect.fn(function* ({ params, payload }) {
         const teacher = yield* CurrentTeacher;
+        yield* load(teacher.id, params.id);
+        // Replacing deletes the old problems, which would take any submitted work with them.
+        const submitted = yield* db
+          .select({ id: submissions.id })
+          .from(submissions)
+          .innerJoin(problems, eq(problems.id, submissions.problemId))
+          .where(eq(problems.assignmentId, params.id))
+          .limit(1)
+          .pipe(Effect.orDie);
+        if (submitted.length > 0) return yield* new AssignmentLocked();
         const updated = yield* db
           .transaction((tx) =>
             Effect.gen(function* () {

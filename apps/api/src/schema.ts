@@ -1,4 +1,4 @@
-import type { JoinMode, RubricCriterion } from "@autograder/shared";
+import type { JoinMode, RubricCriterion, SubmissionState } from "@autograder/shared";
 import { index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 
 // Every table. After changing this file, run `bun run db:generate` to write the migration.
@@ -74,4 +74,25 @@ export const students = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [unique().on(table.assignmentId, table.nameKey)],
+);
+
+export const submissions = pgTable(
+  "submissions",
+  {
+    id: uuid().primaryKey(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    problemId: uuid("problem_id")
+      .notNull()
+      .references(() => problems.id, { onDelete: "cascade" }),
+    // Where the whiteboard image is stored. Null for a blank submission.
+    imageKey: text("image_key"),
+    state: text().$type<SubmissionState>().notNull(),
+    // Null until graded.
+    score: integer(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  // One attempt per student per problem. This is what makes a repeated submit do nothing.
+  (table) => [unique().on(table.studentId, table.problemId)],
 );

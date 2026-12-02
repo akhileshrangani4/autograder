@@ -2,13 +2,13 @@ import { afterAll, expect, test } from "bun:test";
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import { Db } from "./database.ts";
-import { Routes } from "./routes.ts";
+import { AppLayer, Routes } from "./routes.ts";
 import { teachers } from "./schema.ts";
 
 // These tests need the local Postgres: `bun run db:up`.
 
 const { handler, dispose } = HttpRouter.toWebHandler(
-  Routes.pipe(Layer.provide(Db.layer), Layer.provide(HttpServer.layerServices)),
+  Routes.pipe(Layer.provide(AppLayer), Layer.provide(HttpServer.layerServices)),
 );
 
 afterAll(dispose);

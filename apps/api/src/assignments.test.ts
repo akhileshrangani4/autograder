@@ -2,13 +2,12 @@ import { afterAll, expect, test } from "bun:test";
 import { Assignment, type AssignmentDraft } from "@autograder/shared";
 import { Layer, Schema } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
-import { Db } from "./database.ts";
-import { Routes } from "./routes.ts";
+import { AppLayer, Routes } from "./routes.ts";
 
 // These tests need the local Postgres: `bun run db:up`.
 
 const { handler, dispose } = HttpRouter.toWebHandler(
-  Routes.pipe(Layer.provide(Db.layer), Layer.provide(HttpServer.layerServices)),
+  Routes.pipe(Layer.provide(AppLayer), Layer.provide(HttpServer.layerServices)),
 );
 
 afterAll(dispose);
