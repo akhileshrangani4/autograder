@@ -88,6 +88,15 @@ export function Work({ studentId }: { readonly studentId: string }) {
 
   useEffect(() => {
     function onScore(score: StudentScore) {
+      if (score.state === "reset") {
+        // The teacher cleared this attempt. The whiteboard opens again with the saved work.
+        setScores((before) => {
+          const next = new Map(before);
+          next.delete(score.problemId);
+          return next;
+        });
+        return;
+      }
       setScores((before) => new Map(before).set(score.problemId, score));
       if (score.state !== "graded" || score.score === null) return;
       if (!handedIn.current.delete(score.problemId)) return;

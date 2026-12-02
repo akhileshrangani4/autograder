@@ -156,3 +156,25 @@ test("the teacher's connection gets each submission in their assignment, and onl
   const denied = await call("GET", `/assignments/${other.id}/grades`, mine.token);
   expect(denied.status).toBe(404);
 });
+
+test("when the teacher resets an attempt, the student and the report hear of it at once", async () => {
+  const { token, id, studentId, first } = await classroom();
+  const receipt = Schema.decodeUnknownSync(Schema.Struct({ submissionId: Schema.String }))(
+    await submit(studentId, first, { blank: true }),
+  );
+  const scores = await listen("/student/scores", studentId);
+  const grades = await listen(`/assignments/${id}/grades`, token);
+  expect(await scores.next()).toMatchObject({ state: "graded" });
+  expect(await grades.next()).toMatchObject({ state: "graded" });
+
+  const reset = await call(
+    "POST",
+    `/assignments/${id}/submissions/${receipt.submissionId}/reset`,
+    token,
+  );
+  expect(reset.status).toBe(204);
+  expect(await scores.next()).toEqual({ problemId: first, state: "reset", score: null });
+  expect(await grades.next()).toMatchObject({ problemId: first, state: "reset" });
+  await scores.close();
+  await grades.close();
+});
