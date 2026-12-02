@@ -4,6 +4,8 @@ A free auto-grader for math teachers. A teacher writes an assignment, students s
 
 **Try it:** https://autograder-web-7x8p.onrender.com
 
+**Watch it:** [a three-minute walkthrough](https://drive.google.com/file/d/1iRwIolPk0occtx-j6tJl6Kyaw90rOT5R/view?usp=sharing)
+
 - [DECISIONS.md](DECISIONS.md): the calls I made, why, and what I left out.
 - [loadtest/WRITEUP.md](loadtest/WRITEUP.md): what the grading path handles under a testing-day load, and the plan for more students.
 
