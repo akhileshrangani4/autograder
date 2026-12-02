@@ -21,6 +21,8 @@ LOAD_TEST_KEY=your-key bun run loadtest --url https://your-api --shape burst
 
 Without `--url`, the script uses `http://localhost:3000`. To try it locally, start the API with `LOAD_TEST_KEY` set, and the worker.
 
+A testing day takes about 17 minutes. Keep the computer awake for all of it, because a computer that sleeps stops the students and spoils the numbers. On a Mac, put `caffeinate -is` before the command.
+
 ## Options
 
 | Option | Default | What it sets |
@@ -32,12 +34,12 @@ Without `--url`, the script uses `http://localhost:3000`. To try it locally, sta
 | `--start-window` | `300` | `day`: classes start inside this many seconds |
 | `--think-min`, `--think-max` | `20`, `90` | `day`: seconds a student spends on a problem |
 | `--burst-window` | `10` | `burst`: everyone hands in inside this many seconds |
-| `--draft-every` | `3` | Seconds between saves of an unfinished whiteboard. `0` turns the saves off |
+| `--draft-every` | `10` | Seconds between saves of an unfinished whiteboard, after the first one. The web app saves every 10. `0` turns the saves off |
 | `--grace` | `120` | Seconds to wait at the end for scores that have not shown |
 | `--seed` | `1` | The same seed gives the same run |
 | `--label` | The shape | The start of the results file name |
 | `--real-model` | Off | Uses ordinary teachers, so the real model grades the work. This costs money |
-| `--image` | None | A whiteboard PNG to hand in. `--real-model` needs one |
+| `--image` | None | A whiteboard PNG to hand in. `--real-model` needs one. Keep it near the size of a real whiteboard (about 25 KB), or the upload speed of your computer sets the pace |
 
 ## What it reports
 
@@ -54,7 +56,7 @@ Most waiting at once  91 queued, 100 being graded
 
 - **Save** is how long the API took to confirm that the work was stored.
 - **Submit to score** is from the moment the student sends the work to the moment the score shows on their live connection.
-- **Lost** counts work the API confirmed but the server has no finished record of. After the run, the script reads every class's report as the teacher and checks each submission. This number must be 0, and the script exits with code 2 if it is not.
+- **Lost** counts work the API confirmed that never finished. After the run, the script reads every class's report as the teacher and checks each submission. If the report cannot be read for a submission, a final score on the student's connection also counts as finished. This number must be 0, and the script exits with code 2 if it is not.
 - **Score never shown** counts work that was graded on the server but did not show on the student's connection before the grace time ended.
 - **Most waiting at once** comes from `GET /load-test/stats`, read once a second.
 
@@ -62,7 +64,7 @@ The full record goes to `loadtest/results/`: the settings, the summary, every re
 
 ## Make the model misbehave
 
-Set these on the worker, each a share of calls from 0 to 1, and run the script again:
+Set these on the worker, each a share of calls from 0 to 1, and run the script again. After the worker restarts, wait two minutes before the run: the old worker keeps taking work until the host stops it.
 
 - `LOAD_TEST_RATE_LIMITED`: the model answers "too many requests".
 - `LOAD_TEST_TIMED_OUT`: the model never answers.
@@ -77,6 +79,8 @@ Set these on the worker, each a share of calls from 0 to 1, and run the script a
 | `src/student.ts` | One simulated student |
 | `src/summary.ts` | Turns what was recorded into the numbers above. Pure |
 | `src/http.ts` | The HTTP calls and the live connection |
+| `results/` | The saved runs against the deployed app |
+| `WRITEUP.md` | What the runs showed, and the plan for more students |
 
 ## Limits of the script itself
 

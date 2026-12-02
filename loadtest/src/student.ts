@@ -97,9 +97,14 @@ export async function runStudent(room: Classroom, plan: StudentPlan): Promise<Ou
   for (const [problem, submitAtMs] of plan.submitAtMs.entries()) {
     const problemId = problemIds[problem];
     if (problemId === undefined) break;
+    // As the web app does: the first stroke is saved at once, then the whiteboard at intervals,
+    // one save at a time.
+    const saveDraft = () =>
+      send(room.base, "PUT", `/student/problems/${problemId}/draft`, caller, DRAFT);
+    if (room.draftEveryMs > 0) await saveDraft();
     while (room.draftEveryMs > 0 && submitAtMs - room.now() > room.draftEveryMs) {
       await Bun.sleep(room.draftEveryMs);
-      await send(room.base, "PUT", `/student/problems/${problemId}/draft`, caller, DRAFT);
+      await saveDraft();
     }
     await sleepUntil(room, submitAtMs);
     const sentAtMs = room.now();

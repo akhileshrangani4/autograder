@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/node_modules", "!**/*.md", "!apps/api/migrations"]
+    "includes": ["**", "!**/node_modules", "!**/*.md", "!apps/api/migrations", "!loadtest/results"]
   },
   "formatter": {
     "enabled": true,

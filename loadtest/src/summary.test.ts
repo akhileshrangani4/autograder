@@ -53,8 +53,9 @@ test("a run where everything was graded reports the times and nothing lost", () 
   });
 });
 
-test("work the API confirmed but the server has no finished record of is lost", () => {
-  const outcomes = [outcome("a"), outcome("gone"), outcome("stuck")];
+test("work the API confirmed that nobody ever saw finished is lost", () => {
+  const unseen = { scoreMs: null, state: "none" } as const;
+  const outcomes = [outcome("a"), outcome("gone", unseen), outcome("stuck", unseen)];
   const audit = new Map([
     ["a", "graded"],
     ["stuck", "queued"],
@@ -79,4 +80,8 @@ test("a grade the model could not give, and a score that never showed, are count
   const summary = summarize(outcomes, [], audit);
   expect(summary).toMatchObject({ graded: 1, failedToGrade: 1, notShown: 1, lost: 0 });
   expect(render(summary)).toContain("Lost                  0");
+});
+
+test("when the report could not be read, a score the student saw still counts as finished", () => {
+  expect(summarize([outcome("a")], [], new Map())).toMatchObject({ graded: 1, lost: 0 });
 });

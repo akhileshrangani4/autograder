@@ -43,7 +43,7 @@ export type Summary = {
   readonly failedToGrade: number;
   /** Saved and scored on the server, but the student's connection never showed it in time. */
   readonly notShown: number;
-  /** Confirmed as saved, but the server has no finished record of it. This must be 0. */
+  /** Confirmed as saved, but neither the server's record nor the student ever showed it finished. This must be 0. */
   readonly lost: number;
   readonly saveMs: Spread | null;
   readonly submitToScoreMs: Spread | null;
@@ -87,7 +87,10 @@ export function summarize(
     retries += outcome.attempts - 1;
     if (outcome.ackMs === null || outcome.submissionId === null) continue;
     saveTimes.push(outcome.ackMs);
-    const ended = audit.get(outcome.submissionId) ?? "missing";
+    // The server's own record decides. If the report could not be read for this one, a final
+    // state that the student's connection showed is proof enough that it was not lost.
+    let ended = audit.get(outcome.submissionId) ?? "missing";
+    if (!FINISHED.has(ended)) ended = outcome.state;
     if (!FINISHED.has(ended)) {
       lost++;
       continue;

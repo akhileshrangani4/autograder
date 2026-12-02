@@ -1,0 +1,2263 @@
+{
+  "settings": {
+    "url": "https://autograder-api-7x8p.onrender.com",
+    "classes": 2,
+    "problems": 3,
+    "start-window": "5",
+    "think-min": "3",
+    "think-max": "8",
+    "grace": "60",
+    "label": "1-trial",
+    "shape": "day",
+    "class-size": "30",
+    "burst-window": "10",
+    "draft-every": "3",
+    "seed": "1",
+    "real-model": false,
+    "classSize": 30,
+    "submissions": 180
+  },
+  "summary": {
+    "submissions": 180,
+    "saved": 180,
+    "notSaved": 0,
+    "retries": 0,
+    "graded": 180,
+    "failedToGrade": 0,
+    "notShown": 0,
+    "lost": 0,
+    "saveMs": {
+      "p50": 306.829291,
+      "p95": 519.984042,
+      "p99": 648.7432090000002,
+      "max": 756.0694999999978
+    },
+    "submitToScoreMs": {
+      "p50": 1296.424957999996,
+      "p95": 2517.0917919999993,
+      "p99": 4167.924166999997,
+      "max": 4293.448042
+    },
+    "peakQueued": 1,
+    "peakGrading": 11
+  },
+  "samples": [
+    {
+      "atMs": 101,
+      "queued": 0,
+      "grading": 0
+    },
+    {
+      "atMs": 1218,
+      "queued": 0,
+      "grading": 0
+    },
+    {
+      "atMs": 2319,
+      "queued": 0,
+      "grading": 0
+    },
+    {
+      "atMs": 3420,
+      "queued": 0,
+      "grading": 0
+    },
+    {
+      "atMs": 4533,
+      "queued": 0,
+      "grading": 0
+    },
+    {
+      "atMs": 5766,
+      "queued": 0,
+      "grading": 0
+    },
+    {
+      "atMs": 6983,
+      "queued": 0,
+      "grading": 0
+    },
+    {
+      "atMs": 8132,
+      "queued": 0,
+      "grading": 0
+    },
+    {
+      "atMs": 9251,
+      "queued": 0,
+      "grading": 0
+    },
+    {
+      "atMs": 10355,
+      "queued": 0,
+      "grading": 2
+    },
+    {
+      "atMs": 11558,
+      "queued": 0,
+      "grading": 1
+    },
+    {
+      "atMs": 12778,
+      "queued": 0,
+      "grading": 4
+    },
+    {
+      "atMs": 13899,
+      "queued": 0,
+      "grading": 4
+    },
+    {
+      "atMs": 15032,
+      "queued": 0,
+      "grading": 3
+    },
+    {
+      "atMs": 16253,
+      "queued": 0,
+      "grading": 1
+    },
+    {
+      "atMs": 17447,
+      "queued": 0,
+      "grading": 5
+    },
+    {
+      "atMs": 18677,
+      "queued": 0,
+      "grading": 9
+    },
+    {
+      "atMs": 19922,
+      "queued": 1,
+      "grading": 5
+    },
+    {
+      "atMs": 21212,
+      "queued": 0,
+      "grading": 7
+    },
+    {
+      "atMs": 22361,
+      "queued": 0,
+      "grading": 5
+    },
+    {
+      "atMs": 23593,
+      "queued": 0,
+      "grading": 7
+    },
+    {
+      "atMs": 24736,
+      "queued": 0,
+      "grading": 8
+    },
+    {
+      "atMs": 25831,
+      "queued": 0,
+      "grading": 7
+    },
+    {
+      "atMs": 26946,
+      "queued": 0,
+      "grading": 6
+    },
+    {
+      "atMs": 28215,
+      "queued": 0,
+      "grading": 8
+    },
+    {
+      "atMs": 29358,
+      "queued": 0,
+      "grading": 10
+    },
+    {
+      "atMs": 30526,
+      "queued": 0,
+      "grading": 8
+    },
+    {
+      "atMs": 31650,
+      "queued": 0,
+      "grading": 6
+    },
+    {
+      "atMs": 32755,
+      "queued": 0,
+      "grading": 11
+    },
+    {
+      "atMs": 33864,
+      "queued": 0,
+      "grading": 7
+    },
+    {
+      "atMs": 34973,
+      "queued": 0,
+      "grading": 9
+    },
+    {
+      "atMs": 36077,
+      "queued": 0,
+      "grading": 6
+    },
+    {
+      "atMs": 37237,
+      "queued": 0,
+      "grading": 6
+    },
+    {
+      "atMs": 38374,
+      "queued": 0,
+      "grading": 6
+    },
+    {
+      "atMs": 39487,
+      "queued": 0,
+      "grading": 5
+    },
+    {
+      "atMs": 40589,
+      "queued": 0,
+      "grading": 3
+    },
+    {
+      "atMs": 41683,
+      "queued": 0,
+      "grading": 3
+    },
+    {
+      "atMs": 42795,
+      "queued": 0,
+      "grading": 6
+    },
+    {
+      "atMs": 43893,
+      "queued": 0,
+      "grading": 1
+    },
+    {
+      "atMs": 44993,
+      "queued": 0,
+      "grading": 3
+    },
+    {
+      "atMs": 46137,
+      "queued": 0,
+      "grading": 2
+    },
+    {
+      "atMs": 47290,
+      "queued": 0,
+      "grading": 1
+    },
+    {
+      "atMs": 48476,
+      "queued": 0,
+      "grading": 4
+    },
+    {
+      "atMs": 49653,
+      "queued": 0,
+      "grading": 2
+    },
+    {
+      "atMs": 50756,
+      "queued": 0,
+      "grading": 1
+    },
+    {
+      "atMs": 51904,
+      "queued": 0,
+      "grading": 3
+    },
+    {
+      "atMs": 53051,
+      "queued": 0,
+      "grading": 1
+    }
+  ],
+  "outcomes": [
+    {
+      "classIndex": 0,
+      "student": "Student 1",
+      "problem": 0,
+      "sentAtMs": 8855.270916,
+      "ackMs": 398.2527090000003,
+      "scoreMs": 1710.9481670000005,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "b486a524-3537-489e-b37a-0be601c3083c"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 1",
+      "problem": 1,
+      "sentAtMs": 16760.440708000002,
+      "ackMs": 323.8623750000006,
+      "scoreMs": 2517.0917919999993,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "39a25eac-575b-4494-b5fe-4db5b7e94179"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 1",
+      "problem": 2,
+      "sentAtMs": 24602.709625,
+      "ackMs": 290.92854100000113,
+      "scoreMs": 1405.4827500000029,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "b4db8cd2-f0c3-4e5c-bad8-bd52602394a7"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 2",
+      "problem": 0,
+      "sentAtMs": 17634.299166,
+      "ackMs": 512.7980420000022,
+      "scoreMs": 1645.7232089999998,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "d9da83a6-2eea-4a14-873c-270e5e8c3a56"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 2",
+      "problem": 1,
+      "sentAtMs": 24237.785208,
+      "ackMs": 268.2884579999991,
+      "scoreMs": 1648.8751669999983,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "408ea2be-5a82-4686-84a5-2ad2ae8d0566"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 2",
+      "problem": 2,
+      "sentAtMs": 29364.496791,
+      "ackMs": 314.72550000000047,
+      "scoreMs": 1407.4001250000001,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "c965daf0-2f98-48a0-8eca-a041d4e0d945"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 3",
+      "problem": 0,
+      "sentAtMs": 38259.030875,
+      "ackMs": 322.46545799999876,
+      "scoreMs": 1454.4266659999994,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "50cc2050-28fe-4ac8-a978-e18b9acf6e5e"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 3",
+      "problem": 1,
+      "sentAtMs": 43700.326375,
+      "ackMs": 340.1216659999991,
+      "scoreMs": 976.3636659999975,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "9ff2398d-ad6c-4fe6-908d-b51ef68afff6"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 3",
+      "problem": 2,
+      "sentAtMs": 47395.304707999996,
+      "ackMs": 313.7609169999996,
+      "scoreMs": 2242.860667000001,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "15012998-4452-476f-8e5c-416d2d7ef6e9"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 4",
+      "problem": 0,
+      "sentAtMs": 19486.647666,
+      "ackMs": 595.5873339999998,
+      "scoreMs": 1508.8317090000019,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "ea2269b8-6431-43dc-bdf8-06239c8f3807"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 4",
+      "problem": 1,
+      "sentAtMs": 23345.017708000003,
+      "ackMs": 298.6102499999979,
+      "scoreMs": 2236.464082999999,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "2eccd742-2f80-43c9-82c9-bbbc3608ece0"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 4",
+      "problem": 2,
+      "sentAtMs": 28703.766875,
+      "ackMs": 249.0627910000003,
+      "scoreMs": 1214.1295409999984,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "0a8b647c-3e1d-49e5-bf97-1e370831b929"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 5",
+      "problem": 0,
+      "sentAtMs": 10128.270125,
+      "ackMs": 266.29862500000127,
+      "scoreMs": 1075.4547910000001,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "41936952-99e0-48aa-83e0-82f69a623e5b"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 5",
+      "problem": 1,
+      "sentAtMs": 16966.452625,
+      "ackMs": 334.87374999999884,
+      "scoreMs": 877.7612499999996,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "1793f09a-0b83-4b66-b0f9-1037a25cc30b"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 5",
+      "problem": 2,
+      "sentAtMs": 21394.25375,
+      "ackMs": 282.8778330000023,
+      "scoreMs": 1151.0254160000004,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "66b741ef-1a32-4252-8bfb-5c9ad169255a"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 6",
+      "problem": 0,
+      "sentAtMs": 12077.2815,
+      "ackMs": 504.5328330000011,
+      "scoreMs": 2352.536833,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "b237b45b-5af8-4e55-a7ed-f04014c9a5c2"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 6",
+      "problem": 1,
+      "sentAtMs": 17214.431791000003,
+      "ackMs": 648.7432090000002,
+      "scoreMs": 2066.912458999999,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "12ee765c-f09a-4b69-84a6-768b99c34d48"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 6",
+      "problem": 2,
+      "sentAtMs": 23165.17525,
+      "ackMs": 241.23879099999976,
+      "scoreMs": 952.4354160000003,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "7ff7f910-0844-4561-9c5d-ab097f862e60"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 7",
+      "problem": 0,
+      "sentAtMs": 31569.168041,
+      "ackMs": 289.75816699999996,
+      "scoreMs": 1039.2255839999998,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "59caa255-b7cf-4d82-b432-128bb35dedb1"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 7",
+      "problem": 1,
+      "sentAtMs": 35596.285082999995,
+      "ackMs": 316.0323750000025,
+      "scoreMs": 1113.8367500000022,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "fa3ef971-4e57-4176-b5a4-d3f8d6ad71f7"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 7",
+      "problem": 2,
+      "sentAtMs": 41887.967583,
+      "ackMs": 294.1635830000014,
+      "scoreMs": 1106.3041250000024,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "39dd7abe-2c6d-4031-8e4c-5cf2ab701c7b"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 8",
+      "problem": 0,
+      "sentAtMs": 26377.862833000003,
+      "ackMs": 362.3341249999976,
+      "scoreMs": 2979.673541999997,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "80ebb699-53ff-4132-a647-8fe97232ec5b"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 8",
+      "problem": 1,
+      "sentAtMs": 30275.827583000002,
+      "ackMs": 250.39487499999814,
+      "scoreMs": 972.3895830000001,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "960855ac-7278-490f-92f7-32482130e4b4"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 8",
+      "problem": 2,
+      "sentAtMs": 36879.817333,
+      "ackMs": 344.5406670000011,
+      "scoreMs": 1395.843332999997,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "57ebe434-5280-44ed-91f1-97f6667e1ad9"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 9",
+      "problem": 0,
+      "sentAtMs": 23611.940291000003,
+      "ackMs": 343.45737499999814,
+      "scoreMs": 2080.520124999999,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "df4a613d-620d-483c-9a9b-cb672663dbef"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 9",
+      "problem": 1,
+      "sentAtMs": 31585.017916,
+      "ackMs": 395.8655839999992,
+      "scoreMs": 2124.722666999998,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "94255c58-6e4a-4d6b-8f40-af633f6b4538"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 9",
+      "problem": 2,
+      "sentAtMs": 35782.16875,
+      "ackMs": 257.17633300000307,
+      "scoreMs": 1059.5530829999989,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "3f479f1c-8d39-4bcd-90ac-8d76c876fb0c"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 10",
+      "problem": 0,
+      "sentAtMs": 29611.496083,
+      "ackMs": 274.07937500000116,
+      "scoreMs": 1024.5809579999986,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "c793b52a-0346-44d1-af3c-352c690af276"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 10",
+      "problem": 1,
+      "sentAtMs": 34228.9995,
+      "ackMs": 372.70016600000235,
+      "scoreMs": 1125.568333000003,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "e57aa316-bdb7-4839-9e4c-f05ab6c2e08f"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 10",
+      "problem": 2,
+      "sentAtMs": 39293.295833,
+      "ackMs": 263.43020799999795,
+      "scoreMs": 2124.080750000001,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "85436093-7c28-4726-8a3b-c92103fa26cc"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 11",
+      "problem": 0,
+      "sentAtMs": 14372.882875,
+      "ackMs": 306.829291,
+      "scoreMs": 914.448875,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "e93d1373-23d1-4d3e-95c3-af2ceb68aa39"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 11",
+      "problem": 1,
+      "sentAtMs": 21002.045250000003,
+      "ackMs": 399.86699999999837,
+      "scoreMs": 1016.3544159999983,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "31e0c59c-a1f1-4941-b4bd-5a7193db571e"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 11",
+      "problem": 2,
+      "sentAtMs": 26885.330291000002,
+      "ackMs": 272.5124169999981,
+      "scoreMs": 1692.3037089999998,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "64958bf6-351e-4e9b-91de-91ff2dd80378"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 12",
+      "problem": 0,
+      "sentAtMs": 11275.40425,
+      "ackMs": 305.52808299999924,
+      "scoreMs": 1073.0735000000004,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "a4e36193-14cf-4ba4-bf92-c076116f9224"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 12",
+      "problem": 1,
+      "sentAtMs": 14520.936666,
+      "ackMs": 271.71829199999956,
+      "scoreMs": 880.1253340000003,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "f70eb792-3d31-432d-9800-55f6d0889c16"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 12",
+      "problem": 2,
+      "sentAtMs": 20630.489291,
+      "ackMs": 378.2124589999985,
+      "scoreMs": 2031.6759170000005,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "adb1035c-b3d4-4b4c-94dc-93f6e896ee46"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 13",
+      "problem": 0,
+      "sentAtMs": 33300.616125,
+      "ackMs": 283.5475000000006,
+      "scoreMs": 1145.0987499999974,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "897baa8e-ec8f-404b-abe9-accd616242c5"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 13",
+      "problem": 1,
+      "sentAtMs": 41247.632249999995,
+      "ackMs": 260.6601660000015,
+      "scoreMs": 1617.978541000004,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "cfc00de0-3d82-476a-a616-1aaf4915cd52"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 13",
+      "problem": 2,
+      "sentAtMs": 47839.469333,
+      "ackMs": 286.8390419999996,
+      "scoreMs": 4064.597833,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "ef3a70ad-df3f-49c8-9175-152d830ecf4a"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 14",
+      "problem": 0,
+      "sentAtMs": 19716.086208,
+      "ackMs": 371.21870800000033,
+      "scoreMs": 1483.0141670000012,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "ad35220a-4924-43bb-ad86-28245537c35e"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 14",
+      "problem": 1,
+      "sentAtMs": 26102.289791000003,
+      "ackMs": 637.882916999999,
+      "scoreMs": 1930.1719169999997,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "191a64f5-b073-48b0-8f90-c056bb8ca57f"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 14",
+      "problem": 2,
+      "sentAtMs": 33864.620166,
+      "ackMs": 262.1438749999943,
+      "scoreMs": 921.7416669999948,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "2e157f5d-9b12-44eb-986a-03a0aa1e8448"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 15",
+      "problem": 0,
+      "sentAtMs": 37298.783082999995,
+      "ackMs": 266.2704169999997,
+      "scoreMs": 976.9862920000014,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "781d0851-42e2-48a5-8947-b84a1ec3541b"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 15",
+      "problem": 1,
+      "sentAtMs": 44893.655166,
+      "ackMs": 385.7132500000007,
+      "scoreMs": 1243.6304170000003,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "70c32cfa-9ef8-413b-a7fc-942ecdcedadc"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 15",
+      "problem": 2,
+      "sentAtMs": 52065.788875,
+      "ackMs": 241.31462499999907,
+      "scoreMs": 1033.2415409999958,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "42237eb1-804b-4818-9595-532b15ff854c"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 16",
+      "problem": 0,
+      "sentAtMs": 34726.649041,
+      "ackMs": 255.59720899999957,
+      "scoreMs": 1009.4988749999975,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "e2e4e11c-9012-4457-a7ac-e91c7200a05a"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 16",
+      "problem": 1,
+      "sentAtMs": 37923.427875,
+      "ackMs": 348.065208,
+      "scoreMs": 1162.1527909999932,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "b1260804-e636-4f5c-9db9-1129edf3dc8a"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 16",
+      "problem": 2,
+      "sentAtMs": 45264.122707999995,
+      "ackMs": 346.0252920000057,
+      "scoreMs": 1250.0529999999999,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "df131be5-939f-4a02-918a-b3178df70672"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 17",
+      "problem": 0,
+      "sentAtMs": 19376.761875,
+      "ackMs": 400.93316600000253,
+      "scoreMs": 1323.3971249999995,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "b0133933-9a3c-44c5-a083-3022f9d013db"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 17",
+      "problem": 1,
+      "sentAtMs": 24925.815000000002,
+      "ackMs": 237.4188749999994,
+      "scoreMs": 1014.7332910000005,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "28d0dde1-a919-488c-bc56-ae28c3569814"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 17",
+      "problem": 2,
+      "sentAtMs": 32606.115500000004,
+      "ackMs": 267.6814159999958,
+      "scoreMs": 1028.2505829999973,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "c8004b6c-ca41-42d1-a3a0-d3b710817eae"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 18",
+      "problem": 0,
+      "sentAtMs": 28098.375666,
+      "ackMs": 232.0346669999999,
+      "scoreMs": 2149.049084000002,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "1ff58797-cf44-4034-9809-7a8da19601bf"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 18",
+      "problem": 1,
+      "sentAtMs": 34481.722916,
+      "ackMs": 249.34824999999546,
+      "scoreMs": 814.1748339999976,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "8e59c653-614e-4ea2-bd80-cd5ab7ff8bef"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 18",
+      "problem": 2,
+      "sentAtMs": 42226.635624999995,
+      "ackMs": 298.2702910000007,
+      "scoreMs": 1070.9385000000038,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "195b1a4d-5552-42f0-9a7b-364b8caaa10e"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 19",
+      "problem": 0,
+      "sentAtMs": 14983.785915999999,
+      "ackMs": 501.08883400000195,
+      "scoreMs": 1343.1834999999992,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "3a23410e-5fd8-4777-a4e2-eec6cc16267f"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 19",
+      "problem": 1,
+      "sentAtMs": 18797.764208,
+      "ackMs": 320.9915829999991,
+      "scoreMs": 1967.104041999999,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "d454e6ee-8838-4d85-98cc-12458cee8e25"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 19",
+      "problem": 2,
+      "sentAtMs": 23740.032541,
+      "ackMs": 377.6990000000005,
+      "scoreMs": 1076.1107919999995,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "2cec9827-c913-4408-bd87-03ce23d5bf83"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 20",
+      "problem": 0,
+      "sentAtMs": 11669.779541,
+      "ackMs": 267.7965839999997,
+      "scoreMs": 1988.0123750000002,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "a3e04090-8a20-4a6e-864f-add91895381d"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 20",
+      "problem": 1,
+      "sentAtMs": 16291.788332999999,
+      "ackMs": 292.7322080000031,
+      "scoreMs": 901.805500000004,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "0e34aa9e-4646-47db-a29c-895ff5b41a18"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 20",
+      "problem": 2,
+      "sentAtMs": 22578.246916,
+      "ackMs": 288.205750000001,
+      "scoreMs": 1418.5753750000003,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "60b27299-3e98-47d2-83f5-af3fdc120cae"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 21",
+      "problem": 0,
+      "sentAtMs": 24068.796083,
+      "ackMs": 319.1381250000013,
+      "scoreMs": 3715.984292000001,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "1f0de663-9be3-4564-bf8a-8c183c206f82"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 21",
+      "problem": 1,
+      "sentAtMs": 27523.84575,
+      "ackMs": 343.63354099999924,
+      "scoreMs": 1170.293625000002,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "7b91102b-4447-49fb-a6cc-9a40ca0f076d"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 21",
+      "problem": 2,
+      "sentAtMs": 34607.611625,
+      "ackMs": 265.63158300000214,
+      "scoreMs": 916.7816660000026,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "5b981fb8-d1a7-4465-8897-662e4cf69951"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 22",
+      "problem": 0,
+      "sentAtMs": 33128.188083,
+      "ackMs": 311.8083329999936,
+      "scoreMs": 1296.424957999996,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "72a14e86-bf66-4aec-8e57-a3214996b24f"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 22",
+      "problem": 1,
+      "sentAtMs": 36948.406707999995,
+      "ackMs": 275.9850000000006,
+      "scoreMs": 1020.6539170000033,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "fd18f3d9-745b-469d-b6c1-1bf8d5498977"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 22",
+      "problem": 2,
+      "sentAtMs": 41465.1165,
+      "ackMs": 476.6187910000008,
+      "scoreMs": 2335.7802910000028,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "aa69846d-1205-44b7-8b9e-629f21cd53ae"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 23",
+      "problem": 0,
+      "sentAtMs": 34404.73925,
+      "ackMs": 303.6016249999957,
+      "scoreMs": 1089.6634579999954,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "a1048cd5-f4da-41ce-b710-3f800807c691"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 23",
+      "problem": 1,
+      "sentAtMs": 38124.561375,
+      "ackMs": 359.2696250000008,
+      "scoreMs": 1199.0218749999985,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "9ad5d1cd-ae1a-4ae9-94ae-20ec6e13f242"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 23",
+      "problem": 2,
+      "sentAtMs": 44399.217790999995,
+      "ackMs": 378.3990840000042,
+      "scoreMs": 1490.9400000000023,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "8bdbf8b7-bf9d-4e2f-98be-d619f12ba80d"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 24",
+      "problem": 0,
+      "sentAtMs": 24230.640750000002,
+      "ackMs": 292.5244160000002,
+      "scoreMs": 1461.8735830000005,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "d3741c03-17fb-47ba-9be4-b081a3f29d0b"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 24",
+      "problem": 1,
+      "sentAtMs": 27835.188208,
+      "ackMs": 263.91058300000077,
+      "scoreMs": 2691.0021670000024,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "2c9776ab-04fd-4da6-925f-d795aea7e880"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 24",
+      "problem": 2,
+      "sentAtMs": 31538.615875,
+      "ackMs": 258.47612500000105,
+      "scoreMs": 968.8401250000024,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "80e6cc1d-d900-409e-94c4-c66c60dfdeef"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 25",
+      "problem": 0,
+      "sentAtMs": 9662.531583,
+      "ackMs": 362.7878330000003,
+      "scoreMs": 4293.448042,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "0d6858b8-c09f-4205-aa0c-84c08ff37558"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 25",
+      "problem": 1,
+      "sentAtMs": 16040.485040999998,
+      "ackMs": 337.46100000000297,
+      "scoreMs": 2309.2355000000043,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "9f41befc-d66e-4270-8947-41c836746b42"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 25",
+      "problem": 2,
+      "sentAtMs": 22298.635000000002,
+      "ackMs": 276.2454579999976,
+      "scoreMs": 1332.0069159999985,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "492b080f-4bdc-4c78-b3a9-564f0d617352"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 26",
+      "problem": 0,
+      "sentAtMs": 12182.078207999999,
+      "ackMs": 399.83920800000124,
+      "scoreMs": 1341.7897080000002,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "9429a004-fc67-430b-9d7a-be9dc35dd0ad"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 26",
+      "problem": 1,
+      "sentAtMs": 17797.549458,
+      "ackMs": 552.6897080000017,
+      "scoreMs": 2387.0643750000017,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "963146e3-4519-4e9f-b443-77a09c22ef6e"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 26",
+      "problem": 2,
+      "sentAtMs": 21858.503041,
+      "ackMs": 284.44129200000316,
+      "scoreMs": 977.3366249999999,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "92bb9076-b94b-4283-8b1c-41b9d6f7ca36"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 27",
+      "problem": 0,
+      "sentAtMs": 31164.349958000003,
+      "ackMs": 293.6920829999981,
+      "scoreMs": 1912.8759579999933,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "dc3dc999-b396-416a-bd0f-afb69d7d16b5"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 27",
+      "problem": 1,
+      "sentAtMs": 39122.884,
+      "ackMs": 369.2180410000001,
+      "scoreMs": 983.1725000000006,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "1ad0da40-6e02-4824-ba89-eb779efd81c7"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 27",
+      "problem": 2,
+      "sentAtMs": 46890.807125,
+      "ackMs": 295.7689160000009,
+      "scoreMs": 1955.1679159999985,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "88fbed8d-2eb8-40a0-b10c-d7c9b5c57a7f"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 28",
+      "problem": 0,
+      "sentAtMs": 32258.091625000005,
+      "ackMs": 256.2335829999938,
+      "scoreMs": 1293.9654999999948,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "040f4bc9-1e73-4628-b117-f4065271972e"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 28",
+      "problem": 1,
+      "sentAtMs": 36170.369708,
+      "ackMs": 262.5296670000025,
+      "scoreMs": 1072.2293750000026,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "14b9b287-f1fd-41b6-86cb-7a668cdd7e50"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 28",
+      "problem": 2,
+      "sentAtMs": 39312.752958,
+      "ackMs": 263.39650000000256,
+      "scoreMs": 1860.2619580000028,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "35b9b8a0-0d59-4427-99bb-cfffb950282a"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 29",
+      "problem": 0,
+      "sentAtMs": 37312.509915999995,
+      "ackMs": 264.3729999999996,
+      "scoreMs": 1366.6128339999996,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "739a2d0c-1412-4758-900d-bfbc7c45a51f"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 29",
+      "problem": 1,
+      "sentAtMs": 43916.931958,
+      "ackMs": 252.31445799999346,
+      "scoreMs": 2021.5763329999972,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "87e3b8ee-ad4d-4920-8dba-a99a5cf0154d"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 29",
+      "problem": 2,
+      "sentAtMs": 51243.081290999995,
+      "ackMs": 251.8729170000006,
+      "scoreMs": 973.7420000000056,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "ece7002f-30b1-497e-b968-1aee211d9b6d"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 30",
+      "problem": 0,
+      "sentAtMs": 10206.133333,
+      "ackMs": 280.70887500000026,
+      "scoreMs": 1056.9775420000005,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "6c046336-e35f-4949-b589-e3d6890b05b7"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 30",
+      "problem": 1,
+      "sentAtMs": 17554.140708000003,
+      "ackMs": 385.4188749999994,
+      "scoreMs": 2223.9794999999976,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "76c28fbe-860d-43eb-9de7-fcc62eccaad8"
+    },
+    {
+      "classIndex": 0,
+      "student": "Student 30",
+      "problem": 2,
+      "sentAtMs": 24529.104750000002,
+      "ackMs": 327.72437499999796,
+      "scoreMs": 1070.5527909999983,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "07882176-4029-454b-9af0-40890bf7db0a"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 1",
+      "problem": 0,
+      "sentAtMs": 14064.541958,
+      "ackMs": 371.1502079999991,
+      "scoreMs": 986.2440420000003,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "47e91b33-88fc-4acb-8f64-12dce7c218fb"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 1",
+      "problem": 1,
+      "sentAtMs": 17827.149083,
+      "ackMs": 523.0467500000013,
+      "scoreMs": 2251.602417000002,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "64e3b340-b7a5-4ded-80e8-854aba091ded"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 1",
+      "problem": 2,
+      "sentAtMs": 22853.648250000002,
+      "ackMs": 308.04116599999907,
+      "scoreMs": 1669.676958,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "4bd4fe3d-9116-4b90-998f-aef6f0b4c6b9"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 2",
+      "problem": 0,
+      "sentAtMs": 24673.007791,
+      "ackMs": 489.57941700000083,
+      "scoreMs": 1245.4568340000005,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "6627350c-9c76-4aad-b4ca-aca56d6771c6"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 2",
+      "problem": 1,
+      "sentAtMs": 32097.504750000004,
+      "ackMs": 222.4827079999959,
+      "scoreMs": 1756.5717499999919,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "39b64dc6-41d0-42f2-a154-de5c1f9fdf3f"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 2",
+      "problem": 2,
+      "sentAtMs": 36656.197166,
+      "ackMs": 287.3364589999983,
+      "scoreMs": 987.426999999996,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "2571e3ee-f477-4c17-9396-bf7ffea10b39"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 3",
+      "problem": 0,
+      "sentAtMs": 38541.317082999994,
+      "ackMs": 298.7424580000006,
+      "scoreMs": 2016.754667000001,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "de336d1c-d0c9-4cae-a09a-8e27a377f759"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 3",
+      "problem": 1,
+      "sentAtMs": 44709.935290999994,
+      "ackMs": 379.5723750000034,
+      "scoreMs": 1032.2688340000022,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "cc45f204-ad2c-4305-9ceb-85406bda6e6b"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 3",
+      "problem": 2,
+      "sentAtMs": 51052.1045,
+      "ackMs": 325.9857079999929,
+      "scoreMs": 1118.0795829999988,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "4884b1d5-f6da-4853-97d9-35e4cb553cc0"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 4",
+      "problem": 0,
+      "sentAtMs": 15915.128374999998,
+      "ackMs": 338.1384160000016,
+      "scoreMs": 1740.4319580000029,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "d6a024dd-fe6c-43a8-8078-a75b689669ec"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 4",
+      "problem": 1,
+      "sentAtMs": 20451.983791000002,
+      "ackMs": 519.984042,
+      "scoreMs": 1216.1284589999996,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "a8dbe70c-27a3-4de5-b0c5-3fec77cd2e52"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 4",
+      "problem": 2,
+      "sentAtMs": 24475.314333000002,
+      "ackMs": 299.05520799999795,
+      "scoreMs": 2264.3119579999984,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "e5b8880c-70b8-48e6-8591-af9112ff8fa0"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 5",
+      "problem": 0,
+      "sentAtMs": 19562.230875,
+      "ackMs": 360.35466599999927,
+      "scoreMs": 1446.4310409999998,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "3f7b1ea1-0f4b-4db8-a19a-2a96a53e1009"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 5",
+      "problem": 1,
+      "sentAtMs": 27395.415125,
+      "ackMs": 259.7832910000034,
+      "scoreMs": 983.1630830000031,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "32c233d5-fea5-49df-8756-33e12cc82337"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 5",
+      "problem": 2,
+      "sentAtMs": 31192.539875000002,
+      "ackMs": 282.46600000000035,
+      "scoreMs": 1676.992582999992,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "13713e93-7b97-4728-863e-d3498e250b61"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 6",
+      "problem": 0,
+      "sentAtMs": 17332.174000000003,
+      "ackMs": 756.0694999999978,
+      "scoreMs": 1350.9593329999989,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "98ee014e-37c1-4a20-a394-3f4ac49c8ad1"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 6",
+      "problem": 1,
+      "sentAtMs": 20418.409166,
+      "ackMs": 323.7810839999984,
+      "scoreMs": 952.2510839999995,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "5667963d-01c4-47c7-9fe5-631c226c59b5"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 6",
+      "problem": 2,
+      "sentAtMs": 27334.749166,
+      "ackMs": 308.3638749999991,
+      "scoreMs": 2022.6692919999987,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "46ae33ed-2c29-4990-878b-8ccdfcc01fbd"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 7",
+      "problem": 0,
+      "sentAtMs": 19792.915416,
+      "ackMs": 409.435042000001,
+      "scoreMs": 1956.5109170000032,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "8dfc5aba-3094-4284-9e2a-d04cf420b141"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 7",
+      "problem": 1,
+      "sentAtMs": 23536.177875,
+      "ackMs": 401.05574999999953,
+      "scoreMs": 1104.6590829999986,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "5904971b-3cd4-41ee-8358-876de9aa9848"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 7",
+      "problem": 2,
+      "sentAtMs": 30641.6015,
+      "ackMs": 297.5152080000007,
+      "scoreMs": 1645.557458000003,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "8c71207b-d54f-4b69-a52b-2a018367cb4c"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 8",
+      "problem": 0,
+      "sentAtMs": 20660.994166,
+      "ackMs": 424.0720419999998,
+      "scoreMs": 1141.374334,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "cd0836da-099c-4284-9bbc-fcca038bc0c6"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 8",
+      "problem": 1,
+      "sentAtMs": 26289.414041,
+      "ackMs": 289.643250000001,
+      "scoreMs": 1088.4037500000013,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "d3b36b6d-e0be-402f-b022-b564e866530f"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 8",
+      "problem": 2,
+      "sentAtMs": 31428.902583000003,
+      "ackMs": 371.86899999999514,
+      "scoreMs": 2123.316666999992,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "60a59853-119a-479c-8f54-84fae45edd55"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 9",
+      "problem": 0,
+      "sentAtMs": 29274.372375000003,
+      "ackMs": 610.8632499999985,
+      "scoreMs": 1456.7297499999986,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "52d1e0f4-a876-4c17-a6d0-489a305a82d5"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 9",
+      "problem": 1,
+      "sentAtMs": 33501.934166,
+      "ackMs": 284.0199169999978,
+      "scoreMs": 2148.369584,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "7eca0182-a9f3-47c2-aa0f-5be67cb2c9e6"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 9",
+      "problem": 2,
+      "sentAtMs": 39181.448040999996,
+      "ackMs": 350.1485840000023,
+      "scoreMs": 1002.5766250000015,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "28dcf4ea-a1a4-45e4-9474-10e73edc9e10"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 10",
+      "problem": 0,
+      "sentAtMs": 33804.031582999996,
+      "ackMs": 349.89766700000473,
+      "scoreMs": 941.5589170000021,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "cb39bf57-ed8c-4345-9193-d880ba652337"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 10",
+      "problem": 1,
+      "sentAtMs": 37056.31375,
+      "ackMs": 231.92324999999983,
+      "scoreMs": 1737.8900829999984,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "76b09274-16da-4e95-a63f-89260ad009ff"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 10",
+      "problem": 2,
+      "sentAtMs": 41099.352332999995,
+      "ackMs": 318.08958300000086,
+      "scoreMs": 1084.2642919999998,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "87a193eb-61ee-4c28-bc69-347db1b66ce6"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 11",
+      "problem": 0,
+      "sentAtMs": 29140.516416000002,
+      "ackMs": 247.3340419999986,
+      "scoreMs": 1798.3207919999986,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "efe27fa9-73b2-4c0b-8b4d-e5c9a2e20a0f"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 11",
+      "problem": 1,
+      "sentAtMs": 32291.163582999998,
+      "ackMs": 320.39416700000584,
+      "scoreMs": 1325.4788329999974,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "388f975b-d412-4e8b-a39e-0d8f791decf1"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 11",
+      "problem": 2,
+      "sentAtMs": 36923.044916,
+      "ackMs": 301.36170899999706,
+      "scoreMs": 4134.5952499999985,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "2a87201e-2b5d-439e-9353-0fa3907212d1"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 12",
+      "problem": 0,
+      "sentAtMs": 24193.163833000002,
+      "ackMs": 266.88824999999997,
+      "scoreMs": 1160.6937499999985,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "b6bdf19b-d286-4990-9f14-2137aadde327"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 12",
+      "problem": 1,
+      "sentAtMs": 30437.899916000002,
+      "ackMs": 268.307499999999,
+      "scoreMs": 855.2514169999995,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "5db11c2f-0c29-4681-b457-d82ad423a07b"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 12",
+      "problem": 2,
+      "sentAtMs": 35230.729166,
+      "ackMs": 229.00829199999862,
+      "scoreMs": 1479.5406670000011,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "ee335b29-ff0e-4ab2-8276-e88fc4186c41"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 13",
+      "problem": 0,
+      "sentAtMs": 20603.12825,
+      "ackMs": 368.885374999998,
+      "scoreMs": 2465.827666000001,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "e1e69f78-758a-478e-8f32-8ae7b0ba8a22"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 13",
+      "problem": 1,
+      "sentAtMs": 23671.768666,
+      "ackMs": 306.7255839999998,
+      "scoreMs": 2020.9473340000004,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "0425e738-9278-4fe0-a943-5d278e7b12d0"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 13",
+      "problem": 2,
+      "sentAtMs": 31290.033791,
+      "ackMs": 454.32770900000105,
+      "scoreMs": 4167.924166999997,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "9da548da-6ee2-44ec-be2b-e1e61da7feab"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 14",
+      "problem": 0,
+      "sentAtMs": 26002.056875000002,
+      "ackMs": 332.2639159999999,
+      "scoreMs": 2150.3453329999975,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "30642ba6-46ff-478c-9d08-59ff6398627a"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 14",
+      "problem": 1,
+      "sentAtMs": 32216.040333,
+      "ackMs": 291.48554200000217,
+      "scoreMs": 1520.7627079999984,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "bdfcbba7-51e1-4962-8c97-d857295e0722"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 14",
+      "problem": 2,
+      "sentAtMs": 35837.82625,
+      "ackMs": 341.71450000000186,
+      "scoreMs": 2271.110708,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "f38c6738-3206-4f18-a045-d2636047bdcb"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 15",
+      "problem": 0,
+      "sentAtMs": 13137.562915999999,
+      "ackMs": 303.27179200000137,
+      "scoreMs": 1431.6544169999997,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "4df24e2c-0c1b-4670-84d7-8277dcbce238"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 15",
+      "problem": 1,
+      "sentAtMs": 16843.342458000003,
+      "ackMs": 318.1107499999998,
+      "scoreMs": 2438.125082999999,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "541038a8-1b1e-42ae-a12c-b6b2cda737bb"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 15",
+      "problem": 2,
+      "sentAtMs": 23592.613791,
+      "ackMs": 326.37379200000214,
+      "scoreMs": 1163.465167000002,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "3a310bc9-b766-45e9-8de6-f58201b4db08"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 16",
+      "problem": 0,
+      "sentAtMs": 18460.516541,
+      "ackMs": 641.5254999999997,
+      "scoreMs": 1618.088667,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "bdb3aa80-958b-4d59-b8a5-38e52bcc0052"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 16",
+      "problem": 1,
+      "sentAtMs": 22926.704541000003,
+      "ackMs": 343.67383399999744,
+      "scoreMs": 1190.9995839999974,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "62938db8-e601-4224-b904-c3ca7baa0f15"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 16",
+      "problem": 2,
+      "sentAtMs": 28656.682833000003,
+      "ackMs": 273.75445799999943,
+      "scoreMs": 1228.4168329999993,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "d7c2494f-2fec-45c2-8d8e-013ae962b24a"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 17",
+      "problem": 0,
+      "sentAtMs": 35124.858041,
+      "ackMs": 279.95345899999666,
+      "scoreMs": 951.9621249999982,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "597db92b-d34d-44fc-aab4-ce02d584d69c"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 17",
+      "problem": 1,
+      "sentAtMs": 38639.56,
+      "ackMs": 267.0111659999966,
+      "scoreMs": 996.6476249999978,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "e907c8e8-dc98-44fa-8de7-2703b3bbff1e"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 17",
+      "problem": 2,
+      "sentAtMs": 42505.464083,
+      "ackMs": 247.29562499999884,
+      "scoreMs": 1064.395375,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "a0c4251a-0f05-4b5c-892b-a28ccecc8ddd"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 18",
+      "problem": 0,
+      "sentAtMs": 27614.143666,
+      "ackMs": 268.3158340000009,
+      "scoreMs": 4054.033374999999,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "78f4b3fb-e750-47c9-a816-3a4d9a807aa3"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 18",
+      "problem": 1,
+      "sentAtMs": 33260.480375,
+      "ackMs": 330.66912500000035,
+      "scoreMs": 940.744458000001,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "e93f2b05-f7cc-42a9-a233-a28c486f6ea4"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 18",
+      "problem": 2,
+      "sentAtMs": 38155.151915999995,
+      "ackMs": 328.2455420000042,
+      "scoreMs": 1168.599500000004,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "31521e41-04b5-4a66-939e-a4061b089011"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 19",
+      "problem": 0,
+      "sentAtMs": 31609.160708,
+      "ackMs": 372.02141700000357,
+      "scoreMs": 1019.882875000003,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "f5dbf72e-bfdb-4ff2-9264-66185329e3e0"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 19",
+      "problem": 1,
+      "sentAtMs": 35125.087374999996,
+      "ackMs": 332.4267910000053,
+      "scoreMs": 1585.2665830000042,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "809052e7-f273-47e1-af2b-ae8f9be3c34f"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 19",
+      "problem": 2,
+      "sentAtMs": 43019.843582999994,
+      "ackMs": 253.42920800000138,
+      "scoreMs": 1090.8037500000064,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "9675fe6c-3147-4ede-aca6-51061bea21c7"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 20",
+      "problem": 0,
+      "sentAtMs": 36363.345708,
+      "ackMs": 347.27241700000013,
+      "scoreMs": 1046.1303329999937,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "236ed0ee-cd5c-427b-a544-0f0c9f0b42c9"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 20",
+      "problem": 1,
+      "sentAtMs": 43667.075666,
+      "ackMs": 373.33833400000003,
+      "scoreMs": 1012.3190000000031,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "15eaa045-0f73-4e3d-b6d1-2d6fc2ca4e8d"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 20",
+      "problem": 2,
+      "sentAtMs": 47235.688375,
+      "ackMs": 216.17566600000282,
+      "scoreMs": 875.1858330000032,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "0241109a-7e8e-42ed-b169-51db7e9766f5"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 21",
+      "problem": 0,
+      "sentAtMs": 21742.837083000002,
+      "ackMs": 351.1189999999988,
+      "scoreMs": 2085.2420829999974,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "5917983b-7d3d-4e96-ad6d-fcc54c6c2166"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 21",
+      "problem": 1,
+      "sentAtMs": 27359.546208,
+      "ackMs": 256.4875830000019,
+      "scoreMs": 1724.4876250000016,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "ff61163d-7c77-4eb7-9dff-d801d099244a"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 21",
+      "problem": 2,
+      "sentAtMs": 32284.005333000005,
+      "ackMs": 254.90891699999338,
+      "scoreMs": 3530.418582999995,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "3b4c2733-b739-4d60-af91-e282befbef77"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 22",
+      "problem": 0,
+      "sentAtMs": 29011.788458000003,
+      "ackMs": 345.78908299999966,
+      "scoreMs": 2061.3640419999974,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "c75e1beb-2117-42d9-a50e-5b3b57e59969"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 22",
+      "problem": 1,
+      "sentAtMs": 33430.581332999995,
+      "ackMs": 288.5115829999995,
+      "scoreMs": 2070.509167000004,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "f8b18e5c-b12c-441e-bd5d-5fb9e268c055"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 22",
+      "problem": 2,
+      "sentAtMs": 41260.112624999994,
+      "ackMs": 269.338291,
+      "scoreMs": 1816.8839160000061,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "17adc7e4-a78a-4dd5-8464-9fd42420096a"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 23",
+      "problem": 0,
+      "sentAtMs": 28228.672125,
+      "ackMs": 350.4634159999987,
+      "scoreMs": 929.3009579999998,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "b6feb057-fc4a-4069-8f10-65ffec4880a8"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 23",
+      "problem": 1,
+      "sentAtMs": 31440.069750000002,
+      "ackMs": 407.2690829999956,
+      "scoreMs": 1088.3863329999986,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "8223c062-6e40-4673-86b5-af26b05ea8a0"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 23",
+      "problem": 2,
+      "sentAtMs": 35260.497375,
+      "ackMs": 390.2183329999971,
+      "scoreMs": 1091.0031249999956,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "2f1401c4-a1bd-45a1-99e9-071d9dab52b3"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 24",
+      "problem": 0,
+      "sentAtMs": 26866.471250000002,
+      "ackMs": 396.0324159999982,
+      "scoreMs": 1161.2405829999989,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "d88ff827-e35b-4804-96d8-009f7582a80c"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 24",
+      "problem": 1,
+      "sentAtMs": 30643.235708,
+      "ackMs": 345.48616700000275,
+      "scoreMs": 1710.1542080000036,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "0767e13e-8a58-4eaa-93aa-c451b7327c76"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 24",
+      "problem": 2,
+      "sentAtMs": 36845.127333,
+      "ackMs": 252.32170800000313,
+      "scoreMs": 1084.951291999998,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "89006e30-19ad-45fd-a5fe-95481d273742"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 25",
+      "problem": 0,
+      "sentAtMs": 25407.338375000003,
+      "ackMs": 285.02354099999866,
+      "scoreMs": 1044.2693329999965,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "23732908-cc4b-49b7-b459-c3eed2a66c74"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 25",
+      "problem": 1,
+      "sentAtMs": 28834.048541,
+      "ackMs": 347.88275000000067,
+      "scoreMs": 1612.5347500000025,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "6e249c3f-e8bb-4e6e-aa25-161cd86f9f09"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 25",
+      "problem": 2,
+      "sentAtMs": 31900.048875000004,
+      "ackMs": 439.97541599999386,
+      "scoreMs": 1196.4548749999922,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "6174f53e-a963-4d60-bef7-38f47654122b"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 26",
+      "problem": 0,
+      "sentAtMs": 22403.801458,
+      "ackMs": 297.5753330000007,
+      "scoreMs": 2104.065458000001,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "19575a84-c984-4775-98bf-a5088bbc0a9e"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 26",
+      "problem": 1,
+      "sentAtMs": 28667.949833000002,
+      "ackMs": 259.48658299999806,
+      "scoreMs": 1226.952874999999,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "b3765da2-527e-4c2f-b18a-0cbe49d80e7c"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 26",
+      "problem": 2,
+      "sentAtMs": 35659.450749999996,
+      "ackMs": 266.61387500000274,
+      "scoreMs": 1762.736791000003,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "1d6e206b-7b23-4b3b-b8a7-cb0da578693c"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 27",
+      "problem": 0,
+      "sentAtMs": 29673.986666,
+      "ackMs": 266.3685000000005,
+      "scoreMs": 1112.231416999999,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "43134d23-829b-4a37-9831-291b4884ad5c"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 27",
+      "problem": 1,
+      "sentAtMs": 37466.296665999995,
+      "ackMs": 348.5317090000026,
+      "scoreMs": 2100.239250000006,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "11155170-ec66-494f-a3bf-6d4032a4a3ce"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 27",
+      "problem": 2,
+      "sentAtMs": 40576.984,
+      "ackMs": 316.3732500000042,
+      "scoreMs": 851.0616660000014,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "a3a86feb-0243-41ab-813b-1d7486c21343"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 28",
+      "problem": 0,
+      "sentAtMs": 37582.265125,
+      "ackMs": 279.7746249999982,
+      "scoreMs": 1095.4594579999975,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "953e4eaf-6840-45a9-bc2f-4cfcc7c60d3b"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 28",
+      "problem": 1,
+      "sentAtMs": 40716.234165999995,
+      "ackMs": 212.46862500000134,
+      "scoreMs": 800.4212090000001,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "3b12f805-c485-4933-8f7e-11bb936ff486"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 28",
+      "problem": 2,
+      "sentAtMs": 47832.527458,
+      "ackMs": 273.18354199999885,
+      "scoreMs": 951.6742500000037,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "39260ecf-48f0-4e1d-a800-beda793b1234"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 29",
+      "problem": 0,
+      "sentAtMs": 26018.256791,
+      "ackMs": 250.27691700000287,
+      "scoreMs": 965.9224170000016,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "afa3550b-3eee-4af7-9267-cdc67e76ee94"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 29",
+      "problem": 1,
+      "sentAtMs": 30892.791291,
+      "ackMs": 463.34191700000156,
+      "scoreMs": 1736.1313750000008,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "ec7d3138-8a2a-4b80-b7da-ead80cc408df"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 29",
+      "problem": 2,
+      "sentAtMs": 34468.64325,
+      "ackMs": 372.7327079999959,
+      "scoreMs": 1182.0044999999955,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "15f46892-a78e-4ab1-b873-2ef87dc4333c"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 30",
+      "problem": 0,
+      "sentAtMs": 12890.042583,
+      "ackMs": 264.8917079999992,
+      "scoreMs": 1638.1379579999993,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "e97fdeed-6c18-41c2-b368-b2c2e3ced7e2"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 30",
+      "problem": 1,
+      "sentAtMs": 17770.440875,
+      "ackMs": 612.538875000002,
+      "scoreMs": 2208.7297910000016,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "bc14fb1b-54cc-4256-bbfd-4047a87d71ac"
+    },
+    {
+      "classIndex": 1,
+      "student": "Student 30",
+      "problem": 2,
+      "sentAtMs": 20845.519041,
+      "ackMs": 260.2232920000024,
+      "scoreMs": 1030.9074170000022,
+      "state": "graded",
+      "attempts": 1,
+      "submissionId": "294658f2-5cc0-40ea-9a77-e74454ac2a30"
+    }
+  ]
+}

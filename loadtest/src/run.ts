@@ -21,7 +21,7 @@ const { values: flags } = parseArgs({
     "think-min": { type: "string", default: "20" },
     "think-max": { type: "string", default: "90" },
     "burst-window": { type: "string", default: "10" },
-    "draft-every": { type: "string", default: "3" },
+    "draft-every": { type: "string", default: "10" },
     grace: { type: "string", default: "120" },
     seed: { type: "string", default: "1" },
     image: { type: "string" },
@@ -125,25 +125,25 @@ async function openClass(index: number): Promise<Class> {
   return { token: teacher.value.token, id: saved.value.id, joinCode: published.value.joinCode };
 }
 
-/** Reads how the server says every submission of a class ended, from the teacher's report. */
+/**
+ * Reads how the server says every submission of a class ended, from the teacher's report.
+ * A busy server can be slow to answer, so it tries a few times.
+ */
 async function auditClass(room: Class, expected: number, into: Map<string, string>) {
   const seen = new Set<string>();
-  const closing = new AbortController();
-  const limit = setTimeout(() => closing.abort(), 20_000);
-  await follow(
-    base,
-    `/assignments/${room.id}/grades`,
-    { token: room.token },
-    closing.signal,
-    (event) => {
+  for (let tries = 0; tries < 3 && seen.size < expected; tries++) {
+    const closing = new AbortController();
+    const limit = setTimeout(() => closing.abort(), 30_000);
+    const path = `/assignments/${room.id}/grades`;
+    await follow(base, path, { token: room.token }, closing.signal, (event) => {
       const update = decodeUpdate(event);
       if (update._tag === "None") return;
       into.set(update.value.submissionId, update.value.state);
       seen.add(update.value.submissionId);
       if (seen.size >= expected) closing.abort();
-    },
-  );
-  clearTimeout(limit);
+    });
+    clearTimeout(limit);
+  }
 }
 
 const total = plan.reduce((sum, student) => sum + student.submitAtMs.length, 0);
