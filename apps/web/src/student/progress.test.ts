@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { StudentScore } from "@autograder/shared";
-import { encouragement, nextOpen, total } from "./progress.ts";
+import { afterReopen, encouragement, nextOpen, total } from "./progress.ts";
 
 const ids = ["a", "b", "c"];
 const done = (problemId: string, score: number | null = null): [string, StudentScore] => {
@@ -33,4 +33,14 @@ test("the total counts only problems that have a score", () => {
   const problems = ids.map((id) => ({ id, points: 3 }));
   const scores = new Map([done("a", 2), done("b")]);
   expect(total(problems, scores)).toEqual({ earned: 2, outOf: 3, pending: 2 });
+});
+
+test("when the teacher reopens a problem, a student who is not mid-problem is taken to it", () => {
+  const allIn = new Map([done("a", 1), done("b", 0), done("c", 2)]);
+  expect(afterReopen(ids, allIn, 2, "a")).toBe(0);
+});
+
+test("a student in the middle of another problem stays on it when one is reopened", () => {
+  const working = new Map([done("a", 1)]);
+  expect(afterReopen(ids, working, 1, "a")).toBeUndefined();
 });

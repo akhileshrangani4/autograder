@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Alert } from "../Alert.tsx";
 import { call } from "../api.ts";
 import { Finished } from "./Finished.tsx";
-import { encouragement, nextOpen, type Scores } from "./progress.ts";
+import { afterReopen, encouragement, nextOpen, type Scores } from "./progress.ts";
 import { useBoards } from "./useBoards.ts";
 import { type Arrival, useScores } from "./useScores.ts";
 import { Whiteboard } from "./Whiteboard.tsx";
@@ -19,10 +19,17 @@ export function Work({ studentId }: { readonly studentId: string }) {
   const { boards, setBoards, draw } = useBoards(studentId);
   let problems: readonly Problem[] = [];
   if (typeof assignment !== "string") problems = assignment.problems;
-  const { scores, arrival, recordHandIn } = useScores(studentId, problems);
   // The problem the student chose. Until they choose, they are on their first open one,
   // so a reload part way through lands where they left off.
   const [chosen, setChosen] = useState<number>();
+  const { scores, arrival, recordHandIn } = useScores(studentId, problems, reopen);
+
+  function reopen(problemId: string) {
+    const ids = problems.map((item) => item.id);
+    const at = chosen ?? nextOpen(ids, scores, -1) ?? 0;
+    const index = afterReopen(ids, scores, at, problemId);
+    if (index !== undefined) setChosen(index);
+  }
   const [askBlank, setAskBlank] = useState(false);
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<string>();
