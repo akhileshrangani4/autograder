@@ -15,6 +15,7 @@
     "check": "bun run lint && bun run typecheck && bun run test",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
+    "db:generate": "bun --cwd apps/api drizzle-kit generate",
     "dev:api": "bun --watch apps/api/src/main.ts"
   },
   "devDependencies": {

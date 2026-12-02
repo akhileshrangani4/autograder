@@ -16,12 +16,14 @@ bun run check   # lint, typecheck, test
 
 `bun run dev:api` starts the API on port 3000 and restarts it when a file changes. It reads `DATABASE_URL` and `PORT`, and falls back to the local Postgres and 3000. `bun run db:down` stops the local Postgres.
 
+`bun run db:generate` writes a new migration into `apps/api/migrations/` after you change `apps/api/src/schema.ts`. Commit the generated files and never edit them.
+
 ## Where things are
 
 | Path | What |
 | --- | --- |
 | `packages/shared/` | Pure helpers, and `api.ts`: the definition of every endpoint, shared by the server, the web app and the load test |
-| `apps/api/` | The Effect HTTP server. `migrations.ts` holds the database migrations, which run when the server starts. The grading worker arrives in a later PR |
+| `apps/api/` | The Effect HTTP server. `src/schema.ts` defines every table with Drizzle. `migrations/` is generated from it and runs when the server starts. The grading worker arrives in a later PR |
 | `apps/web/` | The Vite and React web app (arrives in a later PR) |
 | `loadtest/` | The load test script and its results (arrives in a later PR) |
 
@@ -39,6 +41,7 @@ bun run check   # lint, typecheck, test
 
 - Biome and the strict TypeScript settings are the baseline. No `any`, no `!` assertions, no `console` except `console.error`.
 - No ternaries. Use `if` with early returns. The linter enforces this.
+- No inline SQL, ever. Every query goes through Drizzle's query builder. The linter blocks the SQL template imports.
 - Return failures as values. Keep `try`/`catch` at the edges of the system.
 - Tests say what a user of the code can observe, in plain words.
 - Never use em dashes, in code comments, UI copy, docs or commit messages.

@@ -1,14 +1,14 @@
 import { afterAll, expect, test } from "bun:test";
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
-import { SqlClient } from "effect/sql";
-import { DatabaseLayer } from "./database.ts";
+import { Db } from "./database.ts";
 import { Routes } from "./routes.ts";
+import { teachers } from "./schema.ts";
 
 // These tests need the local Postgres: `bun run db:up`.
 
 const { handler, dispose } = HttpRouter.toWebHandler(
-  Routes.pipe(Layer.provide(DatabaseLayer), Layer.provide(HttpServer.layerServices)),
+  Routes.pipe(Layer.provide(Db.layer), Layer.provide(HttpServer.layerServices)),
 );
 
 afterAll(dispose);
@@ -20,11 +20,9 @@ test("the health check answers ok when the database is reachable", async () => {
 });
 
 test("starting the server creates the tables", async () => {
-  const tables = await Effect.gen(function* () {
-    const sql = yield* SqlClient.SqlClient;
-    return yield* sql<{ name: string }>`
-      SELECT table_name AS name FROM information_schema.tables WHERE table_schema = 'public'
-    `;
-  }).pipe(Effect.provide(DatabaseLayer), Effect.runPromise);
-  expect(tables.map((table) => table.name)).toContain("teachers");
+  const rows = await Effect.gen(function* () {
+    const db = yield* Db;
+    return yield* db.select({ id: teachers.id }).from(teachers).limit(1);
+  }).pipe(Effect.provide(Db.layer), Effect.runPromise);
+  expect(Array.isArray(rows)).toBe(true);
 });

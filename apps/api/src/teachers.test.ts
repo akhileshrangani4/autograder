@@ -1,14 +1,15 @@
 import { afterAll, expect, test } from "bun:test";
+import { eq } from "drizzle-orm";
 import { Effect, Layer, Schema } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
-import { SqlClient } from "effect/sql";
-import { DatabaseLayer } from "./database.ts";
+import { Db } from "./database.ts";
 import { Routes } from "./routes.ts";
+import { teachers } from "./schema.ts";
 
 // These tests need the local Postgres: `bun run db:up`.
 
 const { handler, dispose } = HttpRouter.toWebHandler(
-  Routes.pipe(Layer.provide(DatabaseLayer), Layer.provide(HttpServer.layerServices)),
+  Routes.pipe(Layer.provide(Db.layer), Layer.provide(HttpServer.layerServices)),
 );
 
 afterAll(dispose);
@@ -51,10 +52,11 @@ test("a missing or made-up token is refused", async () => {
 test("the token itself is never stored", async () => {
   const token = await createTeacher();
   const rows = await Effect.gen(function* () {
-    const sql = yield* SqlClient.SqlClient;
-    return yield* sql<{ count: number }>`
-      SELECT count(*)::int AS count FROM teachers WHERE link_token_hash = ${token}
-    `;
-  }).pipe(Effect.provide(DatabaseLayer), Effect.runPromise);
-  expect(rows[0]?.count).toBe(0);
+    const db = yield* Db;
+    return yield* db
+      .select({ id: teachers.id })
+      .from(teachers)
+      .where(eq(teachers.linkTokenHash, token));
+  }).pipe(Effect.provide(Db.layer), Effect.runPromise);
+  expect(rows).toEqual([]);
 });

@@ -6,6 +6,10 @@
     "@autograder/shared": "workspace:*",
     "@effect/platform-bun": "~4.1.7",
     "@effect/sql-pg": "~4.1.7",
+    "drizzle-orm": "1.0.0-rc.6",
     "effect": "~4.1.7"
+  },
+  "devDependencies": {
+    "drizzle-kit": "1.0.0-rc.6"
   }
 }

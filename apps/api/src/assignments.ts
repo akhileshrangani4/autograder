@@ -1,101 +1,92 @@
 import {
   Api,
-  Assignment,
   type AssignmentDraft,
-  type AssignmentId,
+  AssignmentId,
   AssignmentNotFound,
-  AssignmentSummary,
   CurrentTeacher,
   type TeacherId,
 } from "@autograder/shared";
-import { Effect, Layer, Option, Schema } from "effect";
+import { and, asc, count, desc, eq } from "drizzle-orm";
+import { Effect, Layer } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { SqlClient, SqlSchema } from "effect/sql";
+import { Db } from "./database.ts";
+import { assignments, problems } from "./schema.ts";
 import { TeacherAuthLayer } from "./teachers.ts";
 
-const Owned = Schema.Struct({ teacherId: Schema.String, id: Schema.String });
+/** The rows for an assignment's problems. Each rubric line gets a fresh id. */
+function problemRows(assignmentId: string, draft: AssignmentDraft) {
+  return draft.problems.map((problem, position) => ({
+    assignmentId,
+    position,
+    prompt: problem.prompt,
+    answer: problem.answer,
+    rubric: problem.rubric.map((criterion) => ({ id: crypto.randomUUID(), ...criterion })),
+  }));
+}
 
 export const AssignmentsHandlers = HttpApiBuilder.group(
   Api,
   "assignments",
   Effect.fn(function* (handlers) {
-    const sql = yield* SqlClient.SqlClient;
+    const db = yield* Db;
 
-    const findOwned = SqlSchema.findOneOption({
-      Request: Owned,
-      Result: Assignment,
-      execute: ({ teacherId, id }) => sql`
-        SELECT a.id, a.title, coalesce(
-          (SELECT json_agg(
-            json_build_object('id', p.id, 'prompt', p.prompt, 'answer', p.answer, 'rubric', p.rubric)
-            ORDER BY p.position)
-          FROM problems p WHERE p.assignment_id = a.id),
-          '[]'::json) AS problems
-        FROM assignments a
-        WHERE a.id = ${id} AND a.teacher_id = ${teacherId}
-      `,
+    const load = Effect.fn(function* (teacherId: TeacherId, id: AssignmentId) {
+      const owned = yield* db
+        .select({ id: assignments.id, title: assignments.title })
+        .from(assignments)
+        .where(and(eq(assignments.id, id), eq(assignments.teacherId, teacherId)))
+        .pipe(Effect.orDie);
+      const assignment = owned[0];
+      if (assignment === undefined) return yield* new AssignmentNotFound();
+      const rows = yield* db
+        .select({
+          id: problems.id,
+          prompt: problems.prompt,
+          answer: problems.answer,
+          rubric: problems.rubric,
+        })
+        .from(problems)
+        .where(eq(problems.assignmentId, id))
+        .orderBy(asc(problems.position))
+        .pipe(Effect.orDie);
+      return { id, title: assignment.title, problems: rows };
     });
-
-    const listOwned = SqlSchema.findAll({
-      Request: Schema.String,
-      Result: AssignmentSummary,
-      execute: (teacherId) => sql`
-        SELECT a.id, a.title,
-          (SELECT count(*)::int FROM problems p WHERE p.assignment_id = a.id) AS "problemCount"
-        FROM assignments a
-        WHERE a.teacher_id = ${teacherId}
-        ORDER BY a.created_at DESC
-      `,
-    });
-
-    const load = (teacherId: TeacherId, id: AssignmentId) =>
-      findOwned({ teacherId, id }).pipe(
-        Effect.orDie,
-        Effect.flatMap(
-          Option.match({
-            onNone: () => Effect.fail(new AssignmentNotFound()),
-            onSome: (assignment) => Effect.succeed(assignment),
-          }),
-        ),
-      );
-
-    // Replaces every problem of an assignment. Each rubric line gets a fresh id.
-    const writeProblems = (id: string, draft: AssignmentDraft) =>
-      Effect.gen(function* () {
-        yield* sql`DELETE FROM problems WHERE assignment_id = ${id}`;
-        // At most 20 rows, so one INSERT each is fine.
-        yield* Effect.forEach(draft.problems, (problem, position) => {
-          const rubric = problem.rubric.map((criterion) => ({
-            id: crypto.randomUUID(),
-            ...criterion,
-          }));
-          return sql`
-            INSERT INTO problems (assignment_id, position, prompt, answer, rubric)
-            VALUES (${id}, ${position}, ${problem.prompt}, ${problem.answer},
-              ${JSON.stringify(rubric)}::jsonb)
-          `;
-        });
-      });
 
     return handlers.handleAll({
       create: Effect.fn(function* ({ payload }) {
         const teacher = yield* CurrentTeacher;
-        const id = yield* Effect.gen(function* () {
-          const inserted = yield* sql<{ id: AssignmentId }>`
-            INSERT INTO assignments (teacher_id, title)
-            VALUES (${teacher.id}, ${payload.title}) RETURNING id
-          `;
-          const row = inserted[0];
-          if (row === undefined) return yield* Effect.die("INSERT returned no row");
-          yield* writeProblems(row.id, payload);
-          return row.id;
-        }).pipe(sql.withTransaction, Effect.orDie);
+        const id = yield* db
+          .transaction((tx) =>
+            Effect.gen(function* () {
+              const inserted = yield* tx
+                .insert(assignments)
+                .values({ teacherId: teacher.id, title: payload.title })
+                .returning({ id: assignments.id });
+              const row = inserted[0];
+              if (row === undefined) return yield* Effect.die("INSERT returned no row");
+              yield* tx.insert(problems).values(problemRows(row.id, payload));
+              return AssignmentId.make(row.id);
+            }),
+          )
+          .pipe(Effect.orDie);
         return yield* load(teacher.id, id).pipe(Effect.orDie);
       }),
 
       list: Effect.fn(function* () {
         const teacher = yield* CurrentTeacher;
-        return yield* listOwned(teacher.id).pipe(Effect.orDie);
+        const rows = yield* db
+          .select({
+            id: assignments.id,
+            title: assignments.title,
+            problemCount: count(problems.id),
+          })
+          .from(assignments)
+          .leftJoin(problems, eq(problems.assignmentId, assignments.id))
+          .where(eq(assignments.teacherId, teacher.id))
+          .groupBy(assignments.id)
+          .orderBy(desc(assignments.createdAt))
+          .pipe(Effect.orDie);
+        return rows.map((row) => ({ ...row, id: AssignmentId.make(row.id) }));
       }),
 
       get: Effect.fn(function* ({ params }) {
@@ -105,15 +96,21 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
 
       replace: Effect.fn(function* ({ params, payload }) {
         const teacher = yield* CurrentTeacher;
-        const updated = yield* Effect.gen(function* () {
-          const rows = yield* sql`
-            UPDATE assignments SET title = ${payload.title}, updated_at = now()
-            WHERE id = ${params.id} AND teacher_id = ${teacher.id} RETURNING id
-          `;
-          if (rows.length === 0) return false;
-          yield* writeProblems(params.id, payload);
-          return true;
-        }).pipe(sql.withTransaction, Effect.orDie);
+        const updated = yield* db
+          .transaction((tx) =>
+            Effect.gen(function* () {
+              const rows = yield* tx
+                .update(assignments)
+                .set({ title: payload.title, updatedAt: new Date() })
+                .where(and(eq(assignments.id, params.id), eq(assignments.teacherId, teacher.id)))
+                .returning({ id: assignments.id });
+              if (rows.length === 0) return false;
+              yield* tx.delete(problems).where(eq(problems.assignmentId, params.id));
+              yield* tx.insert(problems).values(problemRows(params.id, payload));
+              return true;
+            }),
+          )
+          .pipe(Effect.orDie);
         if (!updated) return yield* new AssignmentNotFound();
         return yield* load(teacher.id, params.id);
       }),
