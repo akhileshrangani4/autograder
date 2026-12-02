@@ -1,18 +1,19 @@
 import { useState } from "react";
+import { Alert } from "./Alert.tsx";
 import { call } from "./api.ts";
 import { joinPath, newPath } from "./router.ts";
 
 export function Landing() {
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<string>();
 
   async function start() {
     setBusy(true);
-    setFailed(false);
+    setFailure(undefined);
     const made = await call("", (client) => client.teachers.create());
     if (made._tag === "Failure") {
       setBusy(false);
-      setFailed(true);
+      setFailure("That didn't work. Check your connection and try again.");
       return;
     }
     window.location.hash = newPath(made.success.token);
@@ -30,22 +31,13 @@ export function Landing() {
         <button type="button" className="button primary large" onClick={start} disabled={busy}>
           Create an assignment
         </button>
-        <StartFailed show={failed} />
+        <Alert message={failure} />
         <p className="hint">
           Are you a student? <a href={joinPath()}>Join with a code</a>
         </p>
       </div>
       <Whiteboard />
     </main>
-  );
-}
-
-function StartFailed({ show }: { show: boolean }) {
-  if (!show) return null;
-  return (
-    <p className="note bad" role="alert">
-      That didn't work. Check your connection and try again.
-    </p>
   );
 }
 

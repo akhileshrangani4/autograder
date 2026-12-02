@@ -62,10 +62,6 @@ export function clampPoints(typed: number): number {
   return Math.min(MAX_POINTS, Math.max(1, Math.round(typed)));
 }
 
-export function totalPoints(problem: ProblemCard): number {
-  return problem.rubric.reduce((sum, criterion) => sum + criterion.points, 0);
-}
-
 function isBlank(problem: ProblemCard): boolean {
   const typed = [problem.prompt, problem.answer, ...problem.rubric.map((row) => row.description)];
   return typed.every((text) => text.trim() === "");

@@ -1,0 +1,235 @@
+/* Colors, type and spacing for the whole app. Warm paper, navy ink, one green, one marigold. */
+:root {
+  --paper: oklch(98% 0.012 85);
+  --paper-deep: oklch(95.5% 0.018 85);
+  --line: oklch(88% 0.02 85);
+  --ink: oklch(27% 0.05 265);
+  --ink-soft: oklch(45% 0.04 265);
+  --green: oklch(58% 0.15 152);
+  --green-deep: oklch(47% 0.13 152);
+  --green-wash: oklch(95% 0.04 152);
+  --marigold: oklch(82% 0.15 80);
+  --coral: oklch(55% 0.17 28);
+  --coral-wash: oklch(95% 0.03 28);
+
+  --display: "Fredoka Variable", ui-rounded, system-ui, sans-serif;
+  --body: "Figtree Variable", system-ui, sans-serif;
+
+  --radius: 14px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --speed: 150ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p,
+ol,
+ul {
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--marigold);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+}
+
+.wordmark {
+  text-decoration: none;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: 0.01em;
+  color: var(--green-deep);
+}
+
+/* Buttons */
+
+.button {
+  display: inline-block;
+  text-decoration: none;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  padding: 0.55rem 1.25rem;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.0625rem;
+  cursor: pointer;
+  transition:
+    transform var(--speed) var(--ease),
+    box-shadow var(--speed) var(--ease);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.button.primary {
+  background: var(--green);
+  border-color: var(--green-deep);
+  color: var(--paper);
+  box-shadow: 0 3px 0 var(--green-deep);
+}
+
+.button.primary:hover:not(:disabled) {
+  box-shadow: 0 4px 0 var(--green-deep);
+}
+
+.button.large {
+  padding: 0.85rem 1.9rem;
+  font-size: 1.3rem;
+}
+
+.text-button {
+  border: 0;
+  background: none;
+  padding: 0.25rem 0;
+  color: var(--green-deep);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.text-button.quiet {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.text-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.icon-button {
+  border: 0;
+  background: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.icon-button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--paper-deep);
+  color: var(--coral);
+}
+
+/* Fields */
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.field > span {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.field.grow {
+  flex: 1;
+}
+
+input[type="text"],
+input[type="number"],
+textarea,
+select {
+  width: 100%;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 0.55rem 0.75rem;
+  transition: border-color var(--speed) var(--ease);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 3.4rem;
+}
+
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--ink-soft);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  border-color: var(--ink);
+}
+
+::placeholder {
+  color: oklch(68% 0.02 265);
+}
+
+.note {
+  font-size: 0.9375rem;
+}
+
+.note.bad {
+  color: var(--coral);
+}
+
+.hint {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.page-note {
+  max-width: 34rem;
+  margin: 20vh auto 0;
+  padding: 0 1.5rem;
+  font-size: 1.125rem;
+}

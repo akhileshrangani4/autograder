@@ -1,27 +1,19 @@
-import {
-  type AssignmentDraft,
-  AssignmentId,
-  MAX_CRITERIA,
-  MAX_POINTS,
-  MAX_PROBLEMS,
-} from "@autograder/shared";
+import { type AssignmentDraft, AssignmentId, MAX_PROBLEMS } from "@autograder/shared";
 import { useEffect, useState } from "react";
-import { call } from "./api.ts";
+import { Alert } from "../Alert.tsx";
+import { call } from "../api.ts";
+import { editPath, sharePath } from "../router.ts";
 import {
-  type CriterionRow,
-  clampPoints,
   type EditorDraft,
-  emptyCriterion,
   emptyDraft,
   emptyProblem,
   fromDraft,
   missing,
   type ProblemCard,
   toDraft,
-  totalPoints,
   withWritten,
 } from "./draft.ts";
-import { editPath, sharePath } from "./router.ts";
+import { ProblemEditor } from "./ProblemEditor.tsx";
 import { TopBar } from "./TopBar.tsx";
 import { WriteWithAi } from "./WriteWithAi.tsx";
 
@@ -129,7 +121,7 @@ export function Editor(props: { readonly token: string; readonly id: string | un
 
       <ol className="problems">
         {draft.problems.map((problem, index) => (
-          <Problem
+          <ProblemEditor
             key={problem.key}
             number={index + 1}
             problem={problem}
@@ -157,7 +149,7 @@ export function Editor(props: { readonly token: string; readonly id: string | un
       <footer className="save-bar">
         <div className="save-notes">
           <Gaps gaps={gaps} />
-          <SaveFailure message={failure} />
+          <Alert message={failure} />
           <SaveStatus saved={saved} />
         </div>
         <button
@@ -171,106 +163,6 @@ export function Editor(props: { readonly token: string; readonly id: string | un
         <ShareLink token={token} id={id} saved={saved} />
       </footer>
     </main>
-  );
-}
-
-function Problem(props: {
-  readonly number: number;
-  readonly problem: ProblemCard;
-  readonly removable: boolean;
-  readonly onChange: (patch: Partial<ProblemCard>) => void;
-  readonly onRemove: () => void;
-}) {
-  const { problem, onChange } = props;
-
-  function changeRow(key: string, patch: Partial<CriterionRow>) {
-    const rubric = problem.rubric.map((row) => {
-      if (row.key !== key) return row;
-      return { ...row, ...patch };
-    });
-    onChange({ rubric });
-  }
-
-  return (
-    <li className="problem">
-      <span className="problem-number" aria-hidden="true">
-        {props.number}
-      </span>
-      <div className="problem-body">
-        <label className="field">
-          <span>Problem {props.number}</span>
-          <textarea
-            rows={2}
-            maxLength={2000}
-            value={problem.prompt}
-            placeholder="Solve for x: 3x + 5 = 20"
-            onChange={(event) => onChange({ prompt: event.target.value })}
-          />
-        </label>
-        <label className="field">
-          <span>Correct answer (students never see it)</span>
-          <input
-            type="text"
-            maxLength={2000}
-            value={problem.answer}
-            placeholder="x = 5"
-            onChange={(event) => onChange({ answer: event.target.value })}
-          />
-        </label>
-
-        <div className="rubric">
-          <div className="rubric-head">
-            <span>Rubric: what the work should show</span>
-            <span className="rubric-total">/ {totalPoints(problem)}</span>
-          </div>
-          {problem.rubric.map((row) => (
-            <div className="rubric-row" key={row.key}>
-              <input
-                type="text"
-                maxLength={300}
-                value={row.description}
-                placeholder="Subtracts 5 from both sides"
-                aria-label="What the work should show"
-                onChange={(event) => changeRow(row.key, { description: event.target.value })}
-              />
-              <input
-                className="points"
-                type="number"
-                min={1}
-                max={MAX_POINTS}
-                value={row.points}
-                aria-label="Points"
-                onChange={(event) =>
-                  changeRow(row.key, { points: clampPoints(event.target.valueAsNumber) })
-                }
-              />
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Remove this rubric line"
-                disabled={problem.rubric.length === 1}
-                onClick={() =>
-                  onChange({ rubric: problem.rubric.filter((other) => other.key !== row.key) })
-                }
-              >
-                ×
-              </button>
-            </div>
-          ))}
-          <div className="problem-actions">
-            <button
-              type="button"
-              className="text-button"
-              disabled={problem.rubric.length >= MAX_CRITERIA}
-              onClick={() => onChange({ rubric: [...problem.rubric, emptyCriterion()] })}
-            >
-              + Add a rubric line
-            </button>
-            <RemoveProblem show={props.removable} onRemove={props.onRemove} />
-          </div>
-        </div>
-      </div>
-    </li>
   );
 }
 
@@ -288,15 +180,6 @@ function ShareLink(props: {
   );
 }
 
-function RemoveProblem({ show, onRemove }: { show: boolean; onRemove: () => void }) {
-  if (!show) return null;
-  return (
-    <button type="button" className="text-button quiet" onClick={onRemove}>
-      Remove problem
-    </button>
-  );
-}
-
 function AddProblemLabel({ full }: { full: boolean }) {
   if (full) return `An assignment holds ${MAX_PROBLEMS} problems at most`;
   return "+ Add a problem";
@@ -310,15 +193,6 @@ function Gaps({ gaps }: { gaps: readonly string[] }) {
         <li key={gap}>{gap}</li>
       ))}
     </ul>
-  );
-}
-
-function SaveFailure({ message }: { message: string | undefined }) {
-  if (message === undefined) return null;
-  return (
-    <p className="note bad" role="alert">
-      {message}
-    </p>
   );
 }
 

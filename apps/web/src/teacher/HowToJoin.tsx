@@ -1,82 +1,19 @@
 import {
   type Assignment,
-  AssignmentId,
+  type AssignmentId,
   type ClassList,
-  formatJoinCode,
   MAX_STUDENTS,
   type PublishRequest,
-  type Roster,
 } from "@autograder/shared";
-import { useCallback, useEffect, useState } from "react";
-import { call } from "./api.ts";
+import { useEffect, useState } from "react";
+import { Alert } from "../Alert.tsx";
+import { call } from "../api.ts";
 import { parseNames } from "./class-names.ts";
-import { editPath, joinUrl, reportPath } from "./router.ts";
-import { TopBar } from "./TopBar.tsx";
 
-const LOOK_EVERY_MS = 3000;
 const NEW_LIST = "new";
 
-/** Sharing an assignment: first choose how students join, then show the code to the class. */
-export function Share(props: { readonly token: string; readonly id: string }) {
-  const { token } = props;
-  const id = AssignmentId.make(props.id);
-  const [assignment, setAssignment] = useState<Assignment | "loading" | "gone">("loading");
-
-  useEffect(() => {
-    let current = true;
-    call(token, (client) => client.assignments.get({ params: { id } })).then((found) => {
-      if (!current) return;
-      if (found._tag === "Failure") {
-        setAssignment("gone");
-        return;
-      }
-      setAssignment(found.success);
-    });
-    return () => {
-      current = false;
-    };
-  }, [token, id]);
-
-  if (assignment === "loading") return <p className="page-note">Opening your assignment…</p>;
-  if (assignment === "gone") {
-    return (
-      <p className="page-note">
-        This assignment can't be opened with this link. Check that you copied all of it.
-      </p>
-    );
-  }
-  return (
-    <main className="page">
-      <TopBar token={token} />
-      <p className="crumb">
-        <a href={editPath(token, id)}>{assignment.title}</a>
-      </p>
-      <Stage token={token} assignment={assignment} onPublished={setAssignment} />
-    </main>
-  );
-}
-
-function Stage(props: {
-  readonly token: string;
-  readonly assignment: Assignment;
-  readonly onPublished: (assignment: Assignment) => void;
-}) {
-  const { assignment } = props;
-  if (assignment.joinCode === null) {
-    return <HowToJoin token={props.token} id={assignment.id} onPublished={props.onPublished} />;
-  }
-  return (
-    <Lobby
-      token={props.token}
-      id={assignment.id}
-      code={assignment.joinCode}
-      listed={assignment.joinMode === "list"}
-    />
-  );
-}
-
 /** The teacher's one choice before sharing: a class list to pick from, or names typed freely. */
-function HowToJoin(props: {
+export function HowToJoin(props: {
   readonly token: string;
   readonly id: AssignmentId;
   readonly onPublished: (assignment: Assignment) => void;
@@ -173,7 +110,7 @@ function HowToJoin(props: {
         <button type="button" className="button primary large" onClick={publish} disabled={busy}>
           Get the join code
         </button>
-        <Failure message={failure} />
+        <Alert message={failure} />
       </div>
     </section>
   );
@@ -273,116 +210,5 @@ function NewList(props: {
         />
       </label>
     </>
-  );
-}
-
-/** What goes on the projector: the code, and the class filling up. */
-function Lobby(props: {
-  readonly token: string;
-  readonly id: AssignmentId;
-  readonly code: string;
-  readonly listed: boolean;
-}) {
-  const { token, id, code } = props;
-  const [roster, setRoster] = useState<Roster>([]);
-  const [copied, setCopied] = useState(false);
-
-  const look = useCallback(async () => {
-    const found = await call(token, (client) => client.assignments.roster({ params: { id } }));
-    if (found._tag === "Success") setRoster(found.success);
-  }, [token, id]);
-
-  useEffect(() => {
-    look();
-    const timer = setInterval(look, LOOK_EVERY_MS);
-    return () => clearInterval(timer);
-  }, [look]);
-
-  async function add(studentId: Roster[number]["id"]) {
-    const added = await call(token, (client) =>
-      client.assignments.addStudent({ params: { id, studentId } }),
-    );
-    if (added._tag === "Success") setRoster(added.success);
-  }
-
-  async function copy() {
-    await navigator.clipboard.writeText(joinUrl(code));
-    setCopied(true);
-  }
-  let copyLabel = "Copy the join link";
-  if (copied) copyLabel = "Copied";
-
-  const here = roster.filter((student) => student.status === "joined");
-  const notYet = roster.filter((student) => student.status === "listed");
-  const waiting = roster.filter((student) => student.status === "waiting");
-
-  return (
-    <section className="lobby">
-      <p className="lobby-where">
-        Go to <strong>{window.location.host}</strong> and enter
-      </p>
-      <p className="join-code">{formatJoinCode(code)}</p>
-      <button type="button" className="text-button" onClick={copy}>
-        {copyLabel}
-      </button>
-
-      <a className="button primary" href={reportPath(token, id)}>
-        See the report
-      </a>
-      <Waiting students={waiting} onAdd={add} />
-
-      <h2 className="lobby-count">
-        {hereCount(here.length, here.length + notYet.length, props.listed)}
-      </h2>
-      <ul className="chips">
-        {here.map((student) => (
-          <li key={student.id} className="chip here">
-            {student.name}
-          </li>
-        ))}
-        {notYet.map((student) => (
-          <li key={student.id} className="chip">
-            {student.name}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function hereCount(here: number, all: number, listed: boolean): string {
-  if (listed) return `${here} of ${all} here`;
-  if (here === 0) return "Nobody here yet";
-  return `${here} here`;
-}
-
-function Waiting(props: {
-  readonly students: Roster;
-  readonly onAdd: (id: Roster[number]["id"]) => void;
-}) {
-  if (props.students.length === 0) return null;
-  return (
-    <div className="waiting">
-      <h2>Not on your list</h2>
-      <ul>
-        {props.students.map((student) => (
-          <li key={student.id}>
-            <span>{student.name}</span>
-            <button type="button" className="button" onClick={() => props.onAdd(student.id)}>
-              Add
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function Failure({ message }: { message: string | undefined }) {
-  if (message === undefined) return null;
-  return (
-    <p className="note bad" role="alert">
-      {message}
-    </p>
   );
 }
