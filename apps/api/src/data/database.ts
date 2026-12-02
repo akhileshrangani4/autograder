@@ -23,8 +23,9 @@ export class Db extends Context.Service<
   );
 
   /**
-   * Runs every migration before anything can use the database. Only the HTTP server uses this.
-   * Two programs that migrate at the same moment both try to make the same change, and one fails.
+   * Runs every migration before anything can use the database. The HTTP server and
+   * `migrate-main.ts` use this. Two programs that migrate at the same moment both try to make
+   * the same change, and one fails, so the deployed app runs `migrate-main.ts` alone first.
    */
   static readonly layerMigrated = Layer.effect(
     Db,

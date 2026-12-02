@@ -18,7 +18,7 @@ bun run dev:worker   # the grading worker, which needs OPENROUTER_API_KEY
 bun test apps/api    # the tests, which need the local Postgres
 ```
 
-The server runs every migration when it starts, so a new database needs no setup. The worker never runs migrations. On a new database, start the server first. A worker that starts early logs a warning and tries again until the tables are there.
+The server runs every migration when it starts, so a new database needs no setup. The deployed app has two servers, and two that migrate at the same moment can collide, so each deploy first runs `bun apps/api/src/migrate-main.ts` once (`preDeployCommand` in `render.yaml`). The servers then find nothing left to change. The worker never runs migrations. On a new database, start the server first. A worker that starts early logs a warning and tries again until the tables are there.
 
 ## Settings
 
