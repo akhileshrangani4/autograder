@@ -96,7 +96,7 @@ If a worker stops while it holds a submission, another worker puts the submissio
 
 ## Tests
 
-The tests call the real handlers in this process and use the real Postgres. A fake stands in for each model, so the tests never need `OPENROUTER_API_KEY`.
+The tests call the real handlers in this process and use the real Postgres. Every test file starts from `src/testing.ts`, which serves the routes to that file and holds the setup steps the tests share. A fake stands in for each model, so the tests never need `OPENROUTER_API_KEY`.
 
 ## Change a table
 
