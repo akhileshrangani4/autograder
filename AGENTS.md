@@ -32,6 +32,7 @@ The API accepts a load-test key only when `LOAD_TEST_KEY` is set. A teacher crea
 | `apps/api/` | The Effect HTTP server and the grading worker. `src/http/` holds one file for each group of endpoints. `src/grading/` holds the worker, the model call, the simulated model for load tests and the scoring rule. `src/data/` holds the tables (`schema.ts`), the image store and the change feed. `migrations/` is generated from the tables and runs when the server starts. `src/main.ts` starts the server, `src/worker-main.ts` starts the worker, and `src/migrate-main.ts` runs the migrations alone before a deploy. See `apps/api/README.md` |
 | `apps/web/` | The Vite and React web app. `src/teacher/` and `src/student/` hold the screens for each, and `src/styles/` holds one stylesheet for each area. It calls the API through a typed client built from `packages/shared/src/api.ts`. Routes live after the `#`, so the teacher's link token never reaches a server log. See `apps/web/README.md` |
 | `loadtest/` | The load test: `bun run loadtest` runs simulated students against a running API and saves the numbers in `loadtest/results/`. `loadtest/WRITEUP.md` says what the saved runs showed. See `loadtest/README.md` |
+| `DECISIONS.md` | The product and design calls, why they were made, and what was left out |
 | `render.yaml` | The deployed app on Render: the database, the API, the worker and the static web app. Secrets are set by hand on each service |
 
 ## Rules that don't bend
