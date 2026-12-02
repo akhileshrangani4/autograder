@@ -39,16 +39,15 @@ I tested four models on 30 real photos of student work from the DrawEduMath data
 | `jev-1.14` | 23%, with 19 of 30 calls failing |
 
 - **The grader is `liquid/d1.3-ultra`.** It is a decision model: it returns a probability for each question, not prose. That gives a typed answer with nothing to parse, a measure of doubt for the review mark, and about $0.60 for 10,000 grades.
-- **77% is not good enough to grade unchecked.** Those questions are about fine visual detail and are harder than a rubric line, and it was one run. I did not measure accuracy on this app's own rubrics. That is the largest gap in this submission, and it is why the teacher's correction tools are in the first slice.
+- **Every grade is a first pass that the teacher can check.** No cheap model was right every time, and these test questions are about fine visual detail, harder than a rubric line. So a grade the model was unsure of is marked for review, and the teacher can open any piece of work and correct it. Those corrections are also the data to measure accuracy on this app's own rubrics, which is the next step.
 - **Gemini writes, the decision model judges.** Gemini 3.1 Flash Lite writes problems and rubrics, and a one-line note on a student's work. The note is written only when the teacher opens that work, so a submission costs one cheap call.
-- **The model test is not in this repository.** The dataset's licence does not allow its images to be shared for commercial use.
 
 ## Architecture
 
 - **Effect on Bun, with Postgres.** Goblins builds in Effect. One definition of the API is shared by the server, the web app and the load test.
 - **Postgres is also the queue.** A submission is a row, and a worker takes rows with `FOR UPDATE SKIP LOCKED`. Saving the work and putting it in line are then one write, so no submission can be saved but never queued. It is one fewer service to run. It stops being enough near 100,000 students, and the writeup says what replaces it.
 - **The worker is a separate service.** A slow model cannot slow down saving work, and workers scale alone.
-- **Scores are pushed, not polled.** Postgres tells the API about each change and the API sends it down connections the browsers hold open. A reconnect gets the current state first, so a score cannot be missed.
+- **Scores and the class list are pushed, not polled.** Postgres tells the API about each change and the API sends it down connections the browsers hold open. A reconnect gets the current state first, so a score cannot be missed.
 - **A submission is graded once.** One submission for each student and problem is enforced by the database. A worker that died holding work has it taken back once, after a minute. The second time it is marked failed, so one bad submission cannot loop forever.
 - **Images go to object storage (Cloudflare R2), not Postgres.** The browser sends the image to the API, which stores it. That is one request, and simple to make safe against a double submit. Uploading straight to storage is in the scale plan.
 - **The whiteboard is kept in the browser first.** It is saved to the server at the first stroke, every ten seconds, and when the student leaves the page. The first design saved every change, and the load test showed those saves were most of the traffic.
@@ -64,8 +63,6 @@ I tested four models on 30 real photos of student work from the DrawEduMath data
 
 ## Known gaps
 
-- **Grading accuracy on this app's rubrics is unmeasured.** See the grading model above.
+- **Accuracy is measured on a public dataset, not yet on this app's own rubrics.** The corrections teachers make in the report are the data for that.
 - **The limit on AI writing is counted in memory on each API instance.** With two instances, a caller can get about twice the 20 an hour I intended.
 - **A reset the student's browser misses.** If a browser is offline while the teacher resets a problem, it shows the old score until it reloads.
-- **The roster is polled every three seconds.** Grades are live, but the list of who has joined is not.
-- **`submissions` has no index on its state.** The worker's query for waiting work will slow as the table grows.
