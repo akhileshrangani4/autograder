@@ -23,6 +23,11 @@ export const RubricCriterion = Schema.Struct({
 });
 export type RubricCriterion = typeof RubricCriterion.Type;
 
+/** What a problem is worth: the points of every line of its rubric. */
+export function pointsOf(rubric: readonly { readonly points: number }[]): number {
+  return rubric.reduce((sum, criterion) => sum + criterion.points, 0);
+}
+
 export const Problem = Schema.Struct({
   id: Schema.String,
   prompt: ProblemText,

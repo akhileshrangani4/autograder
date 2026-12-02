@@ -8,12 +8,12 @@ import {
 import { eq } from "drizzle-orm";
 import { Effect, Fiber, Layer, ManagedRuntime, Schema } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
-import { Changes } from "./changes.ts";
-import { Db } from "./database.ts";
+import { Changes } from "../data/changes.ts";
+import { Db } from "../data/database.ts";
+import { ImageStore } from "../data/image-store.ts";
+import { submissions } from "../data/schema.ts";
+import { AppLayer, Routes } from "../routes.ts";
 import { type GradeRequest, Grader, GraderError } from "./grader.ts";
-import { ImageStore } from "./image-store.ts";
-import { AppLayer, Routes } from "./routes.ts";
-import { submissions } from "./schema.ts";
 import type { Answer } from "./scoring.ts";
 import { runWorker, type WorkerSettings } from "./worker.ts";
 

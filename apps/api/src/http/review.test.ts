@@ -8,7 +8,7 @@ import {
 } from "@autograder/shared";
 import { Effect, Layer, Schema } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
-import { CoreLayer, Routes } from "./routes.ts";
+import { CoreLayer, Routes } from "../routes.ts";
 import { Writer, WriterError } from "./writer.ts";
 
 // These tests need the local Postgres: `bun run db:up`.

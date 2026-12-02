@@ -1,9 +1,9 @@
 import { afterAll, expect, test } from "bun:test";
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
-import { Db } from "./database.ts";
-import { AppLayer, Routes } from "./routes.ts";
-import { teachers } from "./schema.ts";
+import { Db } from "../data/database.ts";
+import { teachers } from "../data/schema.ts";
+import { AppLayer, Routes } from "../routes.ts";
 
 // These tests need the local Postgres: `bun run db:up`.
 

@@ -8,21 +8,21 @@ import {
   ClassListNotFound,
   CurrentTeacher,
   mostMissed,
+  nameKey,
   type RosterStatus,
   StudentId,
   StudentNotFound,
-  type TeacherId,
   TooManyRequests,
   WritingFailed,
 } from "@autograder/shared";
 import { and, asc, count, desc, eq } from "drizzle-orm";
 import { Effect, Layer, Option, Stream } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { Db } from "./database.ts";
+import { Db } from "../data/database.ts";
+import { LiveUpdates } from "../data/live.ts";
+import { assignments, classLists, problems, students, submissions } from "../data/schema.ts";
 import { allow, type Uses } from "./hourly-limit.ts";
 import { newJoinCode } from "./join-code.ts";
-import { LiveUpdates } from "./live.ts";
-import { assignments, classLists, problems, students, submissions } from "./schema.ts";
 import { TeacherAuthLayer } from "./teachers.ts";
 import { Writer } from "./writer.ts";
 
@@ -56,7 +56,8 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
     // Kept in memory: it resets when the API restarts, which only ever loosens the limit.
     const writes: Uses = new Map();
 
-    const load = Effect.fn(function* (teacherId: TeacherId, id: AssignmentId) {
+    const loadOwned = Effect.fn(function* (id: AssignmentId) {
+      const teacher = yield* CurrentTeacher;
       const owned = yield* db
         .select({
           title: assignments.title,
@@ -64,7 +65,7 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
           joinMode: assignments.joinMode,
         })
         .from(assignments)
-        .where(and(eq(assignments.id, id), eq(assignments.teacherId, teacherId)))
+        .where(and(eq(assignments.id, id), eq(assignments.teacherId, teacher.id)))
         .pipe(Effect.orDie);
       const assignment = owned[0];
       if (assignment === undefined) return yield* new AssignmentNotFound();
@@ -133,7 +134,7 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
             }),
           )
           .pipe(Effect.orDie);
-        return yield* load(teacher.id, id).pipe(Effect.orDie);
+        return yield* loadOwned(id).pipe(Effect.orDie);
       }),
 
       write: Effect.fn(function* ({ payload, request }) {
@@ -167,14 +168,11 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
         return rows.map((row) => ({ ...row, id: AssignmentId.make(row.id) }));
       }),
 
-      get: Effect.fn(function* ({ params }) {
-        const teacher = yield* CurrentTeacher;
-        return yield* load(teacher.id, params.id);
-      }),
+      get: ({ params }) => loadOwned(params.id),
 
       replace: Effect.fn(function* ({ params, payload }) {
         const teacher = yield* CurrentTeacher;
-        yield* load(teacher.id, params.id);
+        yield* loadOwned(params.id);
         // Replacing deletes the old problems, which would take any submitted work with them.
         const submitted = yield* db
           .select({ id: submissions.id })
@@ -200,12 +198,12 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
           )
           .pipe(Effect.orDie);
         if (!updated) return yield* new AssignmentNotFound();
-        return yield* load(teacher.id, params.id);
+        return yield* loadOwned(params.id);
       }),
 
       publish: Effect.fn(function* ({ params, payload }) {
         const teacher = yield* CurrentTeacher;
-        const current = yield* load(teacher.id, params.id);
+        const current = yield* loadOwned(params.id);
         if (current.joinCode !== null) return yield* new AlreadyPublished();
 
         let roster: readonly string[] = [];
@@ -234,18 +232,17 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
               const rows = roster.map((name) => ({
                 assignmentId: params.id,
                 name,
-                nameKey: name.toLowerCase(),
+                nameKey: nameKey(name),
               }));
               if (rows.length > 0) yield* tx.insert(students).values(rows);
             }),
           )
           .pipe(Effect.orDie);
-        return yield* load(teacher.id, params.id);
+        return yield* loadOwned(params.id);
       }),
 
       grades: Effect.fn(function* ({ params }) {
-        const teacher = yield* CurrentTeacher;
-        yield* load(teacher.id, params.id);
+        yield* loadOwned(params.id);
         return live.forAssignment(params.id).pipe(
           Stream.map((change) => ({
             submissionId: change.submissionId,
@@ -259,8 +256,7 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
       }),
 
       insights: Effect.fn(function* ({ params }) {
-        const teacher = yield* CurrentTeacher;
-        const assignment = yield* load(teacher.id, params.id);
+        const assignment = yield* loadOwned(params.id);
         // A score the teacher set by hand no longer matches what the model saw, so it is left out.
         const work = yield* db
           .select({ problemId: submissions.problemId, criteria: submissions.criteria })
@@ -278,14 +274,12 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
       }),
 
       roster: Effect.fn(function* ({ params }) {
-        const teacher = yield* CurrentTeacher;
-        yield* load(teacher.id, params.id);
+        yield* loadOwned(params.id);
         return yield* loadRoster(params.id);
       }),
 
       addStudent: Effect.fn(function* ({ params }) {
-        const teacher = yield* CurrentTeacher;
-        yield* load(teacher.id, params.id);
+        yield* loadOwned(params.id);
         const added = yield* db
           .update(students)
           .set({ waiting: false })

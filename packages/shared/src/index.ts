@@ -44,10 +44,11 @@ export {
   MAX_WRITTEN_PROBLEMS,
   Problem,
   PublishRequest,
+  pointsOf,
   RubricCriterion,
   WritingRequest,
 } from "./assignment.ts";
-export { ClassList, ClassListDraft, ClassListId, MAX_STUDENTS } from "./class-list.ts";
+export { ClassList, ClassListDraft, ClassListId, MAX_STUDENTS, nameKey } from "./class-list.ts";
 export { type GradedWork, Insights, MissedStep, mostMissed } from "./insights.ts";
 export { formatJoinCode, parseJoinCode } from "./join-code.ts";
 export {
