@@ -37,3 +37,30 @@ export const StudentAssignment = Schema.Struct({
   problems: Schema.Array(Schema.Struct({ id: Schema.String, prompt: Schema.String })),
 });
 export type StudentAssignment = typeof StudentAssignment.Type;
+
+/** The largest whiteboard image the API accepts, in bytes. */
+export const MAX_IMAGE_BYTES = 300_000;
+
+/**
+ * One attempt at one problem: the whiteboard as a base64 PNG, or `blank` when the student
+ * chose to submit nothing.
+ */
+export const SubmissionRequest = Schema.Union([
+  Schema.Struct({
+    blank: Schema.Literal(false),
+    // Base64 is 4 characters for every 3 bytes.
+    png: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(MAX_IMAGE_BYTES * 1.34)),
+  }),
+  Schema.Struct({ blank: Schema.Literal(true) }),
+]);
+export type SubmissionRequest = typeof SubmissionRequest.Type;
+
+export const SubmissionState = Schema.Literals(["queued", "grading", "graded", "failed"]);
+export type SubmissionState = typeof SubmissionState.Type;
+
+/** What the student gets back at once. The score arrives later. */
+export const SubmissionReceipt = Schema.Struct({
+  submissionId: Schema.String,
+  state: SubmissionState,
+});
+export type SubmissionReceipt = typeof SubmissionReceipt.Type;

@@ -21,6 +21,8 @@ import {
   JoinRequest,
   StudentAssignment,
   type StudentId,
+  SubmissionReceipt,
+  SubmissionRequest,
 } from "./student.ts";
 
 /** The API cannot reach its database right now. */
@@ -82,6 +84,27 @@ export class NameInUse extends Schema.TaggedError<NameInUse>()(
 /** The assignment already has as many students as it allows. */
 export class ClassFull extends Schema.TaggedError<ClassFull>()(
   "ClassFull",
+  {},
+  { httpApiStatus: 409 },
+) {}
+
+/** The student's assignment has no problem with that id. */
+export class ProblemNotFound extends Schema.TaggedError<ProblemNotFound>()(
+  "ProblemNotFound",
+  {},
+  { httpApiStatus: 404 },
+) {}
+
+/** The upload is not a PNG image. */
+export class InvalidImage extends Schema.TaggedError<InvalidImage>()(
+  "InvalidImage",
+  {},
+  { httpApiStatus: 400 },
+) {}
+
+/** A student has already submitted work, so the problems and rubrics can no longer change. */
+export class AssignmentLocked extends Schema.TaggedError<AssignmentLocked>()(
+  "AssignmentLocked",
   {},
   { httpApiStatus: 409 },
 ) {}
@@ -156,7 +179,7 @@ export class AssignmentsApi extends HttpApiGroup.make("assignments")
       params: { id: AssignmentId },
       payload: AssignmentDraft,
       success: Assignment,
-      error: AssignmentNotFound,
+      error: [AssignmentNotFound, AssignmentLocked],
     }),
     HttpApiEndpoint.post("publish", "/:id/publish", {
       params: { id: AssignmentId },
@@ -196,7 +219,16 @@ export class JoinApi extends HttpApiGroup.make("join")
 
 /** What a joined student can read. */
 export class StudentApi extends HttpApiGroup.make("student")
-  .add(HttpApiEndpoint.get("assignment", "/assignment", { success: StudentAssignment }))
+  .add(
+    HttpApiEndpoint.get("assignment", "/assignment", { success: StudentAssignment }),
+    // One attempt per problem. Sending again returns the first receipt and changes nothing.
+    HttpApiEndpoint.post("submit", "/problems/:problemId/submission", {
+      params: { problemId: Schema.String.check(Schema.isUUID()) },
+      payload: SubmissionRequest,
+      success: SubmissionReceipt,
+      error: [ProblemNotFound, InvalidImage],
+    }),
+  )
   .middleware(StudentAuth)
   .prefix("/student") {}
 

@@ -2,6 +2,8 @@
 node_modules/
 coverage/
 dist/
+# Whiteboard images saved by the API when it runs locally.
+.data/
 .env
 .env.*
 !.env.example

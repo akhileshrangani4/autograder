@@ -14,7 +14,7 @@ bun run check   # lint, typecheck, test
 
 `bun run format` fixes formatting and import order.
 
-`bun run dev:api` starts the API on port 3000 and restarts it when a file changes. It reads `DATABASE_URL` and `PORT`, and falls back to the local Postgres and 3000. `bun run db:down` stops the local Postgres.
+`bun run dev:api` starts the API on port 3000 and restarts it when a file changes. It reads `DATABASE_URL` and `PORT`, and falls back to the local Postgres and 3000. Whiteboard images go in the folder named by `IMAGE_DIR`, which falls back to `.data/images` (ignored by git). `bun run db:down` stops the local Postgres.
 
 `bun run db:generate` writes a new migration into `apps/api/migrations/` after you change `apps/api/src/schema.ts`. Commit the generated files and never edit them.
 

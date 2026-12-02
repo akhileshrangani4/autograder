@@ -2,10 +2,12 @@ import {
   Api,
   ClassFull,
   CurrentStudent,
+  InvalidImage,
   JoinCodeNotFound,
   MAX_STUDENTS,
   NameInUse,
   NotOnList,
+  ProblemNotFound,
   StudentAuth,
   StudentId,
   Unauthorized,
@@ -14,9 +16,16 @@ import { and, asc, count, eq } from "drizzle-orm";
 import { Effect, Layer, Redacted, Schema } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { Db } from "./database.ts";
-import { assignments, problems, students } from "./schema.ts";
+import { ImageStore } from "./image-store.ts";
+import { assignments, problems, students, submissions } from "./schema.ts";
 
 const isStudentId = Schema.is(StudentId);
+
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+function isPng(bytes: Uint8Array): boolean {
+  return PNG_SIGNATURE.every((byte, index) => bytes[index] === byte);
+}
 
 export const StudentAuthLayer = Layer.effect(
   StudentAuth,
@@ -133,7 +142,70 @@ export const StudentHandlers = HttpApiBuilder.group(
   "student",
   Effect.fn(function* (handlers) {
     const db = yield* Db;
+    const images = yield* ImageStore;
+
+    const findSubmission = (studentId: string, problemId: string) =>
+      db
+        .select({ submissionId: submissions.id, state: submissions.state })
+        .from(submissions)
+        .where(and(eq(submissions.studentId, studentId), eq(submissions.problemId, problemId)))
+        .pipe(Effect.orDie);
+
     return handlers.handleAll({
+      submit: Effect.fn(function* ({ params, payload }) {
+        const student = yield* CurrentStudent;
+        const owned = yield* db
+          .select({ id: problems.id })
+          .from(problems)
+          .where(
+            and(eq(problems.id, params.problemId), eq(problems.assignmentId, student.assignmentId)),
+          )
+          .pipe(Effect.orDie);
+        if (owned.length === 0) return yield* new ProblemNotFound();
+
+        const earlier = (yield* findSubmission(student.id, params.problemId))[0];
+        if (earlier !== undefined) return earlier;
+
+        const id = crypto.randomUUID();
+        let imageKey: string | null = null;
+        if (!payload.blank) {
+          const bytes = Buffer.from(payload.png, "base64");
+          if (!isPng(bytes)) return yield* new InvalidImage();
+          imageKey = `${id}.png`;
+          // The image is stored first, so a saved submission always has its image.
+          yield* images.put(imageKey, bytes);
+        }
+
+        // A blank submission scores zero at once and never reaches the model.
+        let state: "queued" | "graded" = "queued";
+        let score: number | null = null;
+        if (payload.blank) {
+          state = "graded";
+          score = 0;
+        }
+        const inserted = yield* db
+          .insert(submissions)
+          .values({
+            id,
+            studentId: student.id,
+            problemId: params.problemId,
+            imageKey,
+            state,
+            score,
+          })
+          .onConflictDoNothing()
+          .returning({ submissionId: submissions.id, state: submissions.state })
+          .pipe(Effect.orDie);
+        const saved = inserted[0];
+        if (saved !== undefined) return saved;
+
+        // Another request for the same problem won the race. Keep theirs and drop this image.
+        if (imageKey !== null) yield* images.remove(imageKey);
+        const winner = (yield* findSubmission(student.id, params.problemId))[0];
+        if (winner === undefined) return yield* Effect.die("Submission missing after conflict");
+        return winner;
+      }),
+
       assignment: Effect.fn(function* () {
         const student = yield* CurrentStudent;
         const owned = yield* db

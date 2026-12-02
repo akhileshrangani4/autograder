@@ -1,14 +1,19 @@
 import { afterAll, expect, test } from "bun:test";
-import { Assignment, JoinedStudent } from "@autograder/shared";
+import {
+  Assignment,
+  JoinedStudent,
+  MAX_IMAGE_BYTES,
+  StudentAssignment,
+  SubmissionReceipt,
+} from "@autograder/shared";
 import { Layer, Schema } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
-import { Db } from "./database.ts";
-import { Routes } from "./routes.ts";
+import { AppLayer, Routes } from "./routes.ts";
 
 // These tests need the local Postgres: `bun run db:up`.
 
 const { handler, dispose } = HttpRouter.toWebHandler(
-  Routes.pipe(Layer.provide(Db.layer), Layer.provide(HttpServer.layerServices)),
+  Routes.pipe(Layer.provide(AppLayer), Layer.provide(HttpServer.layerServices)),
 );
 
 afterAll(dispose);
@@ -21,8 +26,14 @@ function call(method: string, path: string, token?: string, body?: unknown): Pro
   return handler(new Request(`http://localhost${path}`, init));
 }
 
-/** Publishes a one-problem assignment and returns its join code. */
 async function publishedCode(names?: readonly string[]): Promise<string> {
+  return (await published(names)).code;
+}
+
+/** Publishes a one-problem assignment. */
+async function published(
+  names?: readonly string[],
+): Promise<{ code: string; token: string; id: string }> {
   const created = await call("POST", "/teachers");
   const { token } = Schema.decodeUnknownSync(Schema.Struct({ token: Schema.String }))(
     await created.json(),
@@ -50,7 +61,7 @@ async function publishedCode(names?: readonly string[]): Promise<string> {
   const published = await call("POST", `/assignments/${id}/publish`, token, publish);
   const { joinCode } = Schema.decodeUnknownSync(Assignment)(await published.json());
   if (joinCode === null) throw new Error("publish returned no join code");
-  return joinCode;
+  return { code: joinCode, token, id };
 }
 
 async function join(code: string, name: string, resume = false): Promise<Response> {
@@ -121,4 +132,92 @@ test("an unknown code, or a made-up student id, is refused", async () => {
   expect((await call("GET", "/student/assignment")).status).toBe(401);
   expect((await call("GET", "/student/assignment", crypto.randomUUID())).status).toBe(401);
   expect((await call("GET", "/student/assignment", "not-an-id")).status).toBe(401);
+});
+
+// A 1x1 PNG.
+const PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+/** Joins a fresh assignment as Maya and returns what is needed to submit. */
+async function readyToSubmit(): Promise<{
+  studentId: string;
+  problemId: string;
+  token: string;
+  id: string;
+}> {
+  const { code, token, id } = await published();
+  const student = await joined(await join(code, "Maya"));
+  const response = await call("GET", "/student/assignment", student.studentId);
+  const assignment = Schema.decodeUnknownSync(StudentAssignment)(await response.json());
+  const problemId = assignment.problems[0]?.id ?? "";
+  return { studentId: student.studentId, problemId, token, id };
+}
+
+async function submit(studentId: string, problemId: string, body: unknown): Promise<Response> {
+  return call("POST", `/student/problems/${problemId}/submission`, studentId, body);
+}
+
+async function receipt(response: Response): Promise<SubmissionReceipt> {
+  expect(response.status).toBe(200);
+  return Schema.decodeUnknownSync(SubmissionReceipt)(await response.json());
+}
+
+test("a submission is saved with its image and waits to be graded", async () => {
+  const { studentId, problemId } = await readyToSubmit();
+  const saved = await receipt(await submit(studentId, problemId, { blank: false, png: PNG }));
+
+  expect(saved.state).toBe("queued");
+  const image = Bun.file(`.data/images/${saved.submissionId}.png`);
+  expect(await image.exists()).toBe(true);
+});
+
+test("sending the same problem again changes nothing and returns the first receipt", async () => {
+  const { studentId, problemId } = await readyToSubmit();
+  const first = await receipt(await submit(studentId, problemId, { blank: false, png: PNG }));
+  const again = await receipt(await submit(studentId, problemId, { blank: true }));
+  expect(again).toEqual(first);
+});
+
+test("two submits at the same moment still make one submission", async () => {
+  const { studentId, problemId } = await readyToSubmit();
+  const body = { blank: false, png: PNG };
+  const both = await Promise.all([
+    submit(studentId, problemId, body),
+    submit(studentId, problemId, body),
+  ]);
+  const [a, b] = [await receipt(both[0]), await receipt(both[1])];
+  expect(a).toEqual(b);
+});
+
+test("a blank submission is graded at once and stores no image", async () => {
+  const { studentId, problemId } = await readyToSubmit();
+  const saved = await receipt(await submit(studentId, problemId, { blank: true }));
+  expect(saved.state).toBe("graded");
+  expect(await Bun.file(`.data/images/${saved.submissionId}.png`).exists()).toBe(false);
+});
+
+test("a file that is not a PNG, or is too large, is refused", async () => {
+  const { studentId, problemId } = await readyToSubmit();
+  const notPng = Buffer.from("hello").toString("base64");
+  const tooLarge = "A".repeat(MAX_IMAGE_BYTES * 2);
+  expect((await submit(studentId, problemId, { blank: false, png: notPng })).status).toBe(400);
+  expect((await submit(studentId, problemId, { blank: false, png: tooLarge })).status).toBe(400);
+});
+
+test("a student cannot submit to a problem from another assignment", async () => {
+  const mine = await readyToSubmit();
+  const theirs = await readyToSubmit();
+  const response = await submit(mine.studentId, theirs.problemId, { blank: true });
+  expect(response.status).toBe(404);
+});
+
+test("once a student has submitted, the teacher can no longer change the problems", async () => {
+  const { studentId, problemId, token, id } = await readyToSubmit();
+  await receipt(await submit(studentId, problemId, { blank: true }));
+
+  const replaced = await call("PUT", `/assignments/${id}`, token, {
+    title: "Changed",
+    problems: [{ prompt: "1 + 1", answer: "2", rubric: [{ description: "Says 2", points: 1 }] }],
+  });
+  expect(replaced.status).toBe(409);
 });
