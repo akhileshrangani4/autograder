@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { Db } from "../data/database.ts";
 import { teachers } from "../data/schema.ts";
 import { newTeacher, startApi } from "../testing.ts";
+import { LOAD_TEST_HEADER } from "./load-test.ts";
 
 // These tests need the local Postgres: `bun run db:up`.
 
@@ -43,4 +44,14 @@ test("the token itself is never stored", async () => {
       .where(eq(teachers.linkTokenHash, token));
   }).pipe(Effect.provide(Db.layer), Effect.runPromise);
   expect(rows).toEqual([]);
+});
+
+test("a server with no load-test key set accepts no key", async () => {
+  const headers = { [LOAD_TEST_HEADER]: "a-guess" };
+  const teacher = await api.handler(
+    new Request("http://localhost/teachers", { method: "POST", headers }),
+  );
+  const stats = await api.handler(new Request("http://localhost/load-test/stats", { headers }));
+  expect(teacher.status).toBe(401);
+  expect(stats.status).toBe(401);
 });

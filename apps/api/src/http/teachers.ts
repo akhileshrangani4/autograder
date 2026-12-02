@@ -4,6 +4,7 @@ import { Effect, Layer, Redacted } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { Db } from "../data/database.ts";
 import { teachers } from "../data/schema.ts";
+import { checkLoadTestKey, LOAD_TEST_HEADER } from "./load-test.ts";
 import { hashTeacherToken, newTeacherToken } from "./teacher-token.ts";
 
 export const TeacherAuthLayer = Layer.effect(
@@ -33,12 +34,17 @@ export const TeachersHandlers = HttpApiBuilder.group(
   "teachers",
   Effect.fn(function* (handlers) {
     const db = yield* Db;
+    const isKey = yield* checkLoadTestKey;
     return handlers.handleAll({
-      create: Effect.fn(function* () {
+      create: Effect.fn(function* ({ request }) {
+        // A wrong key is refused outright. Making an ordinary teacher instead would send a
+        // load test's work to the real model.
+        const given = request.headers[LOAD_TEST_HEADER];
+        if (given !== undefined && !isKey(given)) return yield* new Unauthorized();
         const token = newTeacherToken();
         yield* db
           .insert(teachers)
-          .values({ linkTokenHash: hashTeacherToken(token) })
+          .values({ linkTokenHash: hashTeacherToken(token), loadTest: given !== undefined })
           .pipe(Effect.orDie);
         return { token };
       }),

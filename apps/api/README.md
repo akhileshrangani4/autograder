@@ -31,6 +31,8 @@ Both programs read their settings from the environment.
 | `WEB_ORIGIN` | `http://localhost:5173` | Server | The one browser address that can call the API |
 | `IMAGE_DIR` | `.data/images` | Server and worker | The folder that holds the whiteboard images |
 | `OPENROUTER_API_KEY` | None | Server and worker | The key for the models |
+| `LOAD_TEST_KEY` | None | Server | The key a load test sends. Without it, no key is accepted |
+| `LOAD_TEST_RATE_LIMITED`, `LOAD_TEST_TIMED_OUT`, `LOAD_TEST_SLOW` | `0` | Worker | The share of simulated model calls, from 0 to 1, that are rate limited, never answer, or answer three times slower |
 
 The worker does not start without `OPENROUTER_API_KEY`. The server starts without the key, and then the two endpoints that call a model answer 502.
 
@@ -57,6 +59,7 @@ The worker does not start without `OPENROUTER_API_KEY`. The server starts withou
 | `review.ts` | `/assignments/:id/submissions/:submissionId`: open, score, note, regrade, reset | The teacher who owns the assignment |
 | `join.ts` | `/join/:code` | Anyone with the join code |
 | `students.ts` | `/student`: the problems, drafts, submit, live scores | The student |
+| `load-test.ts` | `GET /load-test/stats`: how many submissions are waiting and being graded | A caller with the load-test key |
 
 A teacher sends their link token as a bearer token. The database stores only a hash of the token (`teacher-token.ts`). A student sends their student id as a bearer token.
 
@@ -69,6 +72,7 @@ A teacher sends their link token as a bearer token. The database stores only a h
 | `worker.ts` | Claims queued submissions, grades them, and saves each grade once |
 | `grader.ts` | The call to `liquid/d1.3-ultra`, which returns a probability for each rubric line |
 | `scoring.ts` | Turns the probabilities into a score. This file is pure |
+| `simulated-model.ts` | How long a simulated model call takes and how it fails. This file is pure |
 
 ### `src/data/`
 
@@ -93,6 +97,17 @@ A blank submission scores 0 at once and never reaches the model.
 If the model cannot grade a submission, the submission becomes `failed`. The student is told that the teacher will grade it, and the teacher can score it by hand or send it to be graded again.
 
 If a worker stops while it holds a submission, another worker puts the submission back in line after 60 seconds. A submission goes back in line once. The second time, it becomes `failed`.
+
+## Load tests
+
+A load test must not spend money on the model, so it runs against a simulated model on the same deployment.
+
+1. The load test sends `LOAD_TEST_KEY` in the `x-load-test-key` header when it creates a teacher. That teacher is marked as a load-test teacher. A wrong key is refused, and no teacher is made.
+2. The worker reads the mark with each submission. `grading/grader.ts` sends marked work to the simulated model and all other work to the real model.
+3. The simulated model answers in the time the real model took over 30 measured calls: half within 0.8 seconds, the slowest in 3.9 seconds. It says about two rubric lines in three are met. The three `LOAD_TEST_` settings make it fail on purpose.
+4. `GET /load-test/stats`, with the same header, returns the number of submissions that are `queued` and `grading`.
+
+A teacher made without the key can never be marked, so a real class always gets the real model.
 
 ## Tests
 

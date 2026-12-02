@@ -3,6 +3,7 @@ export {
   AssignmentsApi,
   ClassListsApi,
   JoinApi,
+  LoadTestApi,
   ReviewApi,
   StudentApi,
   SystemApi,

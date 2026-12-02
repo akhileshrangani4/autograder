@@ -18,6 +18,9 @@ export const teachers = pgTable("teachers", {
   id: uuid().primaryKey().defaultRandom(),
   // Only a hash of the link token is stored, so reading the database does not reveal anyone's link.
   linkTokenHash: text("link_token_hash").notNull().unique(),
+  // True for a teacher made with the load-test key. Their classes are graded by the simulated
+  // model, never the real one.
+  loadTest: boolean("load_test").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

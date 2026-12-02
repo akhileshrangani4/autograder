@@ -2,6 +2,7 @@ import type { RubricCriterion } from "@autograder/shared";
 import { Config, Context, Effect, Layer, Schema } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import type { Answer } from "./scoring.ts";
+import { type Faults, simulate } from "./simulated-model.ts";
 
 const DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions";
 const MODEL = "liquid/d1.3-ultra";
@@ -12,6 +13,8 @@ export type GradeRequest = {
   readonly answer: string;
   readonly rubric: readonly RubricCriterion[];
   readonly png: Uint8Array;
+  /** True for work from a load-test class, which must never reach the real model. */
+  readonly loadTest: boolean;
 };
 
 /** The model gave no usable answer. `retryable` says whether asking again could help. */
@@ -87,8 +90,49 @@ export class Grader extends Context.Service<
     }),
   );
 
-  /** The real model over the network. */
-  static readonly layerLive = Grader.layerOpenRouter.pipe(Layer.provide(FetchHttpClient.layer));
+  /**
+   * Sends work from a load-test class to a simulated model and everything else to the grader
+   * it is given. The simulated model answers in about the time the real one takes, and
+   * misbehaves as often as `LOAD_TEST_RATE_LIMITED`, `LOAD_TEST_TIMED_OUT` and
+   * `LOAD_TEST_SLOW` say (each a share of calls from 0 to 1).
+   */
+  static readonly layerRouted = Layer.effect(
+    Grader,
+    Effect.gen(function* () {
+      const real = yield* Grader;
+      const share = (name: string) => Config.Number(name).pipe(Config.withDefault(0));
+      const faults: Faults = {
+        rateLimited: yield* share("LOAD_TEST_RATE_LIMITED"),
+        timedOut: yield* share("LOAD_TEST_TIMED_OUT"),
+        slow: yield* share("LOAD_TEST_SLOW"),
+      };
+      const simulated = Effect.fn(function* (request: GradeRequest) {
+        const outcome = simulate(faults, Math.random(), Math.random());
+        if (outcome.kind === "hang") return yield* Effect.never;
+        yield* Effect.sleep(outcome.afterMs);
+        if (outcome.kind === "rateLimited") {
+          return yield* new GraderError({ reason: "HTTP 429", retryable: true });
+        }
+        // About two criteria in three are met, so scores vary as a real class's do.
+        return request.rubric.map((criterion): Answer => {
+          if (Math.random() < 0.67) return { id: criterion.id, probability: 0.9 };
+          return { id: criterion.id, probability: 0.1 };
+        });
+      });
+      return Grader.of({
+        ask: (request) => {
+          if (request.loadTest) return simulated(request);
+          return real.ask(request);
+        },
+      });
+    }),
+  );
+
+  /** What a deployed worker uses: the real model over the network, and the simulated one. */
+  static readonly layerLive = Grader.layerRouted.pipe(
+    Layer.provide(Grader.layerOpenRouter),
+    Layer.provide(FetchHttpClient.layer),
+  );
 
   /**
    * A stand-in that makes no model call. By default it says every criterion is met; tests pass

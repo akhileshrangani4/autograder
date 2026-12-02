@@ -9,6 +9,7 @@ import { LiveUpdates } from "./data/live.ts";
 import { AssignmentsHandlers } from "./http/assignments.ts";
 import { ClassListsHandlers } from "./http/class-lists.ts";
 import { JoinHandlers } from "./http/join.ts";
+import { LoadTestHandlers } from "./http/load-test.ts";
 import { ReviewHandlers } from "./http/review.ts";
 import { StudentHandlers } from "./http/students.ts";
 import { SystemHandlers } from "./http/system.ts";
@@ -25,6 +26,7 @@ export const Routes = HttpApiBuilder.layer(Api).pipe(
     ClassListsHandlers,
     JoinHandlers,
     StudentHandlers,
+    LoadTestHandlers,
   ]),
 );
 
