@@ -12,4 +12,9 @@ export const migrations = {
       )
     `;
   }),
+  "0002_teacher_link_token": Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    // Only a hash of the token is stored, so reading the database does not reveal anyone's link.
+    yield* sql`ALTER TABLE teachers ADD COLUMN link_token_hash text NOT NULL UNIQUE`;
+  }),
 };
