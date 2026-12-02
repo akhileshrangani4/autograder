@@ -13,6 +13,7 @@ import {
   AssignmentId,
   AssignmentSummary,
   PublishRequest,
+  WritingRequest,
 } from "./assignment.ts";
 import { ClassList, ClassListDraft } from "./class-list.ts";
 import {
@@ -59,6 +60,20 @@ export class ClassListNotFound extends Schema.TaggedError<ClassListNotFound>()(
   "ClassListNotFound",
   {},
   { httpApiStatus: 404 },
+) {}
+
+/** The AI could not write the problems this time. Asking again may work. */
+export class WritingFailed extends Schema.TaggedError<WritingFailed>()(
+  "WritingFailed",
+  {},
+  { httpApiStatus: 502 },
+) {}
+
+/** This address has asked the AI to write too often in the last hour. */
+export class TooManyRequests extends Schema.TaggedError<TooManyRequests>()(
+  "TooManyRequests",
+  {},
+  { httpApiStatus: 429 },
 ) {}
 
 /** No student with that id is in this assignment. */
@@ -185,6 +200,12 @@ export class AssignmentsApi extends HttpApiGroup.make("assignments")
   .add(
     HttpApiEndpoint.post("create", "/", { payload: AssignmentDraft, success: Assignment }),
     HttpApiEndpoint.get("list", "/", { success: Schema.Array(AssignmentSummary) }),
+    // AI writes a draft for the editor. Nothing is saved until the teacher saves it.
+    HttpApiEndpoint.post("write", "/write", {
+      payload: WritingRequest,
+      success: AssignmentDraft,
+      error: [WritingFailed, TooManyRequests],
+    }),
     HttpApiEndpoint.get("get", "/:id", {
       params: { id: AssignmentId },
       success: Assignment,

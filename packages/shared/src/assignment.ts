@@ -62,6 +62,26 @@ export const AssignmentDraft = Schema.Struct({
 });
 export type AssignmentDraft = typeof AssignmentDraft.Type;
 
+/** The most problems AI writes in one go. */
+export const MAX_WRITTEN_PROBLEMS = 10;
+
+/**
+ * What to have AI write. From a topic it writes the problems too. From the teacher's own
+ * problems it keeps their wording and adds the answers and rubrics.
+ */
+export const WritingRequest = Schema.Union([
+  Schema.Struct({
+    from: Schema.Literal("topic"),
+    topic: Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(200)),
+    count: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: MAX_WRITTEN_PROBLEMS })),
+  }),
+  Schema.Struct({
+    from: Schema.Literal("problems"),
+    text: Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(8000)),
+  }),
+]);
+export type WritingRequest = typeof WritingRequest.Type;
+
 /** One row of the teacher's home page. */
 export const AssignmentSummary = Schema.Struct({
   id: AssignmentId,
