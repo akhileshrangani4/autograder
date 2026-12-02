@@ -14,7 +14,9 @@ export function Work({ studentId }: { readonly studentId: string }) {
     "loading",
   );
   const [scores, setScores] = useState<Scores>(new Map());
-  const [at, setAt] = useState(0);
+  // The problem the student chose. Until they choose, they are on their first open one,
+  // so a reload part way through lands where they left off.
+  const [chosen, setChosen] = useState<number>();
   const [boards, setBoards] = useState<ReadonlyMap<string, readonly Mark[]>>(new Map());
   const [askBlank, setAskBlank] = useState(false);
   const [sending, setSending] = useState(false);
@@ -70,6 +72,7 @@ export function Work({ studentId }: { readonly studentId: string }) {
   }
 
   const ids = assignment.problems.map((item) => item.id);
+  const at = chosen ?? nextOpen(ids, scores, -1) ?? 0;
   const problem = assignment.problems[at];
   const allIn = ids.every((id) => scores.has(id));
   if (problem === undefined || allIn) {
@@ -84,7 +87,7 @@ export function Work({ studentId }: { readonly studentId: string }) {
   const mine = scores.get(problem.id);
 
   function go(index: number) {
-    setAt(index);
+    setChosen(index);
     setAskBlank(false);
     setFailure(undefined);
   }
@@ -111,17 +114,17 @@ export function Work({ studentId }: { readonly studentId: string }) {
       return;
     }
     handedIn.current.add(current.id);
-    const next: Scores = new Map(scores).set(current.id, {
+    const receipt: StudentScore = {
       problemId: current.id,
       state: sent.success.state,
       score: null,
-    });
+    };
     // The live connection may already have brought the score. Never overwrite it with less.
     setScores((before) => {
       if (before.has(current.id)) return before;
-      return next;
+      return new Map(before).set(current.id, receipt);
     });
-    const open = nextOpen(ids, next, at);
+    const open = nextOpen(ids, new Map(scores).set(current.id, receipt), at);
     if (open !== undefined) go(open);
   }
 
