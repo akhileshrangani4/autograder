@@ -1,12 +1,6 @@
+import type { Mark, Point } from "@autograder/shared";
 import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from "react";
-import {
-  BOARD_HEIGHT,
-  BOARD_WIDTH,
-  drawAll,
-  drawMark,
-  type Mark,
-  type Point,
-} from "./whiteboard.ts";
+import { BOARD_HEIGHT, BOARD_WIDTH, drawAll, drawMark } from "./whiteboard.ts";
 
 type Tool = "pen" | "eraser" | "text";
 
@@ -35,17 +29,25 @@ export function Whiteboard(props: {
   const pixels = width * window.devicePixelRatio;
   const scale = pixels / BOARD_WIDTH;
 
+  // Saved work can be on screen before the font for typed text has loaded. Draw again once it has.
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    document.fonts.ready.then(() => setFontsReady(true));
+  }, []);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fontsReady only asks for a redraw.
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
     if (ctx === null || ctx === undefined || scale === 0) return;
     drawAll(ctx, marks, scale);
-  }, [marks, scale]);
+  }, [marks, scale, fontsReady]);
 
   function pointAt(event: MouseEvent<HTMLCanvasElement>): Point {
     const box = event.currentTarget.getBoundingClientRect();
+    // A tenth of a board unit is finer than any screen shows, and keeps saved work small.
     return {
-      x: ((event.clientX - box.left) / box.width) * BOARD_WIDTH,
-      y: ((event.clientY - box.top) / box.height) * BOARD_HEIGHT,
+      x: Math.round(((event.clientX - box.left) / box.width) * BOARD_WIDTH * 10) / 10,
+      y: Math.round(((event.clientY - box.top) / box.height) * BOARD_HEIGHT * 10) / 10,
     };
   }
 

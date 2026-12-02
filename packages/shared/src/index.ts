@@ -63,3 +63,12 @@ export {
   SubmissionRequest,
   SubmissionState,
 } from "./student.ts";
+export {
+  countPoints,
+  Draft,
+  DraftRequest,
+  MAX_BOARD_POINTS,
+  Mark,
+  Marks,
+  Point,
+} from "./whiteboard.ts";
