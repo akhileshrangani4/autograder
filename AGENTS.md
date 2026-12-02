@@ -20,6 +20,8 @@ bun run check   # lint, typecheck, test
 
 `bun run dev:worker` starts the grading worker. It calls the real model, so it needs `OPENROUTER_API_KEY` and will not start without it. Tests never need the key: they run the worker with a fake grader.
 
+The API accepts a load-test key only when `LOAD_TEST_KEY` is set. A teacher created with that key in the `x-load-test-key` header gets the simulated model for every class, at no model cost. See `apps/api/README.md`.
+
 `bun run db:generate` writes a new migration into `apps/api/migrations/` after you change `apps/api/src/data/schema.ts`. Commit the generated files and never edit them.
 
 ## Where things are
@@ -27,7 +29,7 @@ bun run check   # lint, typecheck, test
 | Path | What |
 | --- | --- |
 | `packages/shared/` | Pure helpers, and the definition of every endpoint: `src/api.ts` lists the endpoints, `src/errors.ts` the errors, and `src/auth.ts` the two kinds of caller. The server, the web app and the load test share it. See `packages/shared/README.md` |
-| `apps/api/` | The Effect HTTP server and the grading worker. `src/http/` holds one file for each group of endpoints. `src/grading/` holds the worker, the model call and the scoring rule. `src/data/` holds the tables (`schema.ts`), the image store and the change feed. `migrations/` is generated from the tables and runs when the server starts. `src/main.ts` starts the server and `src/worker-main.ts` starts the worker. See `apps/api/README.md` |
+| `apps/api/` | The Effect HTTP server and the grading worker. `src/http/` holds one file for each group of endpoints. `src/grading/` holds the worker, the model call, the simulated model for load tests and the scoring rule. `src/data/` holds the tables (`schema.ts`), the image store and the change feed. `migrations/` is generated from the tables and runs when the server starts. `src/main.ts` starts the server and `src/worker-main.ts` starts the worker. See `apps/api/README.md` |
 | `apps/web/` | The Vite and React web app. `src/teacher/` and `src/student/` hold the screens for each, and `src/styles/` holds one stylesheet for each area. It calls the API through a typed client built from `packages/shared/src/api.ts`. Routes live after the `#`, so the teacher's link token never reaches a server log. See `apps/web/README.md` |
 | `loadtest/` | The load test script and its results (arrives in a later PR) |
 

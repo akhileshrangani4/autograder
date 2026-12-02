@@ -27,6 +27,7 @@ import {
   StudentNotFound,
   SubmissionNotFound,
   TooManyRequests,
+  Unauthorized,
   WritingFailed,
 } from "./errors.ts";
 import { Insights } from "./insights.ts";
@@ -65,8 +66,10 @@ export class SystemApi extends HttpApiGroup.make("system", { topLevel: true }).a
  */
 export class TeachersApi extends HttpApiGroup.make("teachers")
   .add(
+    // Sent with the load-test key, it makes a teacher whose classes the simulated model grades.
     HttpApiEndpoint.post("create", "/teachers", {
       success: Schema.Struct({ token: Schema.String }),
+      error: Unauthorized,
     }),
   )
   .add(HttpApiEndpoint.get("me", "/teacher", { success: Teacher }).middleware(TeacherAuth)) {}
@@ -227,6 +230,14 @@ export class ReviewApi extends HttpApiGroup.make("review")
   .middleware(TeacherAuth)
   .prefix("/assignments") {}
 
+/** How much grading work is waiting. Only for a caller that holds the load-test key. */
+export class LoadTestApi extends HttpApiGroup.make("loadTest").add(
+  HttpApiEndpoint.get("stats", "/load-test/stats", {
+    success: Schema.Struct({ queued: Schema.Number, grading: Schema.Number }),
+    error: Unauthorized,
+  }),
+) {}
+
 /** Every endpoint the server offers. The web app and the load test build typed clients from it. */
 export class Api extends HttpApi.make("autograder")
   .add(SystemApi)
@@ -235,4 +246,5 @@ export class Api extends HttpApi.make("autograder")
   .add(ReviewApi)
   .add(ClassListsApi)
   .add(JoinApi)
-  .add(StudentApi) {}
+  .add(StudentApi)
+  .add(LoadTestApi) {}

@@ -4,7 +4,7 @@ import { Cause, type Duration, Effect, Queue, Schedule } from "effect";
 import { Changes } from "../data/changes.ts";
 import { Db } from "../data/database.ts";
 import { ImageStore } from "../data/image-store.ts";
-import { problems, submissions } from "../data/schema.ts";
+import { assignments, problems, submissions, teachers } from "../data/schema.ts";
 import { Grader, GraderError } from "./grader.ts";
 import { type Grade, gradeFrom } from "./scoring.ts";
 
@@ -41,6 +41,8 @@ type Job = {
   readonly prompt: string;
   readonly answer: string;
   readonly rubric: readonly RubricCriterion[];
+  /** True when the class belongs to a load test, so the simulated model grades it. */
+  readonly loadTest: boolean;
 };
 
 type Outcome = {
@@ -94,9 +96,12 @@ export const runWorker = Effect.fn(function* (overrides: Partial<WorkerSettings>
         prompt: problems.prompt,
         answer: problems.answer,
         rubric: problems.rubric,
+        loadTest: teachers.loadTest,
       })
       .from(submissions)
       .innerJoin(problems, eq(problems.id, submissions.problemId))
+      .innerJoin(assignments, eq(assignments.id, problems.assignmentId))
+      .innerJoin(teachers, eq(teachers.id, assignments.teacherId))
       .where(inArray(submissions.id, ids));
     return rows.map((row): Job => ({ ...row, claimedAt }));
   });
@@ -137,7 +142,13 @@ export const runWorker = Effect.fn(function* (overrides: Partial<WorkerSettings>
       const png = yield* images.get(job.imageKey);
       // Suspended, so that each retry asks the model again.
       const answers = yield* Effect.suspend(() =>
-        grader.ask({ prompt: job.prompt, answer: job.answer, rubric: job.rubric, png }),
+        grader.ask({
+          prompt: job.prompt,
+          answer: job.answer,
+          rubric: job.rubric,
+          png,
+          loadTest: job.loadTest,
+        }),
       ).pipe(
         Effect.timeoutOrElse({ duration: settings.callTimeLimit, orElse: timedOut }),
         Effect.retry(($) =>

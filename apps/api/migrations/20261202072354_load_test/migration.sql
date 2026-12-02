@@ -1,0 +1,1 @@
+ALTER TABLE "teachers" ADD COLUMN "load_test" boolean DEFAULT false NOT NULL;

@@ -10,6 +10,7 @@ import { HttpRouter, HttpServer } from "effect/http";
 import { Changes } from "./data/changes.ts";
 import { Db } from "./data/database.ts";
 import { ImageStore } from "./data/image-store.ts";
+import { LOAD_TEST_HEADER } from "./http/load-test.ts";
 import { AppLayer, Routes } from "./routes.ts";
 
 // What the API tests share. Everything here needs the local Postgres: `bun run db:up`.
@@ -60,9 +61,15 @@ export function startApi(services = AppLayer): Api {
   return { handler, call, json };
 }
 
-/** A new teacher's link token. */
-export async function newTeacher(api: Api): Promise<string> {
-  const created = await api.json("POST", "/teachers");
+/** A new teacher's link token. With `loadTestKey`, the teacher is asked for with that key. */
+export async function newTeacher(api: Api, loadTestKey?: string): Promise<string> {
+  const headers = new Headers();
+  if (loadTestKey !== undefined) headers.set(LOAD_TEST_HEADER, loadTestKey);
+  const response = await api.handler(
+    new Request("http://localhost/teachers", { method: "POST", headers }),
+  );
+  expect(response.status).toBe(200);
+  const created: unknown = await response.json();
   return Schema.decodeUnknownSync(Schema.Struct({ token: Schema.String }))(created).token;
 }
 
@@ -70,8 +77,9 @@ export async function newTeacher(api: Api): Promise<string> {
 export async function publishAssignment(
   api: Api,
   draft: AssignmentDraft,
+  loadTestKey?: string,
 ): Promise<{ token: string; id: string; joinCode: string }> {
-  const token = await newTeacher(api);
+  const token = await newTeacher(api, loadTestKey);
   const saved = await api.json("POST", "/assignments", token, draft);
   const { id } = Schema.decodeUnknownSync(Assignment)(saved);
   const published = await api.json("POST", `/assignments/${id}/publish`, token, {

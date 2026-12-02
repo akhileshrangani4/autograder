@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
-import { ConfigProvider, Effect, Layer } from "effect";
+import { ConfigProvider, Effect, Fiber, Layer } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
+import { TestClock } from "effect/testing";
 import { type GradeRequest, Grader } from "./grader.ts";
 
 const request: GradeRequest = {
@@ -11,6 +12,7 @@ const request: GradeRequest = {
     { id: "second", description: "States x = 5", points: 1 },
   ],
   png: new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+  loadTest: false,
 };
 
 type Sent = { url: string; authorization: string | undefined; body: unknown };
@@ -101,5 +103,41 @@ test("the fake grader says every criterion is met and calls nothing", async () =
   expect(answers).toEqual([
     { id: "first", probability: 0.9 },
     { id: "second", probability: 0.9 },
+  ]);
+});
+
+/** Asks the routed grader, with a stand-in for the real model that counts how often it is asked. */
+async function askRouted(loadTest: boolean) {
+  let realCalls = 0;
+  const real = Grader.layerFake((asked) => {
+    realCalls++;
+    return Effect.succeed(asked.rubric.map((criterion) => ({ id: criterion.id, probability: 1 })));
+  });
+  const answers = await Effect.gen(function* () {
+    const grader = yield* Grader;
+    const asking = yield* Effect.forkChild(grader.ask({ ...request, loadTest }));
+    // The simulated model takes as long as the real one, so the test moves the clock on.
+    yield* TestClock.adjust("5 seconds");
+    return yield* Fiber.join(asking);
+  }).pipe(
+    Effect.provide(Grader.layerRouted.pipe(Layer.provide(real))),
+    Effect.provide(TestClock.layer()),
+    Effect.runPromise,
+  );
+  return { answers, realCalls };
+}
+
+test("work from a load-test class is graded without asking the real model", async () => {
+  const { answers, realCalls } = await askRouted(true);
+  expect(realCalls).toBe(0);
+  expect(answers.map((answer) => answer.id)).toEqual(["first", "second"]);
+});
+
+test("work from a real class always goes to the real model", async () => {
+  const { answers, realCalls } = await askRouted(false);
+  expect(realCalls).toBe(1);
+  expect(answers).toEqual([
+    { id: "first", probability: 1 },
+    { id: "second", probability: 1 },
   ]);
 });
