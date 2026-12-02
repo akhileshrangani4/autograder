@@ -1,14 +1,12 @@
 import type { JoinInfo } from "@autograder/shared";
 import { type FormEvent, useState } from "react";
 
-/** Where a student is on the way in. */
 export type Step =
   | { readonly at: "name" }
   | { readonly at: "confirm"; readonly name: string }
   | { readonly at: "ask" }
   | { readonly at: "waiting"; readonly name: string };
 
-/** The screen for each step: pick or type a name, confirm it, ask to be added, or wait. */
 export function StepView(props: {
   readonly info: JoinInfo;
   readonly step: Step;

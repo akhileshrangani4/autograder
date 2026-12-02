@@ -19,7 +19,7 @@ export function Work({ studentId }: { readonly studentId: string }) {
   const { boards, setBoards, draw } = useBoards(studentId);
   let problems: readonly Problem[] = [];
   if (typeof assignment !== "string") problems = assignment.problems;
-  const { scores, arrival, handedInNow } = useScores(studentId, problems);
+  const { scores, arrival, recordHandIn } = useScores(studentId, problems);
   // The problem the student chose. Until they choose, they are on their first open one,
   // so a reload part way through lands where they left off.
   const [chosen, setChosen] = useState<number>();
@@ -104,7 +104,7 @@ export function Work({ studentId }: { readonly studentId: string }) {
       state: sent.success.state,
       score: null,
     };
-    handedInNow(receipt);
+    recordHandIn(receipt);
     const open = nextOpen(ids, new Map(scores).set(current.id, receipt), at);
     if (open !== undefined) go(open);
   }
@@ -258,7 +258,7 @@ function ScoreSheet({ arrival }: { arrival: Arrival | undefined }) {
         {arrival.score} / {arrival.points}
       </span>
       <span>
-        Problem {arrival.number}. {encouragement(arrival.score, arrival.points)}
+        Problem {arrival.problemNumber}. {encouragement(arrival.score, arrival.points)}
       </span>
     </output>
   );

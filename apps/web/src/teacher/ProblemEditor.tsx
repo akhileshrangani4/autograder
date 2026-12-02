@@ -1,7 +1,6 @@
 import { MAX_CRITERIA, MAX_POINTS, pointsOf } from "@autograder/shared";
 import { type CriterionRow, clampPoints, emptyCriterion, type ProblemCard } from "./draft.ts";
 
-/** One problem in the editor: its prompt, its correct answer, and its rubric. */
 export function ProblemEditor(props: {
   readonly number: number;
   readonly problem: ProblemCard;

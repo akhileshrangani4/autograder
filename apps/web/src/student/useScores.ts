@@ -5,8 +5,11 @@ import type { Scores } from "./progress.ts";
 
 const SHOW_ARRIVAL_MS = 5000;
 
-/** A score that has just come in, for the problem with this number. */
-export type Arrival = { readonly number: number; readonly score: number; readonly points: number };
+export type Arrival = {
+  readonly problemNumber: number;
+  readonly score: number;
+  readonly points: number;
+};
 
 /**
  * The student's scores, kept up to date over a held-open connection. `arrival` is set for a
@@ -37,7 +40,7 @@ export function useScores(studentId: string, problems: StudentAssignment["proble
       const index = latestProblems.current.findIndex((problem) => problem.id === score.problemId);
       const problem = latestProblems.current[index];
       if (problem === undefined) return;
-      setArrival({ number: index + 1, score: score.score, points: problem.points });
+      setArrival({ problemNumber: index + 1, score: score.score, points: problem.points });
     }
     return follow(studentId, (client) => client.student.scores(), onScore);
   }, [studentId]);
@@ -48,8 +51,7 @@ export function useScores(studentId: string, problems: StudentAssignment["proble
     return () => clearTimeout(timer);
   }, [arrival]);
 
-  /** Records work the student has just handed in, until its score arrives. */
-  function handedInNow(receipt: StudentScore) {
+  function recordHandIn(receipt: StudentScore) {
     handedIn.current.add(receipt.problemId);
     // The live connection may already have brought the score. Never overwrite it with less.
     setScores((before) => {
@@ -58,5 +60,5 @@ export function useScores(studentId: string, problems: StudentAssignment["proble
     });
   }
 
-  return { scores, arrival, handedInNow };
+  return { scores, arrival, recordHandIn };
 }

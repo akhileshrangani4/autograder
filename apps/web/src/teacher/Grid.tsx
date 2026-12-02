@@ -3,7 +3,6 @@ import { averageOf, cellKey, type Grades, studentTotal, toneOf } from "./report.
 
 type Column = { readonly id: string; readonly prompt: string; readonly points: number };
 
-/** The report's table: one row for each student and one column for each problem. */
 export function Grid(props: {
   readonly published: boolean;
   readonly rows: Roster;

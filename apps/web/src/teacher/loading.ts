@@ -26,7 +26,7 @@ export function useAssignment(token: string, id: AssignmentId) {
   return [assignment, setAssignment] as const;
 }
 
-/** The students in an assignment. Students keep joining, so the list is read again every 3 seconds. */
+/** The students in an assignment. Students keep joining, so the list is read again every few seconds. */
 export function useRoster(token: string, id: AssignmentId) {
   const [roster, setRoster] = useState<Roster>([]);
 

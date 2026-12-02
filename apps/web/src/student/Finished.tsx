@@ -1,7 +1,6 @@
 import type { StudentAssignment, StudentScore } from "@autograder/shared";
 import { type Scores, total } from "./progress.ts";
 
-/** What a student sees once every problem is handed in: each score, and the total. */
 export function Finished(props: {
   readonly assignment: StudentAssignment;
   readonly scores: Scores;
