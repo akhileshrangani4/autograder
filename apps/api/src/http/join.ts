@@ -14,7 +14,6 @@ import { HttpApiBuilder } from "effect/http-api";
 import { Db } from "../data/database.ts";
 import { assignments, students } from "../data/schema.ts";
 
-/** How a student gets in: the join code, then a name. These endpoints need no key. */
 export const JoinHandlers = HttpApiBuilder.group(
   Api,
   "join",

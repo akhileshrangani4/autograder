@@ -29,8 +29,7 @@ export const ReviewHandlers = HttpApiBuilder.group(
     const changes = yield* Changes;
     const writer = yield* Writer;
 
-    /** The submission, only if it belongs to an assignment of the teacher who is asking. */
-    const find = Effect.fn(function* (params: {
+    const findOwned = Effect.fn(function* (params: {
       readonly id: AssignmentId;
       readonly submissionId: string;
     }) {
@@ -69,9 +68,8 @@ export const ReviewHandlers = HttpApiBuilder.group(
       return found;
     });
 
-    type Found = Effect.Success<ReturnType<typeof find>>;
+    type Found = Effect.Success<ReturnType<typeof findOwned>>;
 
-    /** Tells the student and the report where the submission now stands. */
     const announce = (found: Found, state: LiveState, score: number | null) =>
       changes.announce({
         submissionId: found.submissionId,
@@ -83,7 +81,6 @@ export const ReviewHandlers = HttpApiBuilder.group(
         needsReview: false,
       });
 
-    /** What the teacher is sent: the submission and its whiteboard image. The rubric travels with the assignment. */
     const detail = Effect.fn(function* (found: Found) {
       let png: string | null = null;
       if (found.imageKey !== null) {
@@ -105,12 +102,12 @@ export const ReviewHandlers = HttpApiBuilder.group(
 
     return handlers.handleAll({
       open: Effect.fn(function* ({ params }) {
-        const found = yield* find(params);
+        const found = yield* findOwned(params);
         return yield* detail(found);
       }),
 
       score: Effect.fn(function* ({ params, payload }) {
-        const found = yield* find(params);
+        const found = yield* findOwned(params);
         if (payload.score > pointsOf(found.rubric)) return yield* new ScoreTooHigh();
         // A worker still grading this finds the state changed and drops its own result.
         const graded = {
@@ -129,7 +126,7 @@ export const ReviewHandlers = HttpApiBuilder.group(
       }),
 
       note: Effect.fn(function* ({ params }) {
-        const found = yield* find(params);
+        const found = yield* findOwned(params);
         if (found.note !== null) return { note: found.note };
         if (found.imageKey === null) return yield* new NothingToGrade();
         const png = yield* images.get(found.imageKey);
@@ -146,7 +143,7 @@ export const ReviewHandlers = HttpApiBuilder.group(
       }),
 
       regrade: Effect.fn(function* ({ params }) {
-        const found = yield* find(params);
+        const found = yield* findOwned(params);
         if (found.imageKey === null) return yield* new NothingToGrade();
         // Back in line as if just handed in. A worker still holding it drops its own result.
         const queued = {
@@ -166,7 +163,7 @@ export const ReviewHandlers = HttpApiBuilder.group(
       }),
 
       reset: Effect.fn(function* ({ params }) {
-        const found = yield* find(params);
+        const found = yield* findOwned(params);
         yield* db
           .delete(submissions)
           .where(eq(submissions.id, found.submissionId))
