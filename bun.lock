@@ -40,6 +40,13 @@
         "vite": "~8.4.1",
       },
     },
+    "loadtest": {
+      "name": "@autograder/loadtest",
+      "dependencies": {
+        "@autograder/shared": "workspace:*",
+        "effect": "~4.1.7",
+      },
+    },
     "packages/shared": {
       "name": "@autograder/shared",
       "dependencies": {
@@ -49,6 +56,8 @@
   },
   "packages": {
     "@autograder/api": ["@autograder/api@workspace:apps/api"],
+
+    "@autograder/loadtest": ["@autograder/loadtest@workspace:loadtest"],
 
     "@autograder/shared": ["@autograder/shared@workspace:packages/shared"],
 

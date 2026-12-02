@@ -1,0 +1,9 @@
+{
+  "name": "@autograder/loadtest",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@autograder/shared": "workspace:*",
+    "effect": "~4.1.7"
+  }
+}

@@ -238,7 +238,7 @@ export class LoadTestApi extends HttpApiGroup.make("loadTest").add(
   }),
 ) {}
 
-/** Every endpoint the server offers. The web app and the load test build typed clients from it. */
+/** Every endpoint the server offers. The web app builds its typed client from it. */
 export class Api extends HttpApi.make("autograder")
   .add(SystemApi)
   .add(TeachersApi)
