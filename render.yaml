@@ -16,6 +16,8 @@ services:
     plan: 1c-2g
     numInstances: 2
     buildCommand: bun install --frozen-lockfile
+    # Runs once for each deploy, before any instance starts.
+    preDeployCommand: bun apps/api/src/migrate-main.ts
     startCommand: bun apps/api/src/main.ts
     healthCheckPath: /health
     envVars:
