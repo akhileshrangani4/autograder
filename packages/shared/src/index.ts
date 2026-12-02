@@ -1,36 +1,12 @@
 export {
-  AlreadyPublished,
   Api,
-  AssignmentLocked,
-  AssignmentNotFound,
   AssignmentsApi,
-  ClassFull,
-  ClassListNotFound,
   ClassListsApi,
-  CurrentStudent,
-  CurrentTeacher,
-  DatabaseUnavailable,
-  InvalidImage,
   JoinApi,
-  JoinCodeNotFound,
-  NameInUse,
-  NothingToGrade,
-  NotOnList,
-  ProblemNotFound,
   ReviewApi,
-  ScoreTooHigh,
   StudentApi,
-  StudentAuth,
-  StudentNotFound,
-  SubmissionNotFound,
   SystemApi,
-  Teacher,
-  TeacherAuth,
-  TeacherId,
   TeachersApi,
-  TooManyRequests,
-  Unauthorized,
-  WritingFailed,
 } from "./api.ts";
 export {
   Assignment,
@@ -48,7 +24,35 @@ export {
   RubricCriterion,
   WritingRequest,
 } from "./assignment.ts";
+export {
+  CurrentStudent,
+  CurrentTeacher,
+  StudentAuth,
+  Teacher,
+  TeacherAuth,
+  TeacherId,
+} from "./auth.ts";
 export { ClassList, ClassListDraft, ClassListId, MAX_STUDENTS, nameKey } from "./class-list.ts";
+export {
+  AlreadyPublished,
+  AssignmentLocked,
+  AssignmentNotFound,
+  ClassFull,
+  ClassListNotFound,
+  DatabaseUnavailable,
+  InvalidImage,
+  JoinCodeNotFound,
+  NameInUse,
+  NothingToGrade,
+  NotOnList,
+  ProblemNotFound,
+  ScoreTooHigh,
+  StudentNotFound,
+  SubmissionNotFound,
+  TooManyRequests,
+  Unauthorized,
+  WritingFailed,
+} from "./errors.ts";
 export { type GradedWork, Insights, MissedStep, mostMissed } from "./insights.ts";
 export { formatJoinCode, parseJoinCode } from "./join-code.ts";
 export {
