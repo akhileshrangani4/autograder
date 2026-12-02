@@ -1,5 +1,5 @@
 import { Api, StudentAuth, TeacherAuth } from "@autograder/shared";
-import { Effect, Layer, type Result } from "effect";
+import { Effect, Fiber, Layer, type Result, Schedule, Stream } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { HttpApiClient, HttpApiMiddleware } from "effect/http-api";
 
@@ -38,4 +38,28 @@ export function call<A, E>(
     Effect.result,
     Effect.runPromise,
   );
+}
+
+/**
+ * Holds a connection open and passes on each event the server sends, until the returned
+ * function is called. If the connection drops it is opened again, and the server starts each
+ * connection with the current state, so nothing is missed.
+ */
+export function follow<A, E, E2>(
+  key: string,
+  open: (client: Client) => Effect.Effect<Stream.Stream<A, E>, E2>,
+  onEvent: (event: A) => void,
+): () => void {
+  const listening = makeClient.pipe(
+    Effect.flatMap(open),
+    Effect.flatMap(Stream.runForEach((event) => Effect.sync(() => onEvent(event)))),
+    Effect.ignore,
+    Effect.repeat(Schedule.spaced("2 seconds")),
+    Effect.provide(services(key)),
+    Effect.provideService(HttpClient.TracerPropagationEnabled, false),
+  );
+  const fiber = Effect.runFork(listening);
+  return () => {
+    Effect.runFork(Fiber.interrupt(fiber));
+  };
 }

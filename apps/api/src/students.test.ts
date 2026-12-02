@@ -121,7 +121,7 @@ test("a joined student sees the prompts but never the answer or the rubric", asy
   expect(JSON.parse(text)).toMatchObject({
     title: "Linear equations",
     studentName: "Maya",
-    problems: [{ prompt: "Solve for x: 3x + 5 = 20" }],
+    problems: [{ prompt: "Solve for x: 3x + 5 = 20", points: 1 }],
   });
   expect(text).not.toContain("x = 5");
   expect(text).not.toContain("rubric");

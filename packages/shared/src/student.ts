@@ -51,7 +51,14 @@ export type JoinedStudent = typeof JoinedStudent.Type;
 export const StudentAssignment = Schema.Struct({
   title: Schema.String,
   studentName: Schema.String,
-  problems: Schema.Array(Schema.Struct({ id: Schema.String, prompt: Schema.String })),
+  problems: Schema.Array(
+    Schema.Struct({
+      id: Schema.String,
+      prompt: Schema.String,
+      /** The most the problem is worth, so a score can be shown as "2 / 3". */
+      points: Schema.Number,
+    }),
+  ),
 });
 export type StudentAssignment = typeof StudentAssignment.Type;
 
