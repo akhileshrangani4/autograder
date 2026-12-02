@@ -1,7 +1,8 @@
 import type { RubricCriterion } from "@autograder/shared";
 import { and, asc, eq, inArray, lt } from "drizzle-orm";
 import { Cause, type Duration, Effect, Queue, Schedule } from "effect";
-import { Db, Wake } from "./database.ts";
+import { Changes } from "./changes.ts";
+import { Db } from "./database.ts";
 import { Grader, GraderError } from "./grader.ts";
 import { ImageStore } from "./image-store.ts";
 import { problems, submissions } from "./schema.ts";
@@ -32,11 +33,21 @@ export const defaultSettings: WorkerSettings = {
 
 type Job = {
   readonly id: string;
+  readonly assignmentId: string;
+  readonly studentId: string;
+  readonly problemId: string;
   readonly claimedAt: Date;
   readonly imageKey: string | null;
   readonly prompt: string;
   readonly answer: string;
   readonly rubric: readonly RubricCriterion[];
+};
+
+type Outcome = {
+  readonly state: "graded" | "failed";
+  readonly score: number | null;
+  readonly criteria: Grade["criteria"] | null;
+  readonly needsReview: boolean;
 };
 
 /**
@@ -46,7 +57,7 @@ type Job = {
 export const runWorker = Effect.fn(function* (overrides: Partial<WorkerSettings> = {}) {
   const settings = { ...defaultSettings, ...overrides };
   const db = yield* Db;
-  const wake = yield* Wake;
+  const changes = yield* Changes;
   const images = yield* ImageStore;
   const grader = yield* Grader;
 
@@ -76,6 +87,9 @@ export const runWorker = Effect.fn(function* (overrides: Partial<WorkerSettings>
     const rows = yield* db
       .select({
         id: submissions.id,
+        assignmentId: problems.assignmentId,
+        studentId: submissions.studentId,
+        problemId: submissions.problemId,
         imageKey: submissions.imageKey,
         prompt: problems.prompt,
         answer: problems.answer,
@@ -88,18 +102,11 @@ export const runWorker = Effect.fn(function* (overrides: Partial<WorkerSettings>
   });
 
   // Saves the outcome only if this worker still holds the claim. If the submission was taken
-  // back and given to another worker, this write changes nothing.
-  const finish = (job: Job, grade: Grade | undefined) => {
-    let outcome: Partial<typeof submissions.$inferInsert> = { state: "failed" };
-    if (grade !== undefined) {
-      outcome = {
-        state: "graded",
-        score: grade.score,
-        criteria: grade.criteria,
-        needsReview: grade.needsReview,
-      };
-    }
-    return db
+  // back and given to another worker, this write changes nothing and nobody is told.
+  const finish = Effect.fn(function* (job: Job, grade: Grade | undefined) {
+    let outcome: Outcome = { state: "failed", score: null, criteria: null, needsReview: false };
+    if (grade !== undefined) outcome = { state: "graded", ...grade };
+    const saved = yield* db
       .update(submissions)
       .set(outcome)
       .where(
@@ -108,8 +115,19 @@ export const runWorker = Effect.fn(function* (overrides: Partial<WorkerSettings>
           eq(submissions.state, "grading"),
           eq(submissions.claimedAt, job.claimedAt),
         ),
-      );
-  };
+      )
+      .returning({ id: submissions.id });
+    if (saved.length === 0) return;
+    yield* changes.announce({
+      submissionId: job.id,
+      assignmentId: job.assignmentId,
+      studentId: job.studentId,
+      problemId: job.problemId,
+      state: outcome.state,
+      score: outcome.score,
+      needsReview: outcome.needsReview,
+    });
+  });
 
   const timedOut = () => Effect.fail(new GraderError({ reason: "timed out", retryable: true }));
 
@@ -161,13 +179,8 @@ export const runWorker = Effect.fn(function* (overrides: Partial<WorkerSettings>
   const nudges = yield* Queue.sliding<void>(1);
   const nudge = Queue.offer(nudges, undefined);
 
-  // Postgres wakes the worker when a submission is saved. If the connection drops, listen again.
-  yield* Effect.scoped(
-    Effect.gen(function* () {
-      const wakes = yield* wake.listen;
-      yield* Queue.take(wakes).pipe(Effect.andThen(nudge), Effect.forever);
-    }),
-  ).pipe(Effect.ignore, Effect.repeat(Schedule.spaced(settings.lookEvery)), Effect.forkChild);
+  // Postgres wakes the worker when a submission is saved.
+  yield* changes.follow(() => nudge).pipe(Effect.forkChild);
 
   // Waking can be missed, so the worker also looks on a timer, and takes back stale work then.
   yield* takeBackStale.pipe(

@@ -75,6 +75,27 @@ export type SubmissionRequest = typeof SubmissionRequest.Type;
 export const SubmissionState = Schema.Literals(["queued", "grading", "graded", "failed"]);
 export type SubmissionState = typeof SubmissionState.Type;
 
+/** One problem's progress, as pushed to the student: the state and the score, nothing more. */
+export const StudentScore = Schema.Struct({
+  problemId: Schema.String,
+  state: SubmissionState,
+  /** Null until graded. */
+  score: Schema.NullOr(Schema.Number),
+});
+export type StudentScore = typeof StudentScore.Type;
+
+/** One submission's progress, as pushed to the teacher's report. */
+export const GradeUpdate = Schema.Struct({
+  submissionId: Schema.String,
+  studentId: StudentId,
+  problemId: Schema.String,
+  state: SubmissionState,
+  score: Schema.NullOr(Schema.Number),
+  /** True when the model was unsure and the teacher should look. */
+  needsReview: Schema.Boolean,
+});
+export type GradeUpdate = typeof GradeUpdate.Type;
+
 /** What the student gets back at once. The score arrives later. */
 export const SubmissionReceipt = Schema.Struct({
   submissionId: Schema.String,

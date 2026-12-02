@@ -43,6 +43,7 @@ export { ClassList, ClassListDraft, ClassListId, MAX_STUDENTS } from "./class-li
 export { formatJoinCode, parseJoinCode } from "./join-code.ts";
 export {
   AddMeRequest,
+  GradeUpdate,
   JoinCode,
   JoinedStudent,
   JoinInfo,
@@ -53,6 +54,7 @@ export {
   StudentAssignment,
   StudentId,
   StudentName,
+  StudentScore,
   SubmissionReceipt,
   SubmissionRequest,
   SubmissionState,

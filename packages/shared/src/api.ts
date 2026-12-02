@@ -4,6 +4,7 @@ import {
   HttpApiEndpoint,
   HttpApiGroup,
   HttpApiMiddleware,
+  HttpApiSchema,
   HttpApiSecurity,
 } from "effect/http-api";
 import {
@@ -16,6 +17,7 @@ import {
 import { ClassList, ClassListDraft } from "./class-list.ts";
 import {
   AddMeRequest,
+  GradeUpdate,
   JoinCode,
   JoinedStudent,
   JoinInfo,
@@ -23,9 +25,13 @@ import {
   Roster,
   StudentAssignment,
   StudentId,
+  StudentScore,
   SubmissionReceipt,
   SubmissionRequest,
 } from "./student.ts";
+
+/** How often a held-open connection sends a comment line, so proxies do not close it as idle. */
+const KEEP_ALIVE = "15 seconds";
 
 /** The API cannot reach its database right now. */
 export class DatabaseUnavailable extends Schema.TaggedError<DatabaseUnavailable>()(
@@ -201,6 +207,12 @@ export class AssignmentsApi extends HttpApiGroup.make("assignments")
       success: Roster,
       error: AssignmentNotFound,
     }),
+    // Held open. Sends every submission as it stands now, then each change as it happens.
+    HttpApiEndpoint.get("grades", "/:id/grades", {
+      params: { id: AssignmentId },
+      success: HttpApiSchema.StreamSse({ data: GradeUpdate, keepAlive: KEEP_ALIVE }),
+      error: AssignmentNotFound,
+    }),
     // Puts a waiting student on the list, so they can join.
     HttpApiEndpoint.post("addStudent", "/:id/students/:studentId/add", {
       params: { id: AssignmentId, studentId: StudentId },
@@ -247,6 +259,10 @@ export class JoinApi extends HttpApiGroup.make("join")
 export class StudentApi extends HttpApiGroup.make("student")
   .add(
     HttpApiEndpoint.get("assignment", "/assignment", { success: StudentAssignment }),
+    // Held open. Sends the student's scores as they stand now, then each one as it arrives.
+    HttpApiEndpoint.get("scores", "/scores", {
+      success: HttpApiSchema.StreamSse({ data: StudentScore, keepAlive: KEEP_ALIVE }),
+    }),
     // One attempt per problem. Sending again returns the first receipt and changes nothing.
     HttpApiEndpoint.post("submit", "/problems/:problemId/submission", {
       params: { problemId: Schema.String.check(Schema.isUUID()) },

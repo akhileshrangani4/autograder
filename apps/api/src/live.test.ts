@@ -1,0 +1,158 @@
+import { afterAll, expect, test } from "bun:test";
+import { Assignment, JoinedStudent, StudentAssignment } from "@autograder/shared";
+import { Effect, Fiber, Layer, ManagedRuntime, Schema } from "effect";
+import { HttpRouter, HttpServer } from "effect/http";
+import { Changes } from "./changes.ts";
+import { Db } from "./database.ts";
+import { Grader } from "./grader.ts";
+import { ImageStore } from "./image-store.ts";
+import { AppLayer, Routes } from "./routes.ts";
+import { runWorker } from "./worker.ts";
+
+// These tests need the local Postgres: `bun run db:up`.
+
+const { handler, dispose } = HttpRouter.toWebHandler(
+  Routes.pipe(Layer.provide(AppLayer), Layer.provide(HttpServer.layerServices)),
+);
+const runtime = ManagedRuntime.make(Layer.mergeAll(Db.layer, Changes.layer, ImageStore.layerDisk));
+
+afterAll(async () => {
+  await dispose();
+  await runtime.dispose();
+});
+
+const PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+function call(method: string, path: string, token?: string, body?: unknown): Promise<Response> {
+  const headers = new Headers({ "Content-Type": "application/json" });
+  if (token !== undefined) headers.set("Authorization", `Bearer ${token}`);
+  const init: RequestInit = { method, headers };
+  if (body !== undefined) init.body = JSON.stringify(body);
+  return handler(new Request(`http://localhost${path}`, init));
+}
+
+async function json(method: string, path: string, token?: string, body?: unknown) {
+  const response = await call(method, path, token, body);
+  expect(response.status).toBe(200);
+  return response.json();
+}
+
+/** A published two-problem assignment with Maya joined. */
+async function classroom() {
+  const { token } = Schema.decodeUnknownSync(Schema.Struct({ token: Schema.String }))(
+    await json("POST", "/teachers"),
+  );
+  const problem = (prompt: string) => ({
+    prompt,
+    answer: "x = 5",
+    rubric: [{ description: "States x = 5", points: 2 }],
+  });
+  const draft = { title: "Linear equations", problems: [problem("One"), problem("Two")] };
+  const { id } = Schema.decodeUnknownSync(Assignment)(
+    await json("POST", "/assignments", token, draft),
+  );
+  const { joinCode } = Schema.decodeUnknownSync(Assignment)(
+    await json("POST", `/assignments/${id}/publish`, token, { joinMode: "open" }),
+  );
+  const maya = Schema.decodeUnknownSync(JoinedStudent)(
+    await json("POST", `/join/${joinCode}`, undefined, { name: "Maya", resume: false }),
+  );
+  const assignment = Schema.decodeUnknownSync(StudentAssignment)(
+    await json("GET", "/student/assignment", maya.studentId),
+  );
+  const [first, second] = assignment.problems.map((item) => item.id);
+  return { token, id, studentId: maya.studentId, first: first ?? "", second: second ?? "" };
+}
+
+function submit(studentId: string, problemId: string, body: unknown) {
+  return json("POST", `/student/problems/${problemId}/submission`, studentId, body);
+}
+
+/** Opens a held-open connection and hands back its events one at a time. */
+async function listen(path: string, token: string) {
+  const response = await call("GET", path, token);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toContain("text/event-stream");
+  const reader = response.body?.getReader();
+  if (reader === undefined) throw new Error("The connection has no body");
+  const decoder = new TextDecoder();
+  let unread = "";
+  const next = async (): Promise<unknown> => {
+    while (true) {
+      const end = unread.indexOf("\n\n");
+      if (end >= 0) {
+        const event = unread.slice(0, end);
+        unread = unread.slice(end + 2);
+        const data = event.split("\n").find((line) => line.startsWith("data:"));
+        if (data !== undefined) return JSON.parse(data.slice(5));
+        continue;
+      }
+      const chunk = await reader.read();
+      if (chunk.done) throw new Error("The connection closed");
+      unread += decoder.decode(chunk.value, { stream: true });
+    }
+  };
+  return { next, close: () => reader.cancel() };
+}
+
+test("a student's connection gets the score as soon as the worker has graded", async () => {
+  const { studentId, first } = await classroom();
+  const scores = await listen("/student/scores", studentId);
+  const worker = runtime.runFork(
+    runWorker({ lookEvery: "1 minute" }).pipe(Effect.provide(Grader.layerFake())),
+  );
+  await submit(studentId, first, { blank: false, png: PNG });
+
+  // The waiting state may or may not be seen first, depending on how fast the worker is.
+  let latest = await scores.next();
+  if (!Bun.deepEquals(latest, { problemId: first, state: "graded", score: 2 })) {
+    expect(latest).toEqual({ problemId: first, state: "queued", score: null });
+    latest = await scores.next();
+  }
+  expect(latest).toEqual({ problemId: first, state: "graded", score: 2 });
+  await scores.close();
+  await runtime.runPromise(Fiber.interrupt(worker));
+});
+
+test("a student who reconnects first gets every score they already have", async () => {
+  const { studentId, first, second } = await classroom();
+  await submit(studentId, first, { blank: true });
+
+  const scores = await listen("/student/scores", studentId);
+  expect(await scores.next()).toEqual({ problemId: first, state: "graded", score: 0 });
+  await submit(studentId, second, { blank: true });
+  expect(await scores.next()).toEqual({ problemId: second, state: "graded", score: 0 });
+  await scores.close();
+});
+
+test("a student's connection carries no other student's scores", async () => {
+  const maya = await classroom();
+  const other = await classroom();
+  const scores = await listen("/student/scores", maya.studentId);
+  await submit(other.studentId, other.first, { blank: true });
+  await submit(maya.studentId, maya.first, { blank: true });
+
+  expect(await scores.next()).toEqual({ problemId: maya.first, state: "graded", score: 0 });
+  await scores.close();
+});
+
+test("the teacher's connection gets each submission in their assignment, and only theirs", async () => {
+  const mine = await classroom();
+  const other = await classroom();
+  const grades = await listen(`/assignments/${mine.id}/grades`, mine.token);
+  await submit(other.studentId, other.first, { blank: true });
+  await submit(mine.studentId, mine.first, { blank: true });
+
+  expect(await grades.next()).toMatchObject({
+    studentId: mine.studentId,
+    problemId: mine.first,
+    state: "graded",
+    score: 0,
+    needsReview: false,
+  });
+  await grades.close();
+
+  const denied = await call("GET", `/assignments/${other.id}/grades`, mine.token);
+  expect(denied.status).toBe(404);
+});
