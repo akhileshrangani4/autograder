@@ -2,6 +2,7 @@ import {
   Api,
   type AssignmentId,
   CurrentTeacher,
+  NothingToGrade,
   ScoreTooHigh,
   type SubmissionDetail,
   SubmissionNotFound,
@@ -119,6 +120,35 @@ export const ReviewHandlers = HttpApiBuilder.group(
         return detail(scored, yield* pngOf(found.imageKey));
       }),
 
+      regrade: Effect.fn(function* ({ params }) {
+        const teacher = yield* CurrentTeacher;
+        const found = yield* find(teacher.id, params.id, params.submissionId);
+        if (found.imageKey === null) return yield* new NothingToGrade();
+        // Back in line as if just handed in. A worker still holding it drops its own result.
+        const queued = {
+          state: "queued" as const,
+          score: null,
+          criteria: null,
+          needsReview: false,
+          overridden: false,
+        };
+        yield* db
+          .update(submissions)
+          .set({ ...queued, claimedAt: null, requeued: false })
+          .where(eq(submissions.id, found.submissionId))
+          .pipe(Effect.orDie);
+        yield* changes.announce({
+          submissionId: found.submissionId,
+          assignmentId: params.id,
+          studentId: found.studentId,
+          problemId: found.problemId,
+          state: "queued",
+          score: null,
+          needsReview: false,
+        });
+        return detail({ ...found, ...queued }, yield* pngOf(found.imageKey));
+      }),
+
       reset: Effect.fn(function* ({ params }) {
         const teacher = yield* CurrentTeacher;
         const found = yield* find(teacher.id, params.id, params.submissionId);
@@ -126,7 +156,6 @@ export const ReviewHandlers = HttpApiBuilder.group(
           .delete(submissions)
           .where(eq(submissions.id, found.submissionId))
           .pipe(Effect.orDie);
-        if (found.imageKey !== null) yield* images.remove(found.imageKey);
         yield* changes.announce({
           submissionId: found.submissionId,
           assignmentId: params.id,
@@ -136,6 +165,8 @@ export const ReviewHandlers = HttpApiBuilder.group(
           score: null,
           needsReview: false,
         });
+        // The attempt is already gone. An image that will not delete is only left behind.
+        if (found.imageKey !== null) yield* Effect.exit(images.remove(found.imageKey));
       }),
     });
   }),

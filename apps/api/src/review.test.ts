@@ -143,11 +143,20 @@ test("after a reset the attempt is gone and the student can hand the problem in 
   expect(again.state).toBe("queued");
 });
 
-test("a teacher cannot open, score or reset another teacher's submission", async () => {
+test("a submission sent to be graded again goes back in line with its score cleared", async () => {
+  const { token, path } = await handedIn();
+  await json("POST", `${path}/score`, token, { score: 1 });
+  const again = await json("POST", `${path}/regrade`, token);
+  expect(again).toMatchObject({ state: "queued", score: null, overridden: false, png: PNG });
+  expect(await json("GET", path, token)).toMatchObject({ state: "queued", score: null });
+});
+
+test("a teacher cannot open, score, regrade or reset another teacher's submission", async () => {
   const mine = await handedIn();
   const theirs = await handedIn();
   expect((await call("GET", theirs.path, mine.token)).status).toBe(404);
   expect((await call("POST", `${theirs.path}/score`, mine.token, { score: 1 })).status).toBe(404);
   expect((await call("POST", `${theirs.path}/reset`, mine.token)).status).toBe(404);
+  expect((await call("POST", `${theirs.path}/regrade`, mine.token)).status).toBe(404);
   expect((await call("GET", theirs.path)).status).toBe(401);
 });

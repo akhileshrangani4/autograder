@@ -178,3 +178,55 @@ test("when the teacher resets an attempt, the student and the report hear of it 
   await scores.close();
   await grades.close();
 });
+
+/** A worker whose model takes a moment, so the teacher can act while it is still grading. */
+function slowWorker() {
+  const slow = Grader.layerFake((request) =>
+    Effect.sleep("300 millis").pipe(
+      Effect.as(request.rubric.map((criterion) => ({ id: criterion.id, probability: 0.9 }))),
+    ),
+  );
+  return runtime.runFork(runWorker({ lookEvery: "1 minute" }).pipe(Effect.provide(slow)));
+}
+
+/** Hands in work and returns once a worker is grading it. */
+async function beingGraded() {
+  const room = await classroom();
+  const grades = await listen(`/assignments/${room.id}/grades`, room.token);
+  const worker = slowWorker();
+  const receipt = Schema.decodeUnknownSync(Schema.Struct({ submissionId: Schema.String }))(
+    await submit(room.studentId, room.first, { blank: false, png: PNG }),
+  );
+  expect(await grades.next()).toMatchObject({ state: "queued" });
+  const path = `/assignments/${room.id}/submissions/${receipt.submissionId}`;
+  const state = async () =>
+    Schema.decodeUnknownSync(Schema.Struct({ state: Schema.String }))(
+      await json("GET", path, room.token),
+    ).state;
+  while ((await state()) !== "grading") await Bun.sleep(20);
+  return { ...room, grades, worker, path };
+}
+
+test("a score the teacher sets while the model is still grading is not replaced by the model's", async () => {
+  const { token, grades, worker, path } = await beingGraded();
+  await json("POST", `${path}/score`, token, { score: 1 });
+  expect(await grades.next()).toMatchObject({ state: "graded", score: 1 });
+
+  await Bun.sleep(600);
+  expect(await json("GET", path, token)).toMatchObject({ score: 1, overridden: true });
+  await runtime.runPromise(Fiber.interrupt(worker));
+  await grades.close();
+});
+
+test("an attempt reset while the model is still grading stays reset", async () => {
+  const { token, studentId, first, grades, worker, path } = await beingGraded();
+  expect((await call("POST", `${path}/reset`, token)).status).toBe(204);
+  expect(await grades.next()).toMatchObject({ state: "reset" });
+
+  await Bun.sleep(600);
+  expect((await call("GET", path, token)).status).toBe(404);
+  await runtime.runPromise(Fiber.interrupt(worker));
+  // The student is free to hand the problem in again.
+  expect(await submit(studentId, first, { blank: true })).toMatchObject({ state: "graded" });
+  await grades.close();
+});

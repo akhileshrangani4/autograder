@@ -142,6 +142,13 @@ export class ScoreTooHigh extends Schema.TaggedError<ScoreTooHigh>()(
   { httpApiStatus: 400 },
 ) {}
 
+/** A blank submission has no whiteboard for the model to read. */
+export class NothingToGrade extends Schema.TaggedError<NothingToGrade>()(
+  "NothingToGrade",
+  {},
+  { httpApiStatus: 409 },
+) {}
+
 /** The upload is not a PNG image. */
 export class InvalidImage extends Schema.TaggedError<InvalidImage>()(
   "InvalidImage",
@@ -340,6 +347,12 @@ export class ReviewApi extends HttpApiGroup.make("review")
       payload: ScoreOverride,
       success: SubmissionDetail,
       error: [SubmissionNotFound, ScoreTooHigh],
+    }),
+    // Sends the same whiteboard to the model again, for a grade that failed or looks wrong.
+    HttpApiEndpoint.post("regrade", "/:id/submissions/:submissionId/regrade", {
+      params: SubmissionParams,
+      success: SubmissionDetail,
+      error: [SubmissionNotFound, NothingToGrade],
     }),
     // Clears the attempt, so the student may hand the problem in again.
     HttpApiEndpoint.post("reset", "/:id/submissions/:submissionId/reset", {
