@@ -126,7 +126,7 @@ test("a submission the model refuses is marked failed after one call", async () 
   expect(calls).toBe(1);
 });
 
-test("a call that fails in a way that can pass is tried again, twice at most", async () => {
+test("a call that fails in a way that can pass is tried again, three times at most", async () => {
   const recovers = await submitted();
   const never = await submitted();
   const calls = new Map<string, number>();
@@ -143,7 +143,7 @@ test("a call that fails in a way that can pass is tried again, twice at most", a
 
   expect(recovered).toMatchObject({ state: "graded", score: 3, needsReview: false });
   expect(gaveUp.state).toBe("failed");
-  expect(calls.get(never.prompt)).toBe(3);
+  expect(calls.get(never.prompt)).toBe(4);
 });
 
 test("a model call that takes too long is cut off, and the submission fails", async () => {
