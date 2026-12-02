@@ -11,15 +11,22 @@ import {
   StudentId,
   StudentNotFound,
   type TeacherId,
+  TooManyRequests,
+  WritingFailed,
 } from "@autograder/shared";
 import { and, asc, count, desc, eq } from "drizzle-orm";
-import { Effect, Layer, Stream } from "effect";
+import { Effect, Layer, Option, Stream } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { Db } from "./database.ts";
+import { allow, type Uses } from "./hourly-limit.ts";
 import { newJoinCode } from "./join-code.ts";
 import { LiveUpdates } from "./live.ts";
 import { assignments, classLists, problems, students, submissions } from "./schema.ts";
 import { TeacherAuthLayer } from "./teachers.ts";
+import { Writer } from "./writer.ts";
+
+/** How many times one address may ask the AI to write in an hour. */
+export const WRITES_PER_HOUR = 20;
 
 /** The rows for an assignment's problems. Each rubric line gets a fresh id. */
 function problemRows(assignmentId: string, draft: AssignmentDraft) {
@@ -44,6 +51,9 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
   Effect.fn(function* (handlers) {
     const db = yield* Db;
     const live = yield* LiveUpdates;
+    const writer = yield* Writer;
+    // Kept in memory: it resets when the API restarts, which only ever loosens the limit.
+    const writes: Uses = new Map();
 
     const load = Effect.fn(function* (teacherId: TeacherId, id: AssignmentId) {
       const owned = yield* db
@@ -123,6 +133,19 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
           )
           .pipe(Effect.orDie);
         return yield* load(teacher.id, id).pipe(Effect.orDie);
+      }),
+
+      write: Effect.fn(function* ({ payload, request }) {
+        // Teacher links are free to make, so the limit is per address, not per teacher.
+        const forwarded = request.headers["x-forwarded-for"]?.split(",")[0]?.trim();
+        const address = forwarded ?? Option.getOrElse(request.remoteAddress, () => "unknown");
+        if (!allow(writes, address, WRITES_PER_HOUR, Date.now())) {
+          return yield* new TooManyRequests();
+        }
+        return yield* writer.write(payload).pipe(
+          Effect.tapError((error) => Effect.logWarning("Could not write a draft", error.reason)),
+          Effect.mapError(() => new WritingFailed()),
+        );
       }),
 
       list: Effect.fn(function* () {

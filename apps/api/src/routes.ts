@@ -10,6 +10,7 @@ import { LiveUpdates } from "./live.ts";
 import { JoinHandlers, StudentHandlers } from "./students.ts";
 import { SystemHandlers } from "./system.ts";
 import { TeachersHandlers } from "./teachers.ts";
+import { Writer } from "./writer.ts";
 
 /** Every HTTP route, still needing a database and an HTTP server to run on. */
 export const Routes = HttpApiBuilder.layer(Api).pipe(
@@ -25,5 +26,8 @@ export const Routes = HttpApiBuilder.layer(Api).pipe(
 
 const Stores = Layer.mergeAll(Db.layer, Changes.layer, ImageStore.layerDisk);
 
-/** What the routes need to run: the database, submission changes, and an image store. */
-export const AppLayer = Layer.provideMerge(LiveUpdates.layer, Stores);
+/** Everything the routes need except the AI writer, which tests replace with a stand-in. */
+export const CoreLayer = Layer.provideMerge(LiveUpdates.layer, Stores);
+
+/** What the routes need to run. */
+export const AppLayer = Layer.mergeAll(CoreLayer, Writer.layerLive);

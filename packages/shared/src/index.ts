@@ -24,7 +24,9 @@ export {
   TeacherAuth,
   TeacherId,
   TeachersApi,
+  TooManyRequests,
   Unauthorized,
+  WritingFailed,
 } from "./api.ts";
 export {
   Assignment,
@@ -35,9 +37,11 @@ export {
   MAX_CRITERIA,
   MAX_POINTS,
   MAX_PROBLEMS,
+  MAX_WRITTEN_PROBLEMS,
   Problem,
   PublishRequest,
   RubricCriterion,
+  WritingRequest,
 } from "./assignment.ts";
 export { ClassList, ClassListDraft, ClassListId, MAX_STUDENTS } from "./class-list.ts";
 export { formatJoinCode, parseJoinCode } from "./join-code.ts";
