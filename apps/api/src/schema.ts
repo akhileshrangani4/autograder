@@ -1,4 +1,4 @@
-import type { RubricCriterion } from "@autograder/shared";
+import type { JoinMode, RubricCriterion } from "@autograder/shared";
 import { index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 
 // Every table. After changing this file, run `bun run db:generate` to write the migration.
@@ -18,6 +18,10 @@ export const assignments = pgTable(
       .notNull()
       .references(() => teachers.id, { onDelete: "cascade" }),
     title: text().notNull(),
+    // All three are null until the teacher publishes.
+    joinCode: text("join_code").unique(),
+    joinMode: text("join_mode").$type<JoinMode>(),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -53,4 +57,21 @@ export const classLists = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("class_lists_teacher_id").on(table.teacherId, table.createdAt.desc())],
+);
+
+export const students = pgTable(
+  "students",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    assignmentId: uuid("assignment_id")
+      .notNull()
+      .references(() => assignments.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    // The name in lower case. It keeps "Maya" and "maya" from being two students.
+    nameKey: text("name_key").notNull(),
+    // Null while the student is on the class list but has not joined yet.
+    joinedAt: timestamp("joined_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [unique().on(table.assignmentId, table.nameKey)],
 );

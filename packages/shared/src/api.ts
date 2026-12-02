@@ -6,7 +6,13 @@ import {
   HttpApiMiddleware,
   HttpApiSecurity,
 } from "effect/http-api";
-import { Assignment, AssignmentDraft, AssignmentId, AssignmentSummary } from "./assignment.ts";
+import {
+  Assignment,
+  AssignmentDraft,
+  AssignmentId,
+  AssignmentSummary,
+  PublishRequest,
+} from "./assignment.ts";
 import { ClassList, ClassListDraft } from "./class-list.ts";
 
 /** The API cannot reach its database right now. */
@@ -28,6 +34,20 @@ export class AssignmentNotFound extends Schema.TaggedError<AssignmentNotFound>()
   "AssignmentNotFound",
   {},
   { httpApiStatus: 404 },
+) {}
+
+/** No class list with that id belongs to this teacher. */
+export class ClassListNotFound extends Schema.TaggedError<ClassListNotFound>()(
+  "ClassListNotFound",
+  {},
+  { httpApiStatus: 404 },
+) {}
+
+/** The assignment already has a join code. Publishing happens once. */
+export class AlreadyPublished extends Schema.TaggedError<AlreadyPublished>()(
+  "AlreadyPublished",
+  {},
+  { httpApiStatus: 409 },
 ) {}
 
 export const TeacherId = Schema.String.pipe(Schema.brand("TeacherId"));
@@ -85,6 +105,12 @@ export class AssignmentsApi extends HttpApiGroup.make("assignments")
       payload: AssignmentDraft,
       success: Assignment,
       error: AssignmentNotFound,
+    }),
+    HttpApiEndpoint.post("publish", "/:id/publish", {
+      params: { id: AssignmentId },
+      payload: PublishRequest,
+      success: Assignment,
+      error: [AssignmentNotFound, ClassListNotFound, AlreadyPublished],
     }),
   )
   .middleware(TeacherAuth)

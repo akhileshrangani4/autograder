@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { ClassListId } from "./class-list.ts";
 
 // The shapes of an assignment as the API sends and receives it, with the limits a teacher can hit.
 
@@ -31,10 +32,17 @@ export const Problem = Schema.Struct({
 });
 export type Problem = typeof Problem.Type;
 
+/** How students get into a published assignment. */
+export const JoinMode = Schema.Literals(["list", "open"]);
+export type JoinMode = typeof JoinMode.Type;
+
 export const Assignment = Schema.Struct({
   id: AssignmentId,
   title: Title,
   problems: Schema.Array(Problem),
+  /** The 6-digit code students type to join. Null until the assignment is published. */
+  joinCode: Schema.NullOr(Schema.String),
+  joinMode: Schema.NullOr(JoinMode),
 });
 export type Assignment = typeof Assignment.Type;
 
@@ -59,5 +67,16 @@ export const AssignmentSummary = Schema.Struct({
   id: AssignmentId,
   title: Schema.String,
   problemCount: Schema.Int,
+  joinCode: Schema.NullOr(Schema.String),
 });
 export type AssignmentSummary = typeof AssignmentSummary.Type;
+
+/**
+ * How to publish: "list" means students pick their name from one of the teacher's class lists,
+ * and "open" means students type their own name.
+ */
+export const PublishRequest = Schema.Union([
+  Schema.Struct({ joinMode: Schema.Literal("list"), classListId: ClassListId }),
+  Schema.Struct({ joinMode: Schema.Literal("open") }),
+]);
+export type PublishRequest = typeof PublishRequest.Type;

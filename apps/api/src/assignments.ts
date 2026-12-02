@@ -1,8 +1,10 @@
 import {
+  AlreadyPublished,
   Api,
   type AssignmentDraft,
   AssignmentId,
   AssignmentNotFound,
+  ClassListNotFound,
   CurrentTeacher,
   type TeacherId,
 } from "@autograder/shared";
@@ -10,7 +12,8 @@ import { and, asc, count, desc, eq } from "drizzle-orm";
 import { Effect, Layer } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { Db } from "./database.ts";
-import { assignments, problems } from "./schema.ts";
+import { newJoinCode } from "./join-code.ts";
+import { assignments, classLists, problems, students } from "./schema.ts";
 import { TeacherAuthLayer } from "./teachers.ts";
 
 /** The rows for an assignment's problems. Each rubric line gets a fresh id. */
@@ -32,7 +35,11 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
 
     const load = Effect.fn(function* (teacherId: TeacherId, id: AssignmentId) {
       const owned = yield* db
-        .select({ id: assignments.id, title: assignments.title })
+        .select({
+          title: assignments.title,
+          joinCode: assignments.joinCode,
+          joinMode: assignments.joinMode,
+        })
         .from(assignments)
         .where(and(eq(assignments.id, id), eq(assignments.teacherId, teacherId)))
         .pipe(Effect.orDie);
@@ -49,7 +56,22 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
         .where(eq(problems.assignmentId, id))
         .orderBy(asc(problems.position))
         .pipe(Effect.orDie);
-      return { id, title: assignment.title, problems: rows };
+      return { id, ...assignment, problems: rows };
+    });
+
+    // A code nobody else has. Two teachers publishing in the same instant could still pick the
+    // same one; the unique column then fails the second publish, and the teacher tries again.
+    const freeJoinCode = Effect.fn(function* () {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const code = newJoinCode();
+        const taken = yield* db
+          .select({ id: assignments.id })
+          .from(assignments)
+          .where(eq(assignments.joinCode, code))
+          .pipe(Effect.orDie);
+        if (taken.length === 0) return code;
+      }
+      return yield* Effect.die("No free join code after 5 tries");
     });
 
     return handlers.handleAll({
@@ -79,6 +101,7 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
             id: assignments.id,
             title: assignments.title,
             problemCount: count(problems.id),
+            joinCode: assignments.joinCode,
           })
           .from(assignments)
           .leftJoin(problems, eq(problems.assignmentId, assignments.id))
@@ -112,6 +135,46 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
           )
           .pipe(Effect.orDie);
         if (!updated) return yield* new AssignmentNotFound();
+        return yield* load(teacher.id, params.id);
+      }),
+
+      publish: Effect.fn(function* ({ params, payload }) {
+        const teacher = yield* CurrentTeacher;
+        const current = yield* load(teacher.id, params.id);
+        if (current.joinCode !== null) return yield* new AlreadyPublished();
+
+        let roster: readonly string[] = [];
+        if (payload.joinMode === "list") {
+          const lists = yield* db
+            .select({ names: classLists.names })
+            .from(classLists)
+            .where(
+              and(eq(classLists.id, payload.classListId), eq(classLists.teacherId, teacher.id)),
+            )
+            .pipe(Effect.orDie);
+          const list = lists[0];
+          if (list === undefined) return yield* new ClassListNotFound();
+          roster = list.names;
+        }
+
+        const joinCode = yield* freeJoinCode();
+        yield* db
+          .transaction((tx) =>
+            Effect.gen(function* () {
+              yield* tx
+                .update(assignments)
+                .set({ joinCode, joinMode: payload.joinMode, publishedAt: new Date() })
+                .where(eq(assignments.id, params.id));
+              // The names are copied, so editing the class list later does not change this class.
+              const rows = roster.map((name) => ({
+                assignmentId: params.id,
+                name,
+                nameKey: name.toLowerCase(),
+              }));
+              if (rows.length > 0) yield* tx.insert(students).values(rows);
+            }),
+          )
+          .pipe(Effect.orDie);
         return yield* load(teacher.id, params.id);
       }),
     });
