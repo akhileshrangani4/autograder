@@ -18,6 +18,7 @@ A free auto-grader for math teachers. A teacher writes an assignment, students s
 | `apps/web` | The browser app, built with Vite and React | [apps/web/README.md](apps/web/README.md) |
 | `apps/api` | The HTTP server and the grading worker, built with Effect, on Postgres | [apps/api/README.md](apps/api/README.md) |
 | `packages/shared` | The definition of every endpoint, and the pure helpers both sides use | [packages/shared/README.md](packages/shared/README.md) |
+| `loadtest` | A script that puts a testing-day load on the grading path, at no model cost | [loadtest/README.md](loadtest/README.md) |
 
 The server and the web app share one definition of the API. A call to an endpoint that does not exist, or a reply with the wrong shape, fails the type check.
 
