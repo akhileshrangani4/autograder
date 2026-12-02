@@ -1,5 +1,6 @@
 import { Api } from "@autograder/shared";
-import { Layer } from "effect";
+import { Config, Effect, Layer } from "effect";
+import { HttpRouter } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { AssignmentsHandlers } from "./assignments.ts";
 import { Changes } from "./changes.ts";
@@ -31,3 +32,21 @@ export const CoreLayer = Layer.provideMerge(LiveUpdates.layer, Stores);
 
 /** What the routes need to run. */
 export const AppLayer = Layer.mergeAll(CoreLayer, Writer.layerLive);
+
+/**
+ * Lets the web app, which is served from another address, call the API from a browser.
+ * `WEB_ORIGIN` is that address.
+ */
+export const Cors = Layer.unwrap(
+  Effect.gen(function* () {
+    const origin = yield* Config.String("WEB_ORIGIN").pipe(
+      Config.withDefault("http://localhost:5173"),
+    );
+    return HttpRouter.cors({
+      allowedOrigins: [origin],
+      allowedMethods: ["GET", "POST", "PUT"],
+      allowedHeaders: ["Authorization", "Content-Type"],
+      maxAge: 3600,
+    });
+  }),
+);
