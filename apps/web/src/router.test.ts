@@ -1,5 +1,13 @@
 import { expect, test } from "bun:test";
-import { editPath, homePath, newPath, parseRoute, sharePath, workPath } from "./router.ts";
+import {
+  editPath,
+  homePath,
+  joinPath,
+  newPath,
+  parseRoute,
+  sharePath,
+  workPath,
+} from "./router.ts";
 
 test("every teacher page's address leads back to that page", () => {
   expect(parseRoute(homePath("tok"))).toEqual({ page: "home", token: "tok" });
@@ -10,6 +18,12 @@ test("every teacher page's address leads back to that page", () => {
 
 test("a student's address leads to their work", () => {
   expect(parseRoute(workPath("s1"))).toEqual({ page: "work", studentId: "s1" });
+});
+
+test("the join address carries a whole code, or none", () => {
+  expect(parseRoute(joinPath())).toEqual({ page: "join", code: undefined });
+  expect(parseRoute(joinPath("419946"))).toEqual({ page: "join", code: "419946" });
+  expect(parseRoute("#/j/41994")).toEqual({ page: "join", code: undefined });
 });
 
 test("an address with no teacher link shows the landing page", () => {

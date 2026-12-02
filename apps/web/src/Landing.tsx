@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { call } from "./api.ts";
-import { newPath } from "./router.ts";
+import { joinPath, newPath } from "./router.ts";
 
 export function Landing() {
   const [busy, setBusy] = useState(false);
@@ -31,6 +31,9 @@ export function Landing() {
           Create an assignment
         </button>
         <StartFailed show={failed} />
+        <p className="hint">
+          Are you a student? <a href={joinPath()}>Join with a code</a>
+        </p>
       </div>
       <Whiteboard />
     </main>

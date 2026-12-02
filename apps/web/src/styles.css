@@ -1146,3 +1146,96 @@ select:focus-visible {
     font-size: 0.9375rem;
   }
 }
+
+/* Joining */
+
+.join {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  display: grid;
+  gap: 1.25rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.join .wordmark {
+  justify-self: start;
+  margin-bottom: 8vh;
+}
+
+.join h1 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.join-class {
+  border-radius: 999px;
+  background: var(--paper-deep);
+  padding: 0.25rem 0.9rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.join-form {
+  width: min(100%, 22rem);
+  display: grid;
+  gap: 0.875rem;
+}
+
+.join-form input[type="text"] {
+  padding: 0.8rem 1rem;
+  font-size: 1.25rem;
+  text-align: center;
+  background: white;
+}
+
+.join-form .code-input[type="text"] {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 2.5rem;
+  letter-spacing: 0.08em;
+}
+
+.join-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.name-list {
+  width: 100%;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.name-button {
+  width: 100%;
+  min-height: 3.25rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: white;
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--speed) var(--ease),
+    transform var(--speed) var(--ease);
+}
+
+.name-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.name-button:hover:not(:disabled) {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
