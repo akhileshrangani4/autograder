@@ -83,16 +83,23 @@ function JoinClass({ code }: { readonly code: string }) {
     async function load() {
       const found = await call("", (client) => client.join.info({ params: { code } }));
       if (!current) return;
-      if (found._tag === "Success") setInfo(found.success);
-      // Only a first look that finds nothing means a wrong code. Later misses are the network.
-      if (found._tag === "Failure") setInfo((before) => missingIfNew(before));
+      if (found._tag === "Failure") {
+        // Only a first look that finds nothing means a wrong code. Later misses are the network.
+        setInfo((before) => missingIfNew(before));
+        if (listSeen) timer = setTimeout(load, 3000);
+        return;
+      }
+      setInfo(found.success);
+      // A class list changes as the teacher adds students, so keep looking. Nothing else does.
+      listSeen = found.success.joinMode === "list";
+      if (listSeen) timer = setTimeout(load, 3000);
     }
+    let listSeen = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     load();
-    // The list of names changes as the teacher adds students, so keep it fresh.
-    const timer = setInterval(load, 3000);
     return () => {
       current = false;
-      clearInterval(timer);
+      clearTimeout(timer);
     };
   }, [code]);
 
