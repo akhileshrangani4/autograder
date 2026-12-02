@@ -220,24 +220,30 @@ const work = Effect.fn(function* (overrides: Partial<WorkerSettings>) {
 
   while (true) {
     const free = settings.inFlight - running;
-    let jobs: readonly Job[] = [];
-    if (free > 0) {
-      jobs = yield* claim(free).pipe(
-        Effect.tapError((error) => Effect.logWarning("Could not claim submissions", error)),
-        Effect.orElseSucceed(() => []),
-      );
-    }
-    for (const job of jobs) {
-      running++;
-      // Detached, so that stopping the worker does not cut the grading off at once.
-      const fiber = yield* grade(job).pipe(
-        Effect.ignore,
-        Effect.ensuring(Effect.sync(() => running--).pipe(Effect.andThen(nudge))),
-        Effect.forkDetach,
-      );
-      held.add(fiber);
-      fiber.addObserver(() => held.delete(fiber));
-    }
+    // Taking work and starting on it cannot be cut in two. A worker told to stop between the
+    // two would leave submissions marked as held with nobody grading them.
+    const jobs = yield* Effect.uninterruptible(
+      Effect.gen(function* () {
+        if (free <= 0) return [];
+        const taken = yield* claim(free).pipe(
+          Effect.tapError((error) => Effect.logWarning("Could not claim submissions", error)),
+          Effect.orElseSucceed((): readonly Job[] => []),
+        );
+        for (const job of taken) {
+          running++;
+          // Detached, so that stopping the worker does not cut the grading off at once.
+          const fiber = yield* grade(job).pipe(
+            Effect.ignore,
+            Effect.ensuring(Effect.sync(() => running--).pipe(Effect.andThen(nudge))),
+            Effect.interruptible,
+            Effect.forkDetach,
+          );
+          held.add(fiber);
+          fiber.addObserver(() => held.delete(fiber));
+        }
+        return taken;
+      }),
+    );
     // A full claim means more may be waiting, so look again at once.
     if (jobs.length === 0 || jobs.length < free) yield* Queue.take(nudges);
   }
