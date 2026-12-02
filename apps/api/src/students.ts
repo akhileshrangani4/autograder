@@ -13,10 +13,12 @@ import {
   Unauthorized,
 } from "@autograder/shared";
 import { and, asc, count, eq } from "drizzle-orm";
-import { Effect, Layer, Redacted, Schema } from "effect";
+import { Effect, Layer, Redacted, Schema, Stream } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { Db, Wake } from "./database.ts";
+import { Changes } from "./changes.ts";
+import { Db } from "./database.ts";
 import { ImageStore } from "./image-store.ts";
+import { LiveUpdates } from "./live.ts";
 import { assignments, problems, students, submissions } from "./schema.ts";
 
 const isStudentId = Schema.is(StudentId);
@@ -171,7 +173,8 @@ export const StudentHandlers = HttpApiBuilder.group(
   Effect.fn(function* (handlers) {
     const db = yield* Db;
     const images = yield* ImageStore;
-    const wake = yield* Wake;
+    const changes = yield* Changes;
+    const live = yield* LiveUpdates;
 
     const findSubmission = (studentId: string, problemId: string) =>
       db
@@ -227,7 +230,16 @@ export const StudentHandlers = HttpApiBuilder.group(
           .pipe(Effect.orDie);
         const saved = inserted[0];
         if (saved !== undefined) {
-          if (saved.state === "queued") yield* wake.notify;
+          // Wakes the worker, and puts the new submission on the teacher's report.
+          yield* changes.announce({
+            submissionId: id,
+            assignmentId: student.assignmentId,
+            studentId: student.id,
+            problemId: params.problemId,
+            state,
+            score,
+            needsReview: false,
+          });
           return saved;
         }
 
@@ -236,6 +248,18 @@ export const StudentHandlers = HttpApiBuilder.group(
         const winner = (yield* findSubmission(student.id, params.problemId))[0];
         if (winner === undefined) return yield* Effect.die("Submission missing after conflict");
         return winner;
+      }),
+
+      scores: Effect.fn(function* () {
+        const student = yield* CurrentStudent;
+        // Only the score leaves here: never the rubric breakdown or the review flag.
+        return live.forStudent(student.id).pipe(
+          Stream.map((change) => ({
+            problemId: change.problemId,
+            state: change.state,
+            score: change.score,
+          })),
+        );
       }),
 
       assignment: Effect.fn(function* () {

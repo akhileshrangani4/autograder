@@ -2,9 +2,11 @@ import { Api } from "@autograder/shared";
 import { Layer } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { AssignmentsHandlers } from "./assignments.ts";
+import { Changes } from "./changes.ts";
 import { ClassListsHandlers } from "./class-lists.ts";
-import { Db, Wake } from "./database.ts";
+import { Db } from "./database.ts";
 import { ImageStore } from "./image-store.ts";
+import { LiveUpdates } from "./live.ts";
 import { JoinHandlers, StudentHandlers } from "./students.ts";
 import { SystemHandlers } from "./system.ts";
 import { TeachersHandlers } from "./teachers.ts";
@@ -21,5 +23,7 @@ export const Routes = HttpApiBuilder.layer(Api).pipe(
   ]),
 );
 
-/** What the routes need to run: the database, a way to wake the worker, and an image store. */
-export const AppLayer = Layer.mergeAll(Db.layer, Wake.layer, ImageStore.layerDisk);
+const Stores = Layer.mergeAll(Db.layer, Changes.layer, ImageStore.layerDisk);
+
+/** What the routes need to run: the database, submission changes, and an image store. */
+export const AppLayer = Layer.provideMerge(LiveUpdates.layer, Stores);

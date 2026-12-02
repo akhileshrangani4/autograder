@@ -13,10 +13,11 @@ import {
   type TeacherId,
 } from "@autograder/shared";
 import { and, asc, count, desc, eq } from "drizzle-orm";
-import { Effect, Layer } from "effect";
+import { Effect, Layer, Stream } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { Db } from "./database.ts";
 import { newJoinCode } from "./join-code.ts";
+import { LiveUpdates } from "./live.ts";
 import { assignments, classLists, problems, students, submissions } from "./schema.ts";
 import { TeacherAuthLayer } from "./teachers.ts";
 
@@ -42,6 +43,7 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
   "assignments",
   Effect.fn(function* (handlers) {
     const db = yield* Db;
+    const live = yield* LiveUpdates;
 
     const load = Effect.fn(function* (teacherId: TeacherId, id: AssignmentId) {
       const owned = yield* db
@@ -215,6 +217,21 @@ export const AssignmentsHandlers = HttpApiBuilder.group(
           )
           .pipe(Effect.orDie);
         return yield* load(teacher.id, params.id);
+      }),
+
+      grades: Effect.fn(function* ({ params }) {
+        const teacher = yield* CurrentTeacher;
+        yield* load(teacher.id, params.id);
+        return live.forAssignment(params.id).pipe(
+          Stream.map((change) => ({
+            submissionId: change.submissionId,
+            studentId: StudentId.make(change.studentId),
+            problemId: change.problemId,
+            state: change.state,
+            score: change.score,
+            needsReview: change.needsReview,
+          })),
+        );
       }),
 
       roster: Effect.fn(function* ({ params }) {

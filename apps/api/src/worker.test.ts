@@ -8,7 +8,8 @@ import {
 import { eq } from "drizzle-orm";
 import { Effect, Fiber, Layer, ManagedRuntime, Schema } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
-import { Db, Wake } from "./database.ts";
+import { Changes } from "./changes.ts";
+import { Db } from "./database.ts";
 import { type GradeRequest, Grader, GraderError } from "./grader.ts";
 import { ImageStore } from "./image-store.ts";
 import { AppLayer, Routes } from "./routes.ts";
@@ -22,7 +23,7 @@ import { runWorker, type WorkerSettings } from "./worker.ts";
 const { handler, dispose } = HttpRouter.toWebHandler(
   Routes.pipe(Layer.provide(AppLayer), Layer.provide(HttpServer.layerServices)),
 );
-const runtime = ManagedRuntime.make(Layer.mergeAll(Db.layer, Wake.layer, ImageStore.layerDisk));
+const runtime = ManagedRuntime.make(Layer.mergeAll(Db.layer, Changes.layer, ImageStore.layerDisk));
 
 afterAll(async () => {
   await dispose();
