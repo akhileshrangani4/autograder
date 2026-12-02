@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/node_modules", "!**/*.md"]
+    "includes": ["**", "!**/node_modules", "!**/*.md", "!apps/api/migrations"]
   },
   "formatter": {
     "enabled": true,
@@ -40,6 +40,18 @@
       "style": {
         "noNonNullAssertion": "error",
         "noTernary": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "effect/sql": "No inline SQL. Query through Drizzle (apps/api/src/database.ts).",
+              "drizzle-orm": {
+                "importNames": ["sql"],
+                "message": "No inline SQL. Use Drizzle's query builder."
+              }
+            }
+          }
+        },
         "useImportType": "error",
         "useNodejsImportProtocol": "error"
       }
