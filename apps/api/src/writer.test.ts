@@ -80,6 +80,41 @@ test("a reply that is not a draft within the limits is an error, not a broken dr
   expect(await write(topic, JSON.stringify(draft), 500).result).toMatchObject({ _tag: "Failure" });
 });
 
+test("a note is asked for with the problem and the whiteboard image, and comes back trimmed", async () => {
+  const sent: unknown[] = [];
+  const client = HttpClient.make((httpRequest) => {
+    if (httpRequest.body._tag === "Uint8Array") {
+      sent.push(JSON.parse(new TextDecoder().decode(httpRequest.body.body)));
+    }
+    const content = "  Subtracted 5 and stopped at 3x = 15.\n";
+    const reply = new Response(JSON.stringify({ choices: [{ message: { content } }] }));
+    return Effect.succeed(HttpClientResponse.fromWeb(httpRequest, reply));
+  });
+  const layer = Writer.layerOpenRouter.pipe(
+    Layer.provide(Layer.succeed(HttpClient.HttpClient, client)),
+    Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ OPENROUTER_API_KEY: "k" }))),
+  );
+  const note = await Effect.gen(function* () {
+    const writer = yield* Writer;
+    return yield* writer.note({ prompt: "Solve for x", png: new Uint8Array([1, 2, 3]) });
+  }).pipe(Effect.provide(layer), Effect.runPromise);
+
+  expect(note).toBe("Subtracted 5 and stopped at 3x = 15.");
+  expect(sent[0]).toMatchObject({
+    model: "google/gemini-3.1-flash-lite",
+    messages: [
+      { role: "system" },
+      {
+        role: "user",
+        content: [
+          { type: "text", text: "The problem: Solve for x" },
+          { type: "image_url", image_url: { url: "data:image/png;base64,AQID" } },
+        ],
+      },
+    ],
+  });
+});
+
 // The endpoint, with a stand-in writer. These need the local Postgres: `bun run db:up`.
 
 let fails = false;

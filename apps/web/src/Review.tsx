@@ -40,6 +40,18 @@ export function Review(props: {
     };
   }, [token, id, submissionId, grade.state, grade.score]);
 
+  // The note is written the first time anyone opens this work, and kept after that.
+  const [note, setNote] = useState<string>();
+  useEffect(() => {
+    let current = true;
+    call(token, (client) => client.review.note({ params: { id, submissionId } })).then((found) => {
+      if (current && found._tag === "Success") setNote(found.success.note);
+    });
+    return () => {
+      current = false;
+    };
+  }, [token, id, submissionId]);
+
   async function change(act: (client: Client) => Effect.Effect<SubmissionDetail, unknown>) {
     setBusy(true);
     setProblemText(undefined);
@@ -78,7 +90,10 @@ export function Review(props: {
       <p className="review-prompt">{problem.prompt}</p>
       <p className="hint">Correct answer: {problem.answer}</p>
       <div className="review-body">
-        <Work detail={detail} />
+        <div className="review-left">
+          <Work detail={detail} />
+          <Note note={note} />
+        </div>
         <div className="review-side">
           <Status detail={detail} />
           <Rubric problem={problem} detail={detail} />
@@ -134,6 +149,12 @@ function Work({ detail }: { detail: SubmissionDetail | undefined }) {
       alt={`${detail.studentName}'s whiteboard`}
     />
   );
+}
+
+/** What the student wrote, in a sentence. Missing if it could not be written. */
+function Note({ note }: { note: string | undefined }) {
+  if (note === undefined) return null;
+  return <p className="review-note">{note}</p>;
 }
 
 /** One line on where this grade came from, when that is worth knowing. */

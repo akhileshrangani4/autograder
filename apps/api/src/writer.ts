@@ -66,10 +66,27 @@ const ChatResponse = Schema.Struct({
 // What the model sends is checked against the same limits as a draft the teacher types.
 const decodeDraft = Schema.decodeUnknownOption(Schema.fromJsonString(AssignmentDraft));
 
-/** Writes problems, answers and rubrics for a teacher to edit. */
+/** A student's whiteboard, for the model to describe to the teacher. */
+export interface NoteRequest {
+  readonly prompt: string;
+  readonly png: Uint8Array;
+}
+
+const NOTE_RULES = [
+  "You are shown a student's handwritten or typed work on a math problem.",
+  "Tell the teacher in one short sentence what the student wrote: the steps taken and the answer reached.",
+  "Describe only what is on the whiteboard. Do not grade it, praise it or correct it.",
+].join("\n");
+const NOTE_MAX_LENGTH = 240;
+
+/** The words the app needs written: an assignment for a teacher to edit, and notes on work. */
 export class Writer extends Context.Service<
   Writer,
-  { readonly write: (request: WritingRequest) => Effect.Effect<AssignmentDraft, WriterError> }
+  {
+    readonly write: (request: WritingRequest) => Effect.Effect<AssignmentDraft, WriterError>;
+    /** One sentence on what a student wrote, for the teacher. */
+    readonly note: (request: NoteRequest) => Effect.Effect<string, WriterError>;
+  }
 >()("autograder/Writer") {
   /** The real model, through OpenRouter. Without a key every request fails; the API still runs. */
   static readonly layerOpenRouter = Layer.effect(
@@ -105,7 +122,38 @@ export class Writer extends Context.Service<
         return draft.value;
       });
 
-      return Writer.of({ write });
+      const note = Effect.fn(function* (request: NoteRequest) {
+        if (Option.isNone(key)) return yield* new WriterError({ reason: "no key" });
+        const image = `data:image/png;base64,${Buffer.from(request.png).toString("base64")}`;
+        const response = yield* HttpClientRequest.post(CHAT_URL).pipe(
+          HttpClientRequest.bearerToken(key.value),
+          HttpClientRequest.bodyJsonUnsafe({
+            model: MODEL,
+            temperature: 0.2,
+            max_tokens: 100,
+            messages: [
+              { role: "system", content: NOTE_RULES },
+              {
+                role: "user",
+                content: [
+                  { type: "text", text: `The problem: ${request.prompt}` },
+                  { type: "image_url", image_url: { url: image } },
+                ],
+              },
+            ],
+          }),
+          client.execute,
+          Effect.flatMap(HttpClientResponse.filterStatusOk),
+          Effect.flatMap(HttpClientResponse.schemaBodyJson(ChatResponse)),
+          Effect.timeout(TIME_LIMIT),
+          Effect.mapError(() => new WriterError({ reason: "no usable response" })),
+        );
+        const written = response.choices[0].message.content.trim().slice(0, NOTE_MAX_LENGTH);
+        if (written === "") return yield* new WriterError({ reason: "empty note" });
+        return written;
+      });
+
+      return Writer.of({ write, note });
     }),
   );
 
@@ -114,5 +162,7 @@ export class Writer extends Context.Service<
   /** A stand-in that makes no model call, for tests. */
   static readonly layerFake = (
     write: (request: WritingRequest) => Effect.Effect<AssignmentDraft, WriterError>,
-  ) => Layer.succeed(Writer, Writer.of({ write }));
+    note: (request: NoteRequest) => Effect.Effect<string, WriterError> = () =>
+      Effect.succeed("The student wrote some work."),
+  ) => Layer.succeed(Writer, Writer.of({ write, note }));
 }

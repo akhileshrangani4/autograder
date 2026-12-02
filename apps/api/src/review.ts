@@ -7,6 +7,7 @@ import {
   type SubmissionDetail,
   SubmissionNotFound,
   type TeacherId,
+  WritingFailed,
 } from "@autograder/shared";
 import { and, eq } from "drizzle-orm";
 import { Effect, Layer } from "effect";
@@ -16,6 +17,7 @@ import { Db } from "./database.ts";
 import { ImageStore } from "./image-store.ts";
 import { assignments, problems, students, submissions } from "./schema.ts";
 import { TeacherAuthLayer } from "./teachers.ts";
+import { Writer } from "./writer.ts";
 
 /** What the teacher is sent about a submission. The rubric travels with the assignment. */
 function detail(found: Omit<SubmissionDetail, "png">, png: string | null): SubmissionDetail {
@@ -39,6 +41,7 @@ export const ReviewHandlers = HttpApiBuilder.group(
     const db = yield* Db;
     const images = yield* ImageStore;
     const changes = yield* Changes;
+    const writer = yield* Writer;
 
     /** The submission, only if it belongs to one of this teacher's assignments. */
     const find = Effect.fn(function* (
@@ -53,6 +56,8 @@ export const ReviewHandlers = HttpApiBuilder.group(
           studentName: students.name,
           problemId: submissions.problemId,
           rubric: problems.rubric,
+          prompt: problems.prompt,
+          note: submissions.note,
           imageKey: submissions.imageKey,
           state: submissions.state,
           score: submissions.score,
@@ -118,6 +123,24 @@ export const ReviewHandlers = HttpApiBuilder.group(
           overridden: true,
         };
         return detail(scored, yield* pngOf(found.imageKey));
+      }),
+
+      note: Effect.fn(function* ({ params }) {
+        const teacher = yield* CurrentTeacher;
+        const found = yield* find(teacher.id, params.id, params.submissionId);
+        if (found.note !== null) return { note: found.note };
+        if (found.imageKey === null) return yield* new NothingToGrade();
+        const png = yield* images.get(found.imageKey);
+        const note = yield* writer
+          .note({ prompt: found.prompt, png })
+          .pipe(Effect.mapError(() => new WritingFailed()));
+        // Kept, so the model is asked once for each piece of work.
+        yield* db
+          .update(submissions)
+          .set({ note })
+          .where(eq(submissions.id, found.submissionId))
+          .pipe(Effect.orDie);
+        return { note };
       }),
 
       regrade: Effect.fn(function* ({ params }) {
