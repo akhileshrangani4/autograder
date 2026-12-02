@@ -21,7 +21,8 @@ import {
   totalPoints,
   withWritten,
 } from "./draft.ts";
-import { editPath } from "./router.ts";
+import { editPath, sharePath } from "./router.ts";
+import { TopBar } from "./TopBar.tsx";
 import { WriteWithAi } from "./WriteWithAi.tsx";
 
 type Loaded = "loading" | "ready" | "gone";
@@ -112,10 +113,7 @@ export function Editor(props: { readonly token: string; readonly id: string | un
   const full = draft.problems.length >= MAX_PROBLEMS;
   return (
     <main className="editor">
-      <header className="editor-top">
-        <p className="wordmark">Autograder</p>
-        <KeepThisLink />
-      </header>
+      <TopBar token={token} />
 
       <input
         className="title-input"
@@ -164,32 +162,15 @@ export function Editor(props: { readonly token: string; readonly id: string | un
         </div>
         <button
           type="button"
-          className="button primary"
+          className="button"
           onClick={save}
           disabled={saved === "saving" || saved === "saved"}
         >
           Save
         </button>
+        <ShareLink token={token} id={id} saved={saved} />
       </footer>
     </main>
-  );
-}
-
-function KeepThisLink() {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    await navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-  }
-  let label = "Copy link";
-  if (copied) label = "Copied";
-  return (
-    <p className="keep-link">
-      This page's address is your key. Keep it to come back from any device.
-      <button type="button" className="text-button" onClick={copy}>
-        {label}
-      </button>
-    </p>
   );
 }
 
@@ -290,6 +271,20 @@ function Problem(props: {
         </div>
       </div>
     </li>
+  );
+}
+
+/** Sharing is offered once everything on the page is saved. */
+function ShareLink(props: {
+  readonly token: string;
+  readonly id: string | undefined;
+  readonly saved: Saved;
+}) {
+  if (props.id === undefined || props.saved !== "saved") return null;
+  return (
+    <a className="button primary" href={sharePath(props.token, props.id)}>
+      Share with students
+    </a>
   );
 }
 
