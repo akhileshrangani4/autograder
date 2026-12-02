@@ -39,6 +39,7 @@
       },
       "style": {
         "noNonNullAssertion": "error",
+        "noTernary": "error",
         "useImportType": "error",
         "useNodejsImportProtocol": "error"
       }
