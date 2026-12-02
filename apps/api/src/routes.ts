@@ -1,0 +1,7 @@
+import { Api } from "@autograder/shared";
+import { Layer } from "effect";
+import { HttpApiBuilder } from "effect/http-api";
+import { SystemHandlers } from "./system.ts";
+
+/** Every HTTP route, still needing a database and an HTTP server to run on. */
+export const Routes = HttpApiBuilder.layer(Api).pipe(Layer.provide(SystemHandlers));

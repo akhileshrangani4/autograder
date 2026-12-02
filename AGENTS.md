@@ -8,17 +8,20 @@ Use Bun 1.3.10 (see `.bun-version`). Bun runs the TypeScript source directly, wi
 
 ```sh
 bun install
+bun run db:up   # local Postgres in Docker, on port 5433
 bun run check   # lint, typecheck, test
 ```
 
 `bun run format` fixes formatting and import order.
 
+`bun run dev:api` starts the API on port 3000 and restarts it when a file changes. It reads `DATABASE_URL` and `PORT`, and falls back to the local Postgres and 3000. `bun run db:down` stops the local Postgres.
+
 ## Where things are
 
 | Path | What |
 | --- | --- |
-| `packages/shared/` | Types and pure helpers used by both the API and the web app |
-| `apps/api/` | The Effect HTTP server and the grading worker (arrives in a later PR) |
+| `packages/shared/` | Pure helpers, and `api.ts`: the definition of every endpoint, shared by the server, the web app and the load test |
+| `apps/api/` | The Effect HTTP server. `migrations.ts` holds the database migrations, which run when the server starts. The grading worker arrives in a later PR |
 | `apps/web/` | The Vite and React web app (arrives in a later PR) |
 | `loadtest/` | The load test script and its results (arrives in a later PR) |
 

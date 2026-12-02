@@ -12,7 +12,10 @@
     "format": "biome check --write .",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "check": "bun run lint && bun run typecheck && bun run test"
+    "check": "bun run lint && bun run typecheck && bun run test",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down",
+    "dev:api": "bun --watch apps/api/src/main.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "~2.6.9",
