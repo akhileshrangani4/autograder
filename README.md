@@ -2,6 +2,11 @@
 
 A free auto-grader for math teachers. A teacher writes an assignment, students show their work on a whiteboard, a model grades each submission against the rubric, and the teacher watches the scores arrive in a live report.
 
+**Try it:** https://autograder-web-7x8p.onrender.com
+
+- [DECISIONS.md](DECISIONS.md): the calls I made, why, and what I left out.
+- [loadtest/WRITEUP.md](loadtest/WRITEUP.md): what the grading path handles under a testing-day load, and the plan for more students.
+
 ## How a class uses it
 
 1. A teacher opens the site and creates an assignment. There is no sign-up. The link in the address bar is the teacher's key, and it opens their assignments from any device.
@@ -9,7 +14,7 @@ A free auto-grader for math teachers. A teacher writes an assignment, students s
 3. The teacher shares a six-digit join code. Students pick their name from a class list, or type it.
 4. Each student solves one problem at a time on a whiteboard. After a student submits a problem, they see their score. They never see the correct answer or the rubric.
 5. The report fills in while the class works. It shows every score, the class average, the step most of the class missed, and the students who need a check-in. The teacher can open any piece of work, set its score, send it to be graded again, or let the student try again.
-6. The server saves everything, including a whiteboard that a student has not yet submitted. A student who returns with the code and their name finds their work, on any device.
+6. The server saves everything, including a whiteboard that a student has not yet submitted. A student who returns with the code and their name finds their work, on any device. An unfinished whiteboard can be up to ten seconds behind on another device.
 
 ## How it is built
 
@@ -54,6 +59,10 @@ OPENROUTER_API_KEY=your-key
 Bun reads `.env` when it starts, and git ignores the file. Without the key, the API still runs. The worker does not start, so submissions wait to be graded and the teacher can score them by hand.
 
 `bun run db:down` stops the local Postgres.
+
+## How it is deployed
+
+[render.yaml](render.yaml) describes the deployed app on Render: a Postgres database, two instances of the API, one grading worker, and the web app as static files. Whiteboard images go to a Cloudflare R2 bucket. A merge to `main` deploys all of it, and each API deploy runs the migrations once before its instances start.
 
 ## Check a change
 
