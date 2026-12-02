@@ -17,8 +17,8 @@ The deployed app on Render: a 2 CPU Postgres, two API instances and one grading 
 The bar I set before running: 95% of scores reach the student within 5 seconds of Submit, and no confirmed submission is ever lost. The day and the worst case both pass. No run lost a submission, including the ones made to fail.
 
 - **Work the model could not grade is not lost.** After three tries the student is told, and the teacher sees it on the report and can score it by hand.
-- **The real model accepted 1,020 submissions at once.** None failed, and the provider never said "too many requests". Its median time from saved to scored was 0.3 s, so the simulated model (0.8 s median) is the harsher of the two.
-- **Room to spare on the day:** the API peaked at 0.64 of a CPU and the database at 0.48 of its 2 CPUs.
+- **The real model graded all 1,020 of a worst case.** None failed, and the provider never said "too many requests". The work reached it over about 20 seconds, with 56 calls in flight at most.
+- **Room to spare on the day:** API CPU peaked at 0.64, and at 0.83 of one CPU when a single instance carried the same day (`9-day-new-code-1-api`). The database peaked at 0.48 of its 2 CPUs.
 
 ## How it got here
 
@@ -36,9 +36,10 @@ The first day run failed badly, and each fix came from a measurement.
 ## Limits of this evidence
 
 - **One run for each setup**, so I do not know the spread between runs.
-- **All the load came from one laptop.** In the real-model run its upload speed, not the app, set the pace: a real whiteboard picture is larger than the stand-in, the saves took 9.7 s at the median, and the API sat under a third of a CPU. So that run shows the provider accepts the calls, not how fast the app is.
-- **The provider's rate limit is still unknown.** At most 56 real calls were in flight at once.
-- **A worker stopped mid-grade delays that work by a minute.** A deploy during a run did this to 19 submissions. They were all graded, 60 seconds late, because another worker only takes work back after a minute.
+- **All the load came from one laptop.** In the real-model run its upload speed, not the app, set the pace. The picture I used was 67 KB, where a real whiteboard is about 25 KB, so the saves took 9.7 s at the median while the API sat under a third of a CPU. That run shows the provider takes the calls, not how fast the app is.
+- **Every real-model call was the same picture.** A score came 0.3 s after the save at the median, faster than the 0.8 s I measured on 30 different pictures, so the provider may answer a repeat faster. The calls were billed (about $0.09 for about 1,500). All the timings above use the slower simulated model.
+- **The provider's rate limit is still unknown.** 56 calls in flight is the most I reached.
+- **A worker stopped mid-grade seems to delay that work by a minute.** After two worker deploys, 27 submissions (19 in `13-faults-short-day`, 8 in `15-trial-faults-off`) were graded 60 to 70 seconds late. That fits the design, where work held by a dead worker is taken back after a minute, but I did not confirm it in the logs.
 - **One score in the day run took 18 s** with no error logged. I did not find the cause.
 
 ## Taking it further
@@ -48,6 +49,6 @@ The first day run failed badly, and each fix came from a measurement.
 | Students | What breaks first | What I would do |
 | --- | --- | --- |
 | **1,000** | Nothing measured | Ship. First fix the two things the runs showed: let a stopping worker finish what it holds, and run migrations as one deploy step so two API instances cannot collide. |
-| **10,000** | API CPU (about 1.3 CPUs for each 1,000 students), then database CPU (about 0.5), then the provider's rate limit | About 14 API instances, 4 workers (they already share the queue safely), an 8 CPU database with a connection pooler in front. Find the provider's real limit, cap calls in flight below it, and wait as long as its "retry after" says. Run the load test from several machines. About $5 of model calls a day by my estimate. |
+| **10,000** | API CPU (about 0.8 of a CPU for each 1,000 students), then database CPU (about 0.5), then the provider's rate limit | About 12 API instances, 4 workers (they already share the queue safely), an 8 CPU database with a connection pooler in front. Find the provider's real limit, cap calls in flight below it, and wait as long as its "retry after" says. Run the load test from several machines. About $5 of model calls a day by my estimate. |
 | **100,000** | One Postgres: about 10,000 whiteboard saves a second, a queue in a table, and every API instance listening to it for live scores | Take the three hot paths off Postgres. Whiteboard drafts go to a key-value store, or stay in the browser until Submit. Submissions go on a real queue, with workers scaled on its depth. Live scores go through a pub/sub service. Images upload straight to the object store. Postgres keeps what must be exact: assignments, submissions, scores. |
 | **1,000,000** | The model: 8 million grades a day, and a spike no single provider key will take | Classes share no data, so split by school into regional copies of the 100,000 design. Reserve model capacity, or host the model. Under a spike, keep the promise that matters: the work is saved at once and the student moves on, and the score may arrive a minute later. |

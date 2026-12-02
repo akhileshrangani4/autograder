@@ -39,7 +39,7 @@ A testing day takes about 17 minutes. Keep the computer awake for all of it, bec
 | `--seed` | `1` | The same seed gives the same run |
 | `--label` | The shape | The start of the results file name |
 | `--real-model` | Off | Uses ordinary teachers, so the real model grades the work. This costs money |
-| `--image` | None | A whiteboard PNG to hand in. `--real-model` needs one. Keep it near the size of a real whiteboard (25 to 70 KB), or the upload speed of your computer sets the pace |
+| `--image` | None | A whiteboard PNG to hand in. `--real-model` needs one. Keep it near the size of a real whiteboard (about 25 KB), or the upload speed of your computer sets the pace |
 
 ## What it reports
 
