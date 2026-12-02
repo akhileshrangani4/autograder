@@ -95,6 +95,7 @@ export function Work({ studentId }: { readonly studentId: string }) {
           next.delete(score.problemId);
           return next;
         });
+        setArrival(undefined);
         return;
       }
       setScores((before) => new Map(before).set(score.problemId, score));
