@@ -2,6 +2,8 @@ import type { Mark, Point } from "@autograder/shared";
 import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { BOARD_HEIGHT, BOARD_WIDTH, drawAll, drawMark } from "./whiteboard.ts";
 
+const MIN_STEP = 2;
+
 type Tool = "pen" | "eraser" | "text";
 
 /** Where a student shows their work: pen, eraser, typed text, undo and clear. */
@@ -73,8 +75,12 @@ export function Whiteboard(props: {
   }
 
   function move(event: PointerEvent<HTMLCanvasElement>) {
-    if (stroke.current.length === 0) return;
-    stroke.current.push(pointAt(event));
+    const last = stroke.current.at(-1);
+    if (last === undefined) return;
+    const point = pointAt(event);
+    // A pen reports far more points than a line needs. Ones this close together add nothing.
+    if (Math.hypot(point.x - last.x, point.y - last.y) < MIN_STEP) return;
+    stroke.current.push(point);
     drawStroke();
   }
 

@@ -48,19 +48,40 @@ export function Work({ studentId }: { readonly studentId: string }) {
     };
   }, [studentId]);
 
-  // The whiteboard is saved a moment after each change, so the work is still there after a
-  // reload, or on another device.
-  const saves = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  // The whiteboard is saved a moment after each change, and at once when the page is hidden
+  // or closed, so the work is still there after a reload, or on another device.
+  const unsaved = useRef(new Map<string, readonly Mark[]>());
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const save = useRef((leaving: boolean) => {
+    for (const [problemId, marks] of unsaved.current) {
+      call(
+        studentId,
+        (client) => client.student.saveDraft({ params: { problemId }, payload: { marks } }),
+        leaving,
+      );
+    }
+    unsaved.current.clear();
+  });
   function draw(problemId: string, marks: readonly Mark[]) {
     setBoards((before) => new Map(before).set(problemId, marks));
-    clearTimeout(saves.current.get(problemId));
-    const timer = setTimeout(() => {
-      call(studentId, (client) =>
-        client.student.saveDraft({ params: { problemId }, payload: { marks } }),
-      );
-    }, SAVE_AFTER_MS);
-    saves.current.set(problemId, timer);
+    unsaved.current.set(problemId, marks);
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => save.current(false), SAVE_AFTER_MS);
   }
+  useEffect(() => {
+    const saveNow = save.current;
+    const onLeave = () => saveNow(true);
+    const onHide = () => {
+      if (document.visibilityState === "hidden") saveNow(true);
+    };
+    window.addEventListener("pagehide", onLeave);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.removeEventListener("pagehide", onLeave);
+      document.removeEventListener("visibilitychange", onHide);
+      saveNow(true);
+    };
+  }, []);
 
   const problems = useRef<readonly Problem[]>([]);
   if (typeof assignment !== "string") problems.current = assignment.problems;

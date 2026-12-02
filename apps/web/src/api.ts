@@ -29,10 +29,13 @@ function services(key: string) {
 export function call<A, E>(
   key: string,
   use: (client: Client) => Effect.Effect<A, E>,
+  // True for a call made as the page closes. The browser then finishes it after the page is gone.
+  leaving = false,
 ): Promise<Result.Result<A, E>> {
   return makeClient.pipe(
     Effect.flatMap(use),
     Effect.provide(services(key)),
+    Effect.provideService(FetchHttpClient.RequestInit, { keepalive: leaving }),
     // Tracing headers would be extra headers the API has not cleared a browser to send.
     Effect.provideService(HttpClient.TracerPropagationEnabled, false),
     Effect.result,
