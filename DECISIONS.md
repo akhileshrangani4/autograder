@@ -1,6 +1,6 @@
 # Decisions
 
-The calls I made where the brief left room, why I made them, and what I left out. The load test has its own page: [loadtest/WRITEUP.md](loadtest/WRITEUP.md).
+The calls I made, why I made them, and what I left out. The load test has its own page: [loadtest/WRITEUP.md](loadtest/WRITEUP.md).
 
 ## What I built, and what I cut
 
@@ -8,7 +8,7 @@ The slice is one loop done well: a teacher makes an assignment in under two minu
 
 | Left out | Why |
 | --- | --- |
-| Teacher accounts | The brief says they are not needed. The teacher's link is their key. |
+| Teacher accounts | A teacher's link is their key, so no one has to sign up. |
 | Worksheet upload (photo or PDF into problems) | Typing problems, or asking the AI for them from a topic, already gets a first assignment made fast. Upload was the first extra on my list and I did not reach it. |
 | A link that gives another teacher their own copy of an assignment | The second extra on my list. It is the cheapest way to spread from teacher to teacher, so I would build it next. |
 | Feedback to students on their steps | Students see a score only. A cheap model that explains a wrong step wrongly does more harm than a score the teacher can correct. |
@@ -24,7 +24,7 @@ The slice is one loop done well: a teacher makes an assignment in under two minu
 - **A rubric for each problem, with points for steps.** The AI writes it with the problem and the teacher can edit every line. Each rubric line is one yes or no question to the model, so partial credit follows from the work shown.
 - **No sign-up for anyone.** A teacher's secret link opens all their assignments on any device. A student joins with a six-digit code and their name, and the same pair brings their work back on another device. The cost: a student who knows a classmate's name can open their work. The app asks "Continue as Maya?" first, and I judged that enough for a classroom tool with no accounts.
 - **Two ways to join.** The teacher pastes a class list and students pick their name, or students type a name. A list keeps junk names out. Typing is the fastest start.
-- **The report says what to do next.** It shows the class average for each problem, the step most students missed, and the students who need a check-in. The link to Goblins sits beside the missed step, where a teacher sees the problem Goblins solves.
+- **The report says what to do next.** It shows the class average for each problem, the step most students missed, and the students who need a check-in.
 - **A student is never stuck.** Submit returns at once and the score arrives later. If the model fails for good, the student is told their teacher will grade it, and the report marks it.
 
 ## The grading model
@@ -44,7 +44,7 @@ I tested four models on 30 real photos of student work from the DrawEduMath data
 
 ## Architecture
 
-- **Effect on Bun, with Postgres.** Goblins builds in Effect. One definition of the API is shared by the server, the web app and the load test.
+- **Effect on Bun, with Postgres.** Effect makes each failure a typed value, and one definition of the API is shared by the server, the web app and the load test.
 - **Postgres is also the queue.** A submission is a row, and a worker takes rows with `FOR UPDATE SKIP LOCKED`. Saving the work and putting it in line are then one write, so no submission can be saved but never queued. It is one fewer service to run. It stops being enough near 100,000 students, and the writeup says what replaces it.
 - **The worker is a separate service.** A slow model cannot slow down saving work, and workers scale alone.
 - **Scores and the class list are pushed, not polled.** Postgres tells the API about each change and the API sends it down connections the browsers hold open. A reconnect gets the current state first, so a score cannot be missed.

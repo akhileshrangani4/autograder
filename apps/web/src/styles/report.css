@@ -363,11 +363,6 @@
   color: var(--ink-soft);
 }
 
-.stuck-count a {
-  color: var(--green-deep);
-  font-weight: 600;
-}
-
 .attention {
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
 }

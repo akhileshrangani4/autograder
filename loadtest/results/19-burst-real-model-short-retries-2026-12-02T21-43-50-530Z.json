@@ -4,7 +4,7 @@
   "shape": "burst",
   "real-model": true,
   "image": "/private/tmp/claude-501/-Users-avi-Documents-autograder/16fbf766-1555-4221-ab10-369fa15c3a31/scratchpad/board-25.png",
-  "label": "19-burst-real-model-goblins-key",
+  "label": "19-burst-real-model-short-retries",
   "classes": 34,
   "class-size": "30",
   "problems": 1,

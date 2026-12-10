@@ -17,7 +17,7 @@ The deployed app on Render: a 2 CPU Postgres, two API instances and one grading 
 The bar I set before running: 95% of scores reach the student within 5 seconds of Submit, and no confirmed submission is ever lost. The day and the worst case both pass. No run lost a submission, including the ones made to fail.
 
 - **Work the model could not grade is not lost.** After four tries the student is told, and the teacher sees it on the report and can score it by hand.
-- **The real model's provider limits the rate of calls, and the worker now waits for it.** With a whiteboard picture of real size, a worst case reached the provider fast enough to get "429: rate limit exceeded", and 134 of 1,020 could not be graded (`19-burst-real-model-goblins-key`). The worker was retrying twice, 0.2 s apart. It now retries three times, waiting 1, 2 and 4 seconds, and the same run graded 1,013, with 95% of scores inside 4.1 s. The last 7 need a cap on the rate of calls, which is in the plan below.
+- **The real model's provider limits the rate of calls, and the worker now waits for it.** With a whiteboard picture of real size, a worst case reached the provider fast enough to get "429: rate limit exceeded", and 134 of 1,020 could not be graded (`19-burst-real-model-short-retries`). The worker was retrying twice, 0.2 s apart. It now retries three times, waiting 1, 2 and 4 seconds, and the same run graded 1,013, with 95% of scores inside 4.1 s. The last 7 need a cap on the rate of calls, which is in the plan below.
 - **Room to spare on the day:** API CPU peaked at 0.64, and at 0.83 of one CPU when a single instance carried the same day (`9-day-new-code-1-api`). The database peaked at 0.48 of its 2 CPUs.
 
 ## How it got here

@@ -8,7 +8,7 @@ import {
 import { useEffect, useState } from "react";
 import { call, follow } from "../api.ts";
 import { editPath, sharePath } from "../router.ts";
-import { Footer, GOBLINS_URL } from "./Footer.tsx";
+import { Footer } from "./Footer.tsx";
 import { Grid } from "./Grid.tsx";
 import { useAssignment, useRoster } from "./loading.ts";
 import { Review } from "./Review.tsx";
@@ -160,10 +160,7 @@ function StuckOn(props: {
       <p>
         <strong>{step.description}</strong>
         <span className="stuck-count">
-          {insight.missed} of {students(insight.graded)} missed this step.{" "}
-          <a href={GOBLINS_URL} target="_blank" rel="noreferrer">
-            Goblins can tutor them on it.
-          </a>
+          {insight.missed} of {students(insight.graded)} missed this step.
         </span>
       </p>
     </li>
