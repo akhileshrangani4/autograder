@@ -2,8 +2,6 @@
 
 A free auto-grader for math teachers. A teacher writes an assignment, students show their work on a whiteboard, a model grades each submission against the rubric, and the teacher watches the scores arrive in a live report.
 
-**Try it:** https://autograder-web-7x8p.onrender.com
-
 **Watch it:** [a three-minute walkthrough](https://drive.google.com/file/d/1iRwIolPk0occtx-j6tJl6Kyaw90rOT5R/view?usp=sharing)
 
 - [DECISIONS.md](DECISIONS.md): the calls I made, why, and what I left out.
@@ -62,9 +60,9 @@ Bun reads `.env` when it starts, and git ignores the file. Without the key, the 
 
 `bun run db:down` stops the local Postgres.
 
-## How it is deployed
+## Deploy it
 
-[render.yaml](render.yaml) describes the deployed app on Render: a Postgres database, two instances of the API, one grading worker, and the web app as static files. Whiteboard images go to a Cloudflare R2 bucket. A merge to `main` deploys all of it, and each API deploy runs the migrations once before its instances start.
+[render.yaml](render.yaml) describes the app on Render: a Postgres database, two instances of the API, one grading worker, and the web app as static files. Whiteboard images go to a Cloudflare R2 bucket. Each API deploy runs the migrations once before its instances start. The load test in [loadtest/WRITEUP.md](loadtest/WRITEUP.md) ran against this setup.
 
 ## Check a change
 
@@ -85,3 +83,7 @@ CI runs the lint, the type check, and the tests on every pull request. The tests
 - Secrets stay out of the repository and out of the logs.
 
 [AGENTS.md](AGENTS.md) has the full list, the code style, and the notes for anyone who changes the code.
+
+## License
+
+[MIT](LICENSE)
